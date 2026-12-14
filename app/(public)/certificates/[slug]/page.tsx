@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { googleSpecializations } from "@/components/sections/about/data";
 import Link from "next/link";
+import HolographicBadgeCard from "@/components/ui/HolographicBadgeCard";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -117,13 +118,50 @@ export default async function CertificatePage({ params }: Props) {
         </header>
 
         {cert.professionalCertificate.image && (
-          <div className="rounded-lg overflow-hidden border border-surface">
-            <img 
-              src={cert.professionalCertificate.image} 
-              alt={`${cert.title} Certificate`} 
-              className="w-full h-auto object-cover max-h-[500px]"
-            />
-          </div>
+          <HolographicBadgeCard>
+            <div className="rounded-lg overflow-hidden border border-surface bg-background">
+              <img 
+                src={cert.professionalCertificate.image} 
+                alt={`${cert.title} Certificate`} 
+                className="w-full h-auto object-cover max-h-[500px]"
+              />
+            </div>
+          </HolographicBadgeCard>
+        )}
+
+        {cert.credlyBadge?.image && (
+          <HolographicBadgeCard>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-6 p-6 rounded-lg border border-surface bg-surface/10">
+              <div className="flex items-center gap-5">
+                <img
+                  src={cert.credlyBadge.image}
+                  alt={`${cert.title} Credly Badge`}
+                  className="h-20 w-20 object-contain shrink-0"
+                />
+                <div className="space-y-1">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-accent">
+                    Credly Verified Credential
+                  </p>
+                  <h2 className="text-lg font-semibold text-foreground">
+                    {cert.title}
+                  </h2>
+                  <p className="text-sm text-muted">
+                    Issued {cert.credlyBadge.issuedDate} · Interactive 3D Holographic Badge
+                  </p>
+                </div>
+              </div>
+              {cert.credlyBadge.badgeUrl && (
+                <a
+                  href={cert.credlyBadge.badgeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0 px-4 py-2 rounded-sm border border-surface bg-background hover:bg-surface font-mono text-[10px] uppercase tracking-[0.2em] text-foreground transition-colors"
+                >
+                  Verify on Credly &rarr;
+                </a>
+              )}
+            </div>
+          </HolographicBadgeCard>
         )}
 
         <div className="grid md:grid-cols-2 gap-8">

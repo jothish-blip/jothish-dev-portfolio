@@ -323,7 +323,9 @@ export default function Navbar() {
           ...({ "&::before": { background: "var(--nav-gradient)" } } as any),
         }}
       >
-        {/* PREMIUM GLOBAL PROGRESS TRACKER WITH DOPAMINE GLOW */}
+        {/* PREMIUM GLOBAL PROGRESS TRACKER (Handled by ScrollSignalTrace; preserved in code) */}
+        {(false as boolean) && (
+        <>
         <div
           className="absolute top-0 left-0 h-[2px] transition-all duration-300 ease-out z-[102]"
           style={{ 
@@ -342,6 +344,8 @@ export default function Navbar() {
         >
           {Math.round(progress)}%
         </div>
+        </>
+        )}
 
         <div className="max-w-[1500px] mx-auto px-6 md:px-12 flex justify-between items-center relative">
           <a
@@ -624,7 +628,8 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* SIDEBAR NAVIGATION: Progress Line + Nodes + Centered Labels */}
+      {/* SIDEBAR NAVIGATION: Progress Line + Nodes + Centered Labels (Preserved in code, hidden on site) */}
+      {(false as boolean) && (
       <aside
         className={`fixed left-4 lg:left-6 top-1/2 -translate-y-1/2 z-[105] hidden md:flex flex-col items-start transition-all duration-500 group/sidebar ${
           hidden ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-6 pointer-events-none"
@@ -705,6 +710,7 @@ export default function Navbar() {
           })}
         </div>
       </aside>
+      )}
     </>
   );
 }

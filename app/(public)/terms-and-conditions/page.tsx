@@ -104,7 +104,7 @@ export default function TermsAndConditions() {
       {/* Top Navigation / Back */}
       <div className="max-w-[1400px] mx-auto px-6 pt-12 pb-6 relative z-10">
         <button 
-          onClick={() => router.back()}
+          onClick={() => { if (window.history.length > 1) router.back(); else router.push('/'); }}
           className="font-mono text-[11px] uppercase tracking-widest text-muted hover:text-foreground inline-flex items-center gap-2 transition-colors border border-surface bg-surface/30 px-4 py-2 rounded-sm hover:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer"
         >
           <ArrowLeft size={14} /> Back to Portfolio
@@ -509,7 +509,7 @@ export default function TermsAndConditions() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <div className="bg-surface/5 border border-surface p-6 rounded-md">
                   <h3 className="font-mono text-[10px] uppercase tracking-widest text-muted mb-4">Legal Contact</h3>
-                  <p className="text-[13px] text-foreground font-medium break-all">gandhamjothish1@gmail.com</p>
+                  <p className="text-[13px] text-foreground font-medium break-all">jothishgandham2@gmail.com</p>
                 </div>
                 <div className="bg-surface/5 border border-surface p-6 rounded-md">
                   <h3 className="font-mono text-[10px] uppercase tracking-widest text-muted mb-4">Security Reporting</h3>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup, useScroll, useSpring } from "framer-motion";
 import Image from "next/image";
 import {
   ShieldCheck,
@@ -24,6 +24,7 @@ import {
 import { useScrollLock } from "@/hooks/useScrollLock";
 import TiltCard3D from "@/components/ui/TiltCard3D";
 import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
+import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
 
 const customScrollbar =
   "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-sm [&::-webkit-scrollbar-thumb]:bg-surface-strong [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-muted/50";
@@ -73,9 +74,11 @@ function IndependentSectionHeader({ count }: { count: number }) {
             Ubuntu 26.04.1 LTS &amp; Kali Linux
           </span>
         </div>
-        <div
-          className="w-12 h-[1px] my-2 opacity-50"
-          style={{ backgroundColor: "var(--accent-projects)" }}
+        <AnimatedGradientLine
+          className="w-20 my-2"
+          duration={4.4}
+          glowColor="var(--accent-projects)"
+          gradient="linear-gradient(90deg, transparent, var(--accent-projects), transparent)"
         />
       </div>
     </header>
@@ -118,15 +121,25 @@ function IndependentProjectModal({
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-0 sm:p-6 bg-background/90 backdrop-blur-md">
-      <div className="relative flex flex-col w-full max-w-5xl h-[100dvh] sm:h-[90vh] bg-background border-0 sm:border border-surface sm:rounded-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-300">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-0 sm:p-6 bg-background/90 backdrop-blur-md"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex flex-col w-full max-w-5xl h-[100dvh] sm:h-[90vh] bg-background border-0 sm:border border-surface sm:rounded-md shadow-2xl overflow-hidden"
+      >
         <motion.div
-          className="absolute top-0 left-0 right-0 h-1 z-50 origin-left"
+          className="absolute top-0 left-0 right-0 h-1 z-50 origin-left pointer-events-none"
           style={{ backgroundColor: "var(--accent-projects)", scaleX }}
         />
 
         {/* Modal Top Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-surface bg-background shrink-0 z-40 relative">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-surface bg-background shrink-0 z-50 relative">
           <span
             className="font-mono text-[9px] tracking-[0.24em] uppercase"
             style={{ color: "var(--accent-projects)" }}
@@ -134,9 +147,10 @@ function IndependentProjectModal({
             {project.badge}
           </span>
           <button
+            type="button"
             suppressHydrationWarning
             onClick={onClose}
-            className="p-1.5 text-muted hover:text-foreground transition-colors rounded-sm hover:bg-surface border border-transparent hover:border-surface-strong"
+            className="p-1.5 text-muted hover:text-foreground transition-colors rounded-sm hover:bg-surface border border-transparent hover:border-surface-strong cursor-pointer"
             aria-label="Close modal"
           >
             <X size={16} />
@@ -181,7 +195,11 @@ function IndependentProjectModal({
           className={`flex-1 overflow-y-auto overflow-x-hidden ${customScrollbar} relative`}
         >
           {/* Hero Banner */}
-          <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.4/1] bg-surface/20 border-b border-surface overflow-hidden">
+          <motion.div
+            layoutId={`flagship-img-${project.id}`}
+            transition={{ type: "spring", stiffness: 260, damping: 28 }}
+            className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.4/1] bg-surface/20 border-b border-surface overflow-hidden"
+          >
             <Image
               src={project.coverImage}
               alt={project.title}
@@ -190,7 +208,7 @@ function IndependentProjectModal({
               className="object-cover"
               priority
             />
-          </div>
+          </motion.div>
 
           <div className="p-6 sm:p-10 lg:p-12 max-w-5xl mx-auto">
             {/* Title & Metadata (Below Cover Image) */}
@@ -405,7 +423,7 @@ function IndependentProjectModal({
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -413,6 +431,7 @@ export default function IndependentProjects() {
   const [selected, setSelected] = useState<IndependentProject | null>(null);
 
   return (
+    <LayoutGroup id="flagship-morph">
     <section
       id="independent-projects"
       aria-labelledby="independent-projects-heading"
@@ -439,7 +458,11 @@ export default function IndependentProjects() {
               className="independent-card group relative flex flex-col h-full bg-background border border-surface rounded-xl overflow-hidden shadow-2xl cursor-pointer transition-colors"
             >
               {/* Cover Image (Clean — No Overlay Text) */}
-              <div className="relative h-[220px] sm:h-[250px] w-full bg-surface/20 overflow-hidden border-b border-surface">
+              <motion.div
+                layoutId={`flagship-img-${project.id}`}
+                transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                className="relative h-[220px] sm:h-[250px] w-full bg-surface/20 overflow-hidden border-b border-surface"
+              >
                 <Image
                   src={project.coverImage}
                   alt={project.title}
@@ -448,7 +471,7 @@ export default function IndependentProjects() {
                   priority={index < 2}
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-              </div>
+              </motion.div>
 
               {/* Card Body */}
               <div className="flex flex-col flex-1 p-6 sm:p-7">
@@ -554,5 +577,6 @@ export default function IndependentProjects() {
         )}
       </AnimatePresence>
     </section>
+    </LayoutGroup>
   );
 }

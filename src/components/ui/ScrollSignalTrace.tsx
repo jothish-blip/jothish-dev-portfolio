@@ -59,26 +59,26 @@ export default function ScrollSignalTrace() {
         }}
       />
 
-      {/* Right-Edge Telemetry Signal Trace Rail (Desktop XL+) */}
+      {/* Right-Edge Telemetry Signal Trace Scrollbar (Adapts per section) */}
       <aside
-        aria-hidden="true"
-        className="fixed right-6 top-1/2 -translate-y-1/2 z-30 hidden xl:flex flex-col items-end pointer-events-none select-none"
+        aria-label="Section scroll tracker"
+        className="fixed right-4 lg:right-6 top-1/2 -translate-y-1/2 z-30 hidden md:flex flex-col items-end select-none"
       >
-        <div className="mb-3 flex items-center gap-2 font-mono text-[8px] uppercase tracking-[0.28em] text-muted/70">
+        <div className="mb-3 flex items-center gap-2 font-mono text-[8px] uppercase tracking-[0.28em] text-muted/80 pointer-events-none">
           <span
             className="w-1.5 h-1.5 rounded-full animate-pulse"
             style={{ backgroundColor: activeNode.color }}
           />
-          <span>{activeNode.label}</span>
+          <span style={{ color: activeNode.color }}>{activeNode.label}</span>
         </div>
 
-        <div className="relative h-56 w-5 flex flex-col justify-between items-center py-1">
+        <div className="relative h-56 w-6 flex flex-col justify-between items-end py-1">
           {/* Base rail */}
-          <div className="absolute top-0 bottom-0 right-[5px] w-px bg-surface-strong/50" />
+          <div className="pointer-events-none absolute top-0 bottom-0 right-[5px] w-px bg-surface-strong/50" />
 
           {/* Filled beam */}
           <motion.div
-            className="absolute top-0 right-[5px] w-px origin-top"
+            className="pointer-events-none absolute top-0 right-[5px] w-px origin-top"
             style={{
               height: packetTop,
               backgroundColor: activeNode.color,
@@ -88,7 +88,7 @@ export default function ScrollSignalTrace() {
 
           {/* Moving packet pulse head */}
           <motion.div
-            className="absolute right-[2.5px] -translate-y-1/2 w-[6px] h-[6px] rounded-full"
+            className="pointer-events-none absolute right-[2.5px] -translate-y-1/2 w-[6px] h-[6px] rounded-full"
             style={{
               top: packetTop,
               backgroundColor: activeNode.color,
@@ -100,10 +100,26 @@ export default function ScrollSignalTrace() {
           {TRACE_NODES.map((node) => {
             const isActive = node.id === activeId;
             return (
-              <div key={node.id} className="relative w-full flex items-center justify-end pr-[1px]">
+              <button
+                key={node.id}
+                type="button"
+                suppressHydrationWarning
+                aria-label={`Jump to ${node.label}`}
+                onClick={() => {
+                  const target = document.getElementById(node.id);
+                  if (target) {
+                    const y = target.getBoundingClientRect().top + window.scrollY - 90;
+                    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+                  }
+                }}
+                className="group/tick relative flex items-center justify-end pr-[1px] py-1 cursor-pointer focus:outline-none"
+              >
+                <span className="mr-2 font-mono text-[7px] uppercase tracking-[0.22em] text-muted opacity-0 group-hover/tick:opacity-100 transition-opacity pointer-events-none">
+                  {node.label}
+                </span>
                 <div
                   className={`h-[3px] transition-all duration-300 rounded-full ${
-                    isActive ? "w-2.5" : "w-1 bg-surface-strong/70"
+                    isActive ? "w-3" : "w-1.5 bg-surface-strong/70 group-hover/tick:w-2.5 group-hover/tick:bg-muted"
                   }`}
                   style={
                     isActive
@@ -111,7 +127,7 @@ export default function ScrollSignalTrace() {
                       : undefined
                   }
                 />
-              </div>
+              </button>
             );
           })}
         </div>

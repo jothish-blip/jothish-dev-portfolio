@@ -6,13 +6,15 @@ import { motion } from "framer-motion";
 import GoogleWordmark from "./GoogleWordmark";
 import SpecializationCard from "./SpecializationCard";
 import SpecializationModal from "./SpecializationModal";
+import HolographicBadgeCard from "@/components/ui/HolographicBadgeCard";
+import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
 
 import { googleSpecializations } from "./data";
 import { GoogleSpecialization } from "./types";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
 
 export default function GoogleSection() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const [selectedSpecialization, setSelectedSpecialization] = useState<GoogleSpecialization | null>(null);
   
   const startTimeRef = useRef<number>(0);
@@ -60,7 +62,7 @@ export default function GoogleSection() {
 
             <button suppressHydrationWarning
               onClick={() => setIsOpen(true)}
-              className="group flex flex-col md:flex-row items-center gap-4 px-8 py-5 border border-surface bg-background rounded-md transition-all duration-300 hover:bg-surface/50 w-full max-w-2xl"
+              className="group flex flex-col md:flex-row items-center gap-4 px-8 py-5 border border-surface bg-background rounded-md transition-all duration-300 hover:bg-surface/50 w-full max-w-2xl cursor-pointer"
               style={{ '--hover-border': 'color-mix(in srgb, var(--accent-about) 40%, transparent)' } as React.CSSProperties}
             >
               <style jsx>{`
@@ -80,6 +82,41 @@ export default function GoogleSection() {
                 </span>
               </div>
             </button>
+
+            {/* Interactive 3D Tilt Holographic Badge Showcase */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-4xl pt-3">
+              {googleSpecializations.map((spec) => (
+                <HolographicBadgeCard key={spec.id}>
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => handleOpenModal(spec)}
+                    className="w-full flex items-center gap-3.5 p-4 border border-surface bg-background/85 hover:bg-surface/30 rounded-md text-left transition-colors cursor-pointer"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={spec.credlyBadge.image}
+                      alt={`${spec.title} Credly Badge`}
+                      className="w-12 h-12 object-contain shrink-0 drop-shadow-sm"
+                    />
+                    <div className="min-w-0">
+                      <p
+                        className="font-mono text-[8px] uppercase tracking-[0.22em]"
+                        style={{ color: "var(--accent-about)" }}
+                      >
+                        Credly Verified
+                      </p>
+                      <p className="text-[12px] font-semibold uppercase tracking-tight text-foreground truncate mt-0.5">
+                        {spec.title}
+                      </p>
+                      <p className="font-mono text-[9px] text-muted mt-0.5">
+                        {spec.credlyBadge.issuedDate}
+                      </p>
+                    </div>
+                  </button>
+                </HolographicBadgeCard>
+              ))}
+            </div>
           </div>
         ) : (
           // OPEN STATE: Full section content
@@ -137,9 +174,11 @@ export default function GoogleSection() {
                   </p>
                 </div>
 
-                <div 
-                  className="w-12 h-[1px] my-2 opacity-50" 
-                  style={{ backgroundColor: 'var(--accent-about)' }}
+                <AnimatedGradientLine
+                  className="w-20 my-2"
+                  duration={4.6}
+                  glowColor="var(--accent-about)"
+                  gradient="linear-gradient(90deg, transparent, var(--accent-about), transparent)"
                 />
 
                 <p className="mx-auto max-w-2xl text-[13px] md:text-[14px] leading-relaxed text-muted">

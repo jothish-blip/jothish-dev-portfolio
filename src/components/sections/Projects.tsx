@@ -2,12 +2,13 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { projects } from "@/lib/projects/projectData";
 import { ProjectData } from "@/lib/projects/types";
 import { ShieldAlert, Code2, Network, Search, Archive, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
+import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
 
 // Lazy-load the modal component to optimize initial bundle size
 const ProjectModal = dynamic(() => import("./projects/ProjectModal"), {
@@ -48,7 +49,12 @@ function ProjectSectionHeader({ count }: { count: number }) {
             <CountUpMetric target={count} /> Projects Deployed
           </p>
         </div>
-        <div className="w-12 h-[1px] my-2 opacity-50" style={{ backgroundColor: 'var(--accent-projects)' }} />
+        <AnimatedGradientLine
+          className="w-20 my-2"
+          duration={4.6}
+          glowColor="var(--accent-projects)"
+          gradient="linear-gradient(90deg, transparent, var(--accent-projects), transparent)"
+        />
       </div>
     </header>
   );
@@ -69,7 +75,14 @@ const getStatusIcon = (status: string) => {
 
 export default function Projects() {
   const [activeProject, setActiveProject] = useState<ProjectData | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  const categories = ["All", ...Array.from(new Set(projects.map((p) => p.category)))];
+  const filteredProjects =
+    selectedCategory === "All"
+      ? projects
+      : projects.filter((p) => p.category === selectedCategory);
 
   // URL State Management
   useEffect(() => {
@@ -96,13 +109,15 @@ export default function Projects() {
   }, []);
 
   // Carousel Navigation Logic
+  const safeIndex = Math.min(currentIndex, Math.max(0, filteredProjects.length - 1));
+
   const next = useCallback(() => {
-    if (currentIndex < projects.length - 1) setCurrentIndex((prev) => prev + 1);
-  }, [currentIndex]);
+    if (safeIndex < filteredProjects.length - 1) setCurrentIndex(safeIndex + 1);
+  }, [safeIndex, filteredProjects.length]);
 
   const prev = useCallback(() => {
-    if (currentIndex > 0) setCurrentIndex((prev) => prev - 1);
-  }, [currentIndex]);
+    if (safeIndex > 0) setCurrentIndex(safeIndex - 1);
+  }, [safeIndex]);
 
   // Keyboard Support
   useEffect(() => {
@@ -116,6 +131,7 @@ export default function Projects() {
   }, [next, prev, activeProject]);
 
   return (
+    <LayoutGroup id="case-study-morph">
     <section id="projects" aria-labelledby="projects-heading" className="border-t border-surface pt-14 pb-32 w-full relative overflow-hidden">
       
       <style>{`
@@ -126,17 +142,51 @@ export default function Projects() {
 
       <ProjectSectionHeader count={projects.length} />
 
-      {projects.length === 0 ? (
+      {filteredProjects.length === 0 ? (
         <div className="py-16 text-center font-mono text-[10px] tracking-[0.24em] uppercase text-muted border border-surface bg-surface/10 rounded-sm backdrop-blur-sm max-w-4xl mx-auto">
           <span className="opacity-50">No projects available at this time.</span>
         </div>
       ) : (
-        <div className="relative w-full max-w-[100vw] mt-10">
+        <div className="relative w-full max-w-[100vw] mt-6">
+          {/* CATEGORY FILTER CHIPS */}
+          <div className="max-w-4xl mx-auto px-6 mb-8 flex flex-wrap items-center justify-center gap-2">
+            {categories.map((cat) => {
+              const isSelected = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  suppressHydrationWarning
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    setCurrentIndex(0);
+                  }}
+                  style={
+                    isSelected
+                      ? {
+                          color: "var(--accent-projects)",
+                          borderColor: "var(--accent-projects)",
+                          backgroundColor:
+                            "color-mix(in srgb, var(--accent-projects) 12%, transparent)",
+                        }
+                      : undefined
+                  }
+                  className={`px-3 py-1 rounded-sm font-mono text-[9px] uppercase tracking-[0.2em] border transition-colors cursor-pointer ${
+                    isSelected
+                      ? "font-semibold"
+                      : "border-surface bg-surface/15 text-muted hover:text-foreground hover:bg-surface/35"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
           
           {/* 3D CAROUSEL CONTAINER */}
           <div className="relative h-[480px] md:h-[550px] w-full flex items-center justify-center perspective-[1200px]">
-            {projects.map((project, index) => {
-              const diff = index - currentIndex;
+            {filteredProjects.map((project, index) => {
+              const diff = index - safeIndex;
               const isCenter = diff === 0;
               const isLeft = diff === -1;
               const isRight = diff === 1;
@@ -200,7 +250,11 @@ export default function Projects() {
                 >
                   
                   {/* CARD COVER IMAGE */}
-                  <div className="relative h-[200px] md:h-[260px] w-full bg-surface/20 shrink-0 overflow-hidden border-b border-surface">
+                  <motion.div
+                    layoutId={isCenter && coverImage ? `project-img-${project.id}` : undefined}
+                    transition={{ type: "spring", stiffness: 250, damping: 28 }}
+                    className="relative h-[200px] md:h-[260px] w-full bg-surface/20 shrink-0 overflow-hidden border-b border-surface"
+                  >
                     {coverImage ? (
                       <motion.div
                         animate={{ scale: isCenter ? 1 : 1.05 }}
@@ -226,9 +280,12 @@ export default function Projects() {
                       </div>
                     )}
                     
-                    {/* Dark gradient overlay at the bottom of the image for text readability */}
-                    <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent" />
-                  </div>
+                    {/* Clean bottom accent hairline (no dark overlay on cover art) */}
+                    <div
+                      className="absolute inset-x-0 bottom-0 h-[1px] opacity-35"
+                      style={{ backgroundColor: "var(--accent-projects)" }}
+                    />
+                  </motion.div>
 
                   {/* CARD CONTENT */}
                   <div className="flex flex-col flex-1 p-6 md:p-8 w-full bg-background relative z-10">
@@ -262,13 +319,26 @@ export default function Projects() {
                         ))}
                       </div>
 
-                      {/* Interactive Cue */}
+                      {/* Interactive Cue + Quick GitHub */}
                       {isCenter && (
-                        <div 
-                          className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] font-semibold animate-pulse"
-                          style={{ color: 'var(--accent-projects)' }}
-                        >
-                          Explore <ChevronRight size={14} />
+                        <div className="flex items-center gap-4">
+                          {project.githubUrl && (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted hover:text-foreground transition-colors"
+                            >
+                              GitHub
+                            </a>
+                          )}
+                          <div 
+                            className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] font-semibold animate-pulse"
+                            style={{ color: 'var(--accent-projects)' }}
+                          >
+                            Inspect <ChevronRight size={14} />
+                          </div>
                         </div>
                       )}
                     </div>
@@ -279,30 +349,46 @@ export default function Projects() {
             })}
           </div>
 
-          {/* HUD NAVIGATION (Controls & Indicator) */}
-          <div className="max-w-[720px] mx-auto mt-8 px-6 flex items-center justify-between">
+          {/* HUD NAVIGATION (Controls, Quick Dots & Indicator) */}
+          <div className="max-w-[720px] mx-auto mt-8 px-6 flex items-center justify-between gap-4">
             <button suppressHydrationWarning 
               onClick={prev}
-              disabled={currentIndex === 0}
-              className="p-3 border border-surface rounded-full text-foreground bg-background hover:bg-surface/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              disabled={safeIndex === 0}
+              className="p-3 border border-surface rounded-full text-foreground bg-background hover:bg-surface/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
               aria-label="Previous Project"
             >
               <ChevronLeft size={18} />
             </button>
             
-            <div className="flex flex-col items-center gap-1">
-              <span className="font-mono text-[11px] tracking-[0.24em] text-foreground font-semibold">
-                {String(currentIndex + 1).padStart(2, '0')} <span className="text-muted font-normal">/ {String(projects.length).padStart(2, '0')}</span>
-              </span>
-              <span className="text-[9px] font-mono uppercase tracking-[0.24em] text-muted">
-                Swipe or use arrows
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                {filteredProjects.map((fp, i) => (
+                  <button
+                    key={fp.id}
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => setCurrentIndex(i)}
+                    aria-label={`Jump to project ${fp.id}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      i === safeIndex ? "w-5" : "w-1.5 bg-surface-strong hover:bg-muted"
+                    }`}
+                    style={
+                      i === safeIndex
+                        ? { backgroundColor: "var(--accent-projects)" }
+                        : undefined
+                    }
+                  />
+                ))}
+              </div>
+              <span className="font-mono text-[10px] tracking-[0.24em] text-foreground font-semibold">
+                {String(safeIndex + 1).padStart(2, '0')} <span className="text-muted font-normal">/ {String(filteredProjects.length).padStart(2, '0')}</span>
               </span>
             </div>
 
             <button suppressHydrationWarning 
               onClick={next}
-              disabled={currentIndex === projects.length - 1}
-              className="p-3 border border-surface rounded-full text-foreground bg-background hover:bg-surface/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              disabled={safeIndex === filteredProjects.length - 1}
+              className="p-3 border border-surface rounded-full text-foreground bg-background hover:bg-surface/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
               aria-label="Next Project"
             >
               <ChevronRight size={18} />
@@ -322,5 +408,6 @@ export default function Projects() {
         )}
       </AnimatePresence>
     </section>
+    </LayoutGroup>
   );
 }

@@ -8,6 +8,7 @@ import { useScrollLock } from "@/hooks/useScrollLock";
 import { X, ExternalLink, ShieldCheck, GraduationCap, Calendar, CheckCircle2, ChevronRight, Layers, Target, BookOpen, Briefcase } from "lucide-react";
 import { GoogleSpecialization } from "./types";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
+import HolographicBadgeCard from "@/components/ui/HolographicBadgeCard";
 
 interface Props {
   specialization: GoogleSpecialization | null;
@@ -245,6 +246,7 @@ export default function SpecializationModal({
                               </h3>
                             </div>
                             
+                            <HolographicBadgeCard>
                             <div className="flex flex-col items-center rounded-md border border-surface bg-surface/10 p-6 sm:p-8 text-center">
                               <img
                                 loading="lazy"
@@ -275,6 +277,7 @@ export default function SpecializationModal({
                                 </a>
                               </div>
                             </div>
+                            </HolographicBadgeCard>
                           </section>
                         </div>
 

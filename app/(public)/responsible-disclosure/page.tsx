@@ -69,7 +69,7 @@ export default function ResponsibleDisclosure() {
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText("gandhamjothish1@gmail.com");
+    navigator.clipboard.writeText("jothishgandham2@gmail.com");
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2000);
   };
@@ -102,7 +102,7 @@ export default function ResponsibleDisclosure() {
       {/* Top Navigation / Back */}
       <div className="max-w-[1400px] mx-auto px-6 pt-12 pb-6 relative z-10">
         <button 
-          onClick={() => router.back()}
+          onClick={() => { if (window.history.length > 1) router.back(); else router.push('/'); }}
           className="font-mono text-[11px] uppercase tracking-widest text-muted hover:text-foreground inline-flex items-center gap-2 transition-colors border border-surface bg-surface/30 px-4 py-2 rounded-sm hover:bg-surface focus:outline-none focus:ring-2 focus:ring-amber-500/50 cursor-pointer"
         >
           <ArrowLeft size={14} /> Back to Portfolio
@@ -561,7 +561,7 @@ export default function ResponsibleDisclosure() {
                 <div className="bg-background border border-surface p-6 sm:p-8 rounded-xl shadow-sm">
                   <h3 className="font-mono text-[10px] uppercase tracking-widest text-muted mb-6">Security Contact</h3>
                   <div className="flex items-center justify-between bg-surface/20 border border-surface p-4 rounded-md">
-                    <span className="font-mono text-[13px] text-foreground">gandhamjothish1@gmail.com</span>
+                    <span className="font-mono text-[13px] text-foreground">jothishgandham2@gmail.com</span>
                     <button 
                       onClick={handleCopyEmail}
                       className="p-2 text-muted hover:text-foreground hover:bg-surface rounded-sm transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500/50"

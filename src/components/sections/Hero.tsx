@@ -3,8 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Mail, Phone, ArrowRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import TiltCard3D from "@/components/ui/TiltCard3D";
+import MagneticButton from "@/components/ui/MagneticButton";
 import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
+import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
+
+const LIVE_THREAT_SIGNALS = [
+  "ED25519 KEY-ONLY VERIFIED",
+  "TICKET A-2703 ESCALATED",
+  "ROGUE :8888 CONTAINED",
+  "10 BUILDS · 13 LABS READY",
+  "UFW DENY-IN ENFORCED",
+];
 
 const HeroThreatGlobe = dynamic(() => import("@/components/ui/HeroThreatGlobe"), {
   ssr: false,
@@ -29,6 +40,15 @@ const LinkedinIcon = ({ className }: { className?: string }) => (
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
+  const [signalIndex, setSignalIndex] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => {
+      setSignalIndex((prev) => (prev + 1) % LIVE_THREAT_SIGNALS.length);
+    }, 3200);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -192,11 +212,13 @@ export default function Hero() {
               </p>
             </div>
             
-            {/* Divider fading out */}
-            <div 
-              className="h-[1px] w-16 ml-6 lg:ml-8 my-8" 
-              style={{ background: 'linear-gradient(90deg, var(--accent-hero), transparent)' }}
-            ></div>
+            {/* Divider */}
+            <AnimatedGradientLine
+              className="w-24 ml-6 lg:ml-8 my-8"
+              duration={4.2}
+              glowColor="var(--accent-hero)"
+              gradient="linear-gradient(90deg, transparent, var(--accent-hero), transparent)"
+            />
             
             {/* Stats Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pl-6 lg:pl-8">
@@ -241,26 +263,30 @@ export default function Hero() {
 
           {/* CTA Buttons */}
           <div className="mt-12 flex flex-wrap items-center gap-4 pl-6 lg:pl-8">
-            <a 
-              href="#projects"
-              onClick={() => {
-                handleInteraction();
-                import('@/lib/telemetry/events').then(({ trackEvent, TELEMETRY_EVENTS }) => trackEvent({ type: TELEMETRY_EVENTS.CTA_CLICK, metadata: { target: 'projects' } }));
-              }}
-              className="hero-btn-primary px-8 py-3.5 font-mono text-[9px] tracking-[0.24em] uppercase rounded-sm flex items-center gap-2 focus:outline-none transition-all duration-300"
-            >
-              See Security Projects
-            </a>
-            <a
-              href="/resume"
-              onClick={() => {
-                handleInteraction();
-                import('@/lib/telemetry/events').then(({ trackEvent, TELEMETRY_EVENTS }) => trackEvent({ type: TELEMETRY_EVENTS.CTA_CLICK, metadata: { target: 'resume' } }));
-              }}
-              className="px-8 py-3.5 border border-surface bg-surface/20 text-foreground hover:bg-surface font-mono text-[9px] uppercase tracking-[0.24em] transition-all duration-300 hover:-translate-y-[2px] rounded-sm flex items-center gap-2 focus:outline-none"
-            >
-              View Resume <ArrowRight size={12} />
-            </a>
+            <MagneticButton>
+              <a 
+                href="#projects"
+                onClick={() => {
+                  handleInteraction();
+                  import('@/lib/telemetry/events').then(({ trackEvent, TELEMETRY_EVENTS }) => trackEvent({ type: TELEMETRY_EVENTS.CTA_CLICK, metadata: { target: 'projects' } }));
+                }}
+                className="hero-btn-primary px-8 py-3.5 font-mono text-[9px] tracking-[0.24em] uppercase rounded-sm flex items-center gap-2 focus:outline-none transition-all duration-300"
+              >
+                See Security Projects
+              </a>
+            </MagneticButton>
+            <MagneticButton>
+              <a
+                href="/resume"
+                onClick={() => {
+                  handleInteraction();
+                  import('@/lib/telemetry/events').then(({ trackEvent, TELEMETRY_EVENTS }) => trackEvent({ type: TELEMETRY_EVENTS.CTA_CLICK, metadata: { target: 'resume' } }));
+                }}
+                className="px-8 py-3.5 border border-surface bg-surface/20 text-foreground hover:bg-surface font-mono text-[9px] uppercase tracking-[0.24em] transition-all duration-300 hover:-translate-y-[2px] rounded-sm flex items-center gap-2 focus:outline-none"
+              >
+                View Resume <ArrowRight size={12} />
+              </a>
+            </MagneticButton>
           </div>
 
           {/* Contact Bar */}
@@ -387,6 +413,26 @@ export default function Hero() {
                   <span className="text-muted text-[12px] leading-relaxed">
                     Secure a SOC Internship & defend real-world infrastructure.
                   </span>
+                </div>
+
+                {/* Live Threat Ticker Micro-Morph */}
+                <div className="flex flex-col gap-2 border-b border-surface pb-4 overflow-hidden">
+                  <span className="font-mono text-[9px] text-muted uppercase tracking-[0.24em]">Verified Signal</span>
+                  <div className="h-5 relative flex items-center">
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={LIVE_THREAT_SIGNALS[signalIndex]}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.28, ease: "easeOut" }}
+                        className="font-mono text-[10px] uppercase tracking-[0.2em] font-semibold truncate"
+                        style={{ color: "var(--accent-hero)" }}
+                      >
+                        ▸ {LIVE_THREAT_SIGNALS[signalIndex]}
+                      </motion.span>
+                    </AnimatePresence>
+                  </div>
                 </div>
                 
                 <div className="flex justify-between items-center pt-2">

@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import { activeCerts } from "./data";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
+import TiltCard3D from "@/components/ui/TiltCard3D";
 
 // Red specifically for the CompTIA brand wordmark
 function CompTIAWordmark() {
@@ -107,9 +109,12 @@ function CompTIACard({ cert }: { cert: Cert }) {
             </span>
           </div>
           <div className="h-[2px] w-full rounded-full bg-surface overflow-hidden">
-            <div
-              className="h-full transition-all duration-700 opacity-90 bg-[#E4002B]"
-              style={{ width: `${cert.progress}%` }}
+            <motion.div
+              initial={{ width: 0 }}
+              whileInView={{ width: `${cert.progress}%` }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.9, ease: "easeOut" }}
+              className="h-full opacity-90 bg-[#E4002B]"
             />
           </div>
         </div>
@@ -120,7 +125,7 @@ function CompTIACard({ cert }: { cert: Cert }) {
 }
 
 export default function CompTIASection() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const startTimeRef = React.useRef<number>(0);
 
   React.useEffect(() => {
@@ -249,7 +254,9 @@ export default function CompTIASection() {
           {/* Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 relative z-10">
             {activeCerts.map((cert) => (
-              <CompTIACard key={cert.id} cert={cert} />
+              <TiltCard3D key={cert.id} maxTilt={4} glareColor="#E4002B" scale={1.012} className="h-full">
+                <CompTIACard cert={cert} />
+              </TiltCard3D>
             ))}
           </div>
 

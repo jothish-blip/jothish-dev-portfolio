@@ -1,12 +1,15 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { handleCommand, state, availableCommands, analytics } from "@/lib/terminal/commandHandler";
 import { Copy, X, Minus, Maximize2 } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { useRouter } from "next/navigation";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
 import { CyberScrambleText } from "@/components/ui/CyberScrambleText";
+import MagneticButton from "@/components/ui/MagneticButton";
+import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
 
 type HistoryItem = { command: string; output: string; isRoot: boolean };
 type TabData = { id: number; history: HistoryItem[]; isRoot: boolean };
@@ -59,13 +62,41 @@ export default function Terminal() {
   const [historyIndex, setHistoryIndex] = useState(-1);
 
   const [isBooting, setIsBooting] = useState(false);
+  const [terminalFx, setTerminalFx] = useState<"matrix" | "alert" | "celebrate" | null>(null);
 
   const terminalRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const fxTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nextTabIdRef = useRef(2);
   const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const triggerTerminalFx = (rawCommand: string) => {
+    const lower = rawCommand.trim().toLowerCase();
+    let nextFx: "matrix" | "alert" | "celebrate" | null = null;
+    if (lower === "hack" || lower === "matrix") {
+      nextFx = "matrix";
+    } else if (
+      lower === "sudo hire jothish" ||
+      lower === "sudo su"
+    ) {
+      nextFx = "celebrate";
+    } else if (
+      lower.includes("ticket-a2703") ||
+      lower === "rm" ||
+      lower.startsWith("rm ") ||
+      lower === "ssh" ||
+      lower === "nmap" ||
+      lower.startsWith("sudo ")
+    ) {
+      nextFx = "alert";
+    }
+    if (!nextFx) return;
+    setTerminalFx(nextFx);
+    if (fxTimeoutRef.current) clearTimeout(fxTimeoutRef.current);
+    fxTimeoutRef.current = setTimeout(() => setTerminalFx(null), 2200);
+  };
 
   const playKeystrokeSound = () => {
     try {
@@ -240,9 +271,10 @@ export default function Terminal() {
       targetTabId
     );
 
-    const startTime = Date.now();
+    const startTime = performance.now();
+    triggerTerminalFx(currentInput);
     const result = handleCommand(currentInput);
-    const duration = Date.now() - startTime;
+    const duration = Math.round(performance.now() - startTime);
 
     let success = true;
     let outputPreview = "";
@@ -384,6 +416,19 @@ export default function Terminal() {
         .term-accent-bg { background-color: var(--accent-terminal); }
         .term-accent-border { border-color: var(--accent-terminal); }
         .term-glow { box-shadow: 0 0 15px color-mix(in srgb, var(--accent-terminal) 30%, transparent); }
+        @keyframes holo-sweep {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        .terminal-holo-edge {
+          background: linear-gradient(120deg, transparent 20%, color-mix(in srgb, var(--accent-terminal) 38%, transparent) 50%, transparent 80%);
+          background-size: 220% 220%;
+          animation: holo-sweep 8s ease infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .terminal-holo-edge { animation: none; opacity: 0.25; }
+        }
 
         #terminal input, #terminal textarea {
           outline: none !important;
@@ -427,9 +472,11 @@ export default function Terminal() {
             </p>
           </div>
 
-          <div
-            className="w-12 h-[1px] my-2 opacity-50"
-            style={{ backgroundColor: "var(--accent-terminal)" }}
+          <AnimatedGradientLine
+            className="w-20 my-2"
+            duration={4.3}
+            glowColor="var(--accent-terminal)"
+            gradient="linear-gradient(90deg, transparent, var(--accent-terminal), transparent)"
           />
 
           <p className="mx-auto max-w-2xl text-[13px] md:text-[14px] leading-relaxed text-muted">
@@ -442,14 +489,16 @@ export default function Terminal() {
       <div className="relative z-10 w-full flex flex-col items-center">
         {isClosed ? (
           <div className="py-16">
-            <button
-              suppressHydrationWarning
-              onClick={initTerminal}
-              className="group flex items-center gap-3 px-6 py-3.5 border text-foreground font-mono text-[9px] tracking-[0.24em] uppercase bg-surface/20 hover:bg-surface active:scale-[0.98] transition-all duration-300 rounded-sm term-accent-border hover:term-glow cursor-pointer"
-            >
-              <span className="font-bold term-accent-text">{`>_`}</span>
-              Initialize Terminal
-            </button>
+            <MagneticButton>
+              <button
+                suppressHydrationWarning
+                onClick={initTerminal}
+                className="group flex items-center gap-3 px-6 py-3.5 border text-foreground font-mono text-[9px] tracking-[0.24em] uppercase bg-surface/20 hover:bg-surface active:scale-[0.98] transition-all duration-300 rounded-sm term-accent-border hover:term-glow cursor-pointer"
+              >
+                <span className="font-bold term-accent-text">{`>_`}</span>
+                Initialize Terminal
+              </button>
+            </MagneticButton>
           </div>
         ) : (
           <div
@@ -457,14 +506,78 @@ export default function Terminal() {
             onClick={() => {
               if (!isBooting && !isMinimized) inputRef.current?.focus({ preventScroll: true });
             }}
-            className={`border border-surface flex flex-col relative overflow-x-hidden bg-background/95 backdrop-blur-md shadow-2xl rounded-md transition-all duration-300
+            className={`group/term border border-surface flex flex-col relative overflow-x-hidden bg-background/95 backdrop-blur-md shadow-2xl rounded-md transition-all duration-300
             ${
               isMaximized
                 ? "fixed inset-0 z-[200] w-full h-[100dvh] rounded-none border-none"
                 : "w-full max-w-4xl h-[calc(100dvh-120px)] sm:h-[580px]"
             }
             ${isMinimized ? "h-12 opacity-80 overflow-hidden hover:opacity-100 cursor-pointer" : ""}`}
+            style={{
+              boxShadow: "0 20px 60px rgba(0,0,0,0.28), 0 0 28px color-mix(in srgb, var(--accent-terminal) 12%, transparent)",
+            }}
           >
+            {/* Holographic Perimeter Shimmer */}
+            <div
+              aria-hidden="true"
+              className="terminal-holo-edge pointer-events-none absolute inset-x-0 top-0 h-[1.5px] z-40 opacity-75"
+            />
+            <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t border-l term-accent-border opacity-50 z-40" />
+            <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-3 h-3 border-t border-r term-accent-border opacity-50 z-40" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b border-l term-accent-border opacity-50 z-40" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b border-r term-accent-border opacity-50 z-40" />
+
+            {/* Command-Triggered Ambient FX Overlays */}
+            <AnimatePresence>
+              {terminalFx === "matrix" && (
+                <motion.div
+                  key="fx-matrix"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-30 border border-emerald-500/60 shadow-[inset_0_0_50px_rgba(16,185,129,0.2)]"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(0deg, rgba(16,185,129,0.06) 0px, rgba(16,185,129,0.06) 1px, transparent 1px, transparent 4px)",
+                  }}
+                />
+              )}
+              {terminalFx === "alert" && (
+                <motion.div
+                  key="fx-alert"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0, 0.9, 0.35, 0.85, 0] }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1.6 }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-30 border-2 border-amber-500/70 shadow-[inset_0_0_55px_rgba(245,158,11,0.22)]"
+                />
+              )}
+              {terminalFx === "celebrate" && (
+                <motion.div
+                  key="fx-celebrate"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-30 overflow-hidden border border-emerald-400/70 shadow-[inset_0_0_60px_rgba(52,211,153,0.22)]"
+                >
+                  {[12, 26, 42, 58, 74, 88].map((leftPct, idx) => (
+                    <motion.span
+                      key={leftPct}
+                      initial={{ y: -12, opacity: 1, scale: 0.6 }}
+                      animate={{ y: 420, opacity: 0, scale: 1.15 }}
+                      transition={{ duration: 1.4 + idx * 0.12, ease: "easeOut" }}
+                      className="absolute top-0 w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                      style={{ left: `${leftPct}%` }}
+                    />
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
             {/* TERMINAL WINDOW HEADER */}
             <div className="relative flex flex-col bg-surface/30 border-b border-surface z-30 shrink-0">
               <div className="flex items-center justify-between px-4 py-3">

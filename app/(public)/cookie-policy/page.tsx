@@ -107,7 +107,7 @@ export default function CookiePolicy() {
       {/* Top Navigation / Back */}
       <div className="max-w-[1400px] mx-auto px-6 pt-12 pb-6 relative z-10">
         <button 
-          onClick={() => router.back()}
+          onClick={() => { if (window.history.length > 1) router.back(); else router.push('/'); }}
           className="font-mono text-[11px] uppercase tracking-widest text-muted hover:text-foreground inline-flex items-center gap-2 transition-colors border border-surface bg-surface/30 px-4 py-2 rounded-sm hover:bg-surface focus:outline-none focus:ring-2 focus:ring-amber-500/50 cursor-pointer"
         >
           <ArrowLeft size={14} /> Back to Portfolio

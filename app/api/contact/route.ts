@@ -1,10 +1,20 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/utils/supabase/server';
+import { getPortfolioControls } from '@/lib/portfolio-config';
+import { dispatchContactWebhook } from '@/lib/ops-webhook';
 
 const rateLimitMap = new Map<string, { count: number; timestamp: number }>();
 
 export async function POST(request: Request) {
   try {
+    const controls = await getPortfolioControls();
+    if (!controls.contact_open) {
+      return NextResponse.json(
+        { success: false, error: 'Contact intake is currently paused by administrator.' },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
     const { user_name, user_email, context_info, message, intent } = body;
 
@@ -71,6 +81,14 @@ export async function POST(request: Request) {
     if (insertRes.error) {
       throw insertRes.error;
     }
+
+    dispatchContactWebhook({
+      name: user_name,
+      email: user_email,
+      intent: intent || 'conversation',
+      context_info: context_info || null,
+      message,
+    }).catch(() => {});
 
     const userAgent = request.headers.get('user-agent') || 'Unknown';
     let browser = 'Unknown';

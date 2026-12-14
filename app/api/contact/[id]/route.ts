@@ -1,34 +1,51 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient, createClient } from '@/utils/supabase/server';
+import { requireOpsApi } from '@/lib/ops-auth';
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
+    const auth = await requireOpsApi();
+    if (!auth.ok) return auth.response;
+
     const { id } = await params;
-    const updates = await request.json();
+    const raw = await request.json();
 
-    const supabaseClient = await createClient();
-    const { data: { user } } = await supabaseClient.auth.getUser();
+    const allowedStatus = new Set(['unread', 'read', 'replied', 'archived']);
+    const allowedPriority = new Set(['low', 'normal', 'high']);
+    const updates: Record<string, unknown> = {};
 
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    if (typeof raw?.status === 'string' && allowedStatus.has(raw.status)) {
+      updates.status = raw.status;
     }
-
-    const supabaseAdmin = await createAdminClient();
+    if (typeof raw?.priority === 'string' && allowedPriority.has(raw.priority)) {
+      updates.priority = raw.priority;
+    }
+    if (typeof raw?.notes === 'string') {
+      updates.notes = raw.notes;
+    }
+    if (Array.isArray(raw?.tags)) {
+      updates.tags = raw.tags.filter((t: unknown): t is string => typeof t === 'string');
+    }
 
     try {
-      await supabaseAdmin.from('portfolio_audit_logs').insert({
-        actor: user.email ?? 'unknown',
+      await auth.supabaseAdmin.from('portfolio_audit_logs').insert({
+        actor: auth.user.email ?? 'unknown',
         action: 'UPDATE_CONTACT',
-        target: id,
         resource_type: 'contact',
+        resource_id: id,
         details: updates,
-        ip_address: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? request.headers.get('x-real-ip') ?? 'unknown'
+        ip_address:
+          request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+          request.headers.get('x-real-ip') ??
+          'unknown',
       });
     } catch {
-      // Audit logging is best-effort for admin contact actions.
+      // Best-effort audit logging
     }
 
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await auth.supabaseAdmin
       .from('portfolio_contacts')
       .update(updates)
       .eq('id', id)
@@ -39,36 +56,40 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ success: true, data });
   } catch (error: unknown) {
     console.error('[Contact Update Error]', error);
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : 'Unknown error' }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: error instanceof Error ? error.message : 'Unknown error' },
+      { status: 500 }
+    );
   }
 }
 
-export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
+    const auth = await requireOpsApi();
+    if (!auth.ok) return auth.response;
+
     const { id } = await params;
-    const supabaseClient = await createClient();
-    const { data: { user } } = await supabaseClient.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const supabaseAdmin = await createAdminClient();
 
     try {
-      await supabaseAdmin.from('portfolio_audit_logs').insert({
-        actor: user.email ?? 'unknown',
+      await auth.supabaseAdmin.from('portfolio_audit_logs').insert({
+        actor: auth.user.email ?? 'unknown',
         action: 'DELETE_CONTACT',
-        target: id,
         resource_type: 'contact',
+        resource_id: id,
         details: { status: 'deleted' },
-        ip_address: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? request.headers.get('x-real-ip') ?? 'unknown'
+        ip_address:
+          request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+          request.headers.get('x-real-ip') ??
+          'unknown',
       });
     } catch {
-      // Best-effort
+      // Best-effort audit logging
     }
 
-    const { error } = await supabaseAdmin
+    const { error } = await auth.supabaseAdmin
       .from('portfolio_contacts')
       .delete()
       .eq('id', id);
@@ -78,6 +99,9 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
     console.error('[Contact Delete Error]', error);
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : 'Unknown error' }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: error instanceof Error ? error.message : 'Unknown error' },
+      { status: 500 }
+    );
   }
 }

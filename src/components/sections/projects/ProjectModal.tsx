@@ -185,7 +185,11 @@ export default function ProjectModal({ project, onClose }: Props) {
           <div ref={scrollRef} className={`flex-1 overflow-y-auto overflow-x-hidden ${customScrollbar} relative`}>
             
             {/* Hero Banner */}
-            <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.5/1] bg-surface/20 border-b border-surface overflow-hidden">
+            <motion.div
+              layoutId={!activeChild && coverImage ? `project-img-${displayData.id}` : undefined}
+              transition={{ type: "spring", stiffness: 250, damping: 28 }}
+              className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.5/1] bg-surface/20 border-b border-surface overflow-hidden"
+            >
               {coverImage ? (
                 <Image 
                   src={coverImage} 
@@ -203,7 +207,7 @@ export default function ProjectModal({ project, onClose }: Props) {
                   <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-muted/50">Visual Pending</span>
                 </div>
               )}
-            </div>
+            </motion.div>
 
             {/* Content Container */}
             <div className="p-6 sm:p-10 lg:p-12 max-w-5xl mx-auto">

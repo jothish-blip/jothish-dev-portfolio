@@ -7,6 +7,11 @@ import SkillCard from "./SkillCard";
 import SkillChip from "./SkillChip";
 import { SkillItem } from "./types";
 import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
+import SkillOrbit3D from "@/components/ui/SkillOrbit3D";
+import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
+import { projects as caseStudyProjects } from "@/lib/projects/projectData";
+import { independentProjects } from "@/lib/projects/independentProjects";
+import { motion } from "framer-motion";
 
 const INITIAL_DOMAINS_MOBILE = 4;
 
@@ -90,6 +95,35 @@ export default function SkillsSection() {
   const totalSkills = useMemo(() => skillDomains.reduce((acc, domain) => acc + domain.coreSkills.length, 0), []);
   const totalTech = useMemo(() => skillDomains.reduce((acc, domain) => acc + domain.technologies.length, 0), []);
 
+  const relatedProjects = useMemo(() => {
+    const activeTokens = [
+      ...activeDomain.coreSkills,
+      ...activeDomain.technologies.map((t) => t.name),
+    ].map((s) => s.toLowerCase());
+
+    const combined = [
+      ...independentProjects.map((p, idx) => ({
+        id: idx === 0 ? "09" : "10",
+        title: p.title,
+        href: "#independent-projects",
+        tag: `Flagship ${idx === 0 ? "09" : "10"}`,
+        tokens: [...p.skills, ...p.technologies].join(" ").toLowerCase(),
+      })),
+      ...caseStudyProjects.map((p) => ({
+        id: p.id,
+        title: p.title,
+        href: `/?project=${p.id}#projects`,
+        tag: `Case Study ${p.id}`,
+        tokens: [...p.skills, ...p.technologies].join(" ").toLowerCase(),
+      })),
+    ];
+
+    const matched = combined.filter((item) =>
+      activeTokens.some((tok) => item.tokens.includes(tok.split(" ")[0]))
+    );
+    return (matched.length > 0 ? matched : combined).slice(0, 4);
+  }, [activeDomain]);
+
   const visibleMobileDomains = showAllMobile 
     ? skillDomains 
     : skillDomains.slice(0, INITIAL_DOMAINS_MOBILE);
@@ -137,14 +171,40 @@ export default function SkillsSection() {
             <span className="px-3 py-1.5 border border-surface bg-surface/20 rounded-sm"><CountUpMetric target={totalSkills} /> Competencies</span>
           </div>
 
-          <div className="w-12 h-[1px] my-2 opacity-50" style={{ backgroundColor: 'var(--accent-skills)' }} />
+          <AnimatedGradientLine
+            className="w-20 my-2"
+            duration={4.8}
+            glowColor="var(--accent-skills)"
+            gradient="linear-gradient(90deg, transparent, var(--accent-skills), transparent)"
+          />
         </div>
       </header>
 
       {/* ========================================== */}
-      {/* MOBILE LAYOUT (ACCORDION)                  */}
+      {/* MOBILE LAYOUT (ACCORDION + QUICK PILLS)    */}
       {/* ========================================== */}
       <div className="block lg:hidden space-y-4 relative z-10">
+        <div className="flex flex-wrap gap-1.5 pb-2">
+          {skillDomains.map((dom, idx) => {
+            const activeMob = expandedId === dom.id;
+            return (
+              <button
+                key={dom.id}
+                type="button"
+                suppressHydrationWarning
+                onClick={() => setExpandedId(activeMob ? null : dom.id)}
+                className={`px-2.5 py-1 rounded-sm font-mono text-[9px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
+                  activeMob
+                    ? "border-[var(--accent-skills)] text-[var(--accent-skills)] bg-surface/30 font-semibold"
+                    : "border-surface bg-surface/15 text-muted"
+                }`}
+              >
+                0{idx + 1} · {dom.title.split(" ")[0]}
+              </button>
+            );
+          })}
+        </div>
+
         {visibleMobileDomains.map((domain) => (
           <div key={domain.id} className="transition-opacity duration-200">
             <SkillCard 
@@ -233,6 +293,11 @@ export default function SkillsSection() {
               <div className="text-[11px] text-muted font-mono pl-6 pt-4">No matching domains.</div>
             )}
           </div>
+
+          <SkillOrbit3D
+            activeDomainId={activeDomainId}
+            onSelectDomain={(id) => setActiveDomainId(id)}
+          />
         </div>
 
         {/* RIGHT PANEL (Documentation Style) */}
@@ -267,19 +332,42 @@ export default function SkillsSection() {
                       {activeDomain.description}
                     </p>
 
-                    {/* Mini Statistics */}
-                    <div className="flex gap-10 mt-6 pt-6 border-t border-surface/50">
-                      <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted mb-1">Core</p>
-                        <p className="text-2xl font-bold text-foreground">{String(activeDomain.coreSkills.length).padStart(2, '0')}</p>
+                    {/* Mini Statistics + Domain Depth Meter */}
+                    <div className="mt-6 pt-6 border-t border-surface/50 space-y-4">
+                      <div className="flex flex-wrap gap-10">
+                        <div>
+                          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted mb-1">Core</p>
+                          <p className="text-2xl font-bold text-foreground">{String(activeDomain.coreSkills.length).padStart(2, '0')}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted mb-1">Tools</p>
+                          <p className="text-2xl font-bold text-foreground">{String(activeDomain.technologies.length).padStart(2, '0')}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted mb-1">Matched Labs</p>
+                          <p className="text-2xl font-bold text-foreground">{String(relatedProjects.length).padStart(2, '0')}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted mb-1">Updated</p>
+                          <p className="text-2xl font-bold text-foreground">2026</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted mb-1">Tools</p>
-                        <p className="text-2xl font-bold text-foreground">{String(activeDomain.technologies.length).padStart(2, '0')}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted mb-1">Updated</p>
-                        <p className="text-2xl font-bold text-foreground">2026</p>
+                      <div className="space-y-1.5 max-w-md">
+                        <div className="flex justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-muted">
+                          <span>Operational Readiness</span>
+                          <span style={{ color: "var(--accent-skills)" }}>
+                            {Math.min(96, 68 + activeDomain.coreSkills.length * 3)}%
+                          </span>
+                        </div>
+                        <div className="h-1 w-full rounded-full bg-surface/60 overflow-hidden">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.min(96, 68 + activeDomain.coreSkills.length * 3)}%` }}
+                            transition={{ duration: 0.65, ease: "easeOut" }}
+                            className="h-full rounded-full"
+                            style={{ backgroundColor: "var(--accent-skills)" }}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -331,17 +419,26 @@ export default function SkillsSection() {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-8">
                     <section>
                       <h4 className="font-mono text-[10px] uppercase tracking-[0.24em] text-muted mb-4 pb-2 border-b border-surface">
-                        Related Work
+                        Applied In Projects
                       </h4>
                       <div className="space-y-2">
-                        <a href="#projects" className="flex items-center gap-3 p-3 rounded-sm border border-surface bg-surface/10 hover:bg-surface/30 transition-colors group">
-                          <FileText size={14} className="text-muted group-hover:text-foreground" />
-                          <span className="text-[12px] font-medium transition-colors group-hover:text-[var(--accent-skills)]">Threat Detection Platform</span>
-                        </a>
-                        <a href="#projects" className="flex items-center gap-3 p-3 rounded-sm border border-surface bg-surface/10 hover:bg-surface/30 transition-colors group">
-                          <FileText size={14} className="text-muted group-hover:text-foreground" />
-                          <span className="text-[12px] font-medium transition-colors group-hover:text-[var(--accent-skills)]">Active Directory Lab</span>
-                        </a>
+                        {relatedProjects.map((rp) => (
+                          <a
+                            key={rp.id}
+                            href={rp.href}
+                            className="flex items-center justify-between gap-3 p-3 rounded-sm border border-surface bg-surface/10 hover:bg-surface/30 transition-colors group"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <FileText size={14} className="text-muted shrink-0 group-hover:text-foreground" />
+                              <span className="text-[12px] font-medium truncate transition-colors group-hover:text-[var(--accent-skills)]">
+                                {rp.title}
+                              </span>
+                            </div>
+                            <span className="font-mono text-[8px] uppercase tracking-[0.18em] text-muted shrink-0">
+                              {rp.tag}
+                            </span>
+                          </a>
+                        ))}
                       </div>
                     </section>
 
