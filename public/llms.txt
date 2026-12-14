@@ -1,31 +1,37 @@
-# Jothish Gandham - Cybersecurity Analyst Portfolio
+# Jothish Gandham - SOC Analyst L1 | Junior Security Analyst Portfolio
 
 ## Summary
-Jothish Gandham is a passionate Cybersecurity professional and Detection Engineer specializing in SOC operations, incident response, network traffic analysis, log investigation, SIEM (Splunk, Google Chronicle, Microsoft Sentinel, Wazuh), and security automation.
+Jothish Gandham is a Cybersecurity Analyst (SOC L1) specializing in SIEM monitoring (Splunk, Wazuh), alert triage, incident response, network traffic analysis, log investigation, Linux server administration & security hardening, and security automation.
 
 ## Owner Information
 - Name: Jothish Gandham (Gandham Jothish Guru Karthikeya Reddy)
-- Role: Cybersecurity Analyst & Detection Engineer
-- Website: https://www.webjothishanalyst.site
+- Role: SOC Analyst L1 | Junior Security Analyst
+- Location: Guntur, Andhra Pradesh, India (Sandip University, B.Tech CSE Cyber Security & Forensics — Expected Jul 2028)
+- Website: https://www.webjothishanalyst.site/
 - GitHub: https://github.com/jothish-blip
-- LinkedIn: https://linkedin.com/in/jothish-gandham
+- LinkedIn: https://www.linkedin.com/in/jothish-gandham-5b90b334a
 - Email: jothishgandham2@gmail.com
 
+## Flagship Systems & SOC Builds (Ubuntu 26.04.1 LTS ↔ Kali Linux)
+- Linux Server Administration & Security Hardening (09): https://github.com/jothish-blip/cybersecurity-portfolio/tree/main/09%20-%20Linux%20Server%20Administration%20%26%20Security%20Hardening
+- Linux Host-Based SOC Investigation (10): https://github.com/jothish-blip/cybersecurity-portfolio/tree/main/10%20-%20Linux%20Host-Based%20SOC%20Investigation
+
 ## Core Competencies & Skills
-- Security Operations: Incident Response, Threat Detection, Phishing Analysis, Malware Investigation, Log Analysis
-- SIEM & Tools: Splunk, Google Chronicle, Microsoft Sentinel, Wazuh, Wireshark, TCPDump, Suricata, VirusTotal
+- Security Operations: Alert Triage, Incident Response, Threat Detection, Phishing Analysis (Ticket A-2703), Log Analysis
+- SIEM & Security Tools: Splunk, Wazuh, Google Chronicle, Suricata IDS, Wireshark, TCPDump, Sysmon, auditd, UFW, VirusTotal
+- Systems & Forensics: Ubuntu Linux Security, Windows Event Logs, Active Directory, Order-of-Volatility Evidence Custody
 - Frameworks & Standards: NIST Cybersecurity Framework (CSF), NIST SP 800-30, MITRE ATT&CK
-- Network Security: TCP/IP, Network Defense, IDS/IPS Configuration, Packet Analysis
-- Programming & OS: Python (Security Automation & Regex), SQL (Log Parsing), Linux CLI, Bash
+- Programming & Queries: Python, PowerShell, Bash, Splunk SPL, SQL, grep/sed/awk
 
 ## Certifications & Specializations
-- Google Cybersecurity Professional Certificate: https://www.webjothishanalyst.site/certificates/cybersecurity
 - Google Network Security Specialization: https://www.webjothishanalyst.site/certificates/network-security
+- Google Cybersecurity Professional Certificate: https://www.webjothishanalyst.site/certificates/cybersecurity
 - Google Prompting Essentials Specialization: https://www.webjothishanalyst.site/certificates/prompting-essentials
 
 ## Key Public Pages
 - Main Portfolio: https://www.webjothishanalyst.site/
 - Interactive Resume: https://www.webjothishanalyst.site/resume
+- Resume PDF: https://www.webjothishanalyst.site/Jothish_Gandham_SOC_Analyst_L1_Resume.pdf
 - Privacy Policy: https://www.webjothishanalyst.site/privacy-policy
 - Terms & Conditions: https://www.webjothishanalyst.site/terms-and-conditions
 - Cookie Policy: https://www.webjothishanalyst.site/cookie-policy

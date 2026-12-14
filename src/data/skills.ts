@@ -122,7 +122,11 @@ export const allSkills: SkillItem[] = [
   { id: "CVSS", name: "CVSS" },
   { id: "Documentation", name: "Documentation" },
   { id: "File Analysis Tools", name: "File Analysis Tools" },
-  { id: "Playbook Frameworks", name: "Playbook Frameworks" }
+  { id: "Playbook Frameworks", name: "Playbook Frameworks" },
+  { id: "OpenSSH", name: "OpenSSH" },
+  { id: "UFW", name: "UFW" },
+  { id: "auditd", name: "auditd" },
+  { id: "Nginx", name: "Nginx" }
 ];
 
 export const skillDomains: SkillDomain[] = [

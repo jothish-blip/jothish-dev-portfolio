@@ -10,29 +10,29 @@ import {
   ArrowUpRight,
   ChevronUp,
   Server,
-  Database,
   Activity,
   Lock
 } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { useState, useEffect } from 'react';
+import MagneticButton from '@/components/ui/MagneticButton';
+import AnimatedGradientLine from '@/components/ui/AnimatedGradientLine';
 
 const SECTIONS = [
   { name: 'Overview', href: '/#hero' },
   { name: 'About', href: '/#about' },
-  { name: 'Experience', href: '/#projects' },
+  { name: 'Flagship Builds', href: '/#independent-projects' },
+  { name: 'Case Files', href: '/#projects' },
   { name: 'Skills', href: '/#skills' },
-  { name: 'Projects', href: '/#projects' },
-  { name: 'Certificates', href: '/#about' },
   { name: 'Terminal', href: '/#terminal' },
   { name: 'Contact', href: '/#contact' },
 ];
 
 const RESOURCES = [
-  { name: 'Resume', href: '/Jothish_Gandham_Cybersecurity_Resume.pdf', icon: FileText, external: true },
-  { name: 'GitHub', href: 'https://github.com/JothishGandham', icon: FaGithub, external: true },
+  { name: 'Resume', href: '/resume', icon: FileText, external: false },
+  { name: 'GitHub', href: 'https://github.com/jothish-blip', icon: FaGithub, external: true },
   { name: 'LinkedIn', href: 'https://www.linkedin.com/in/jothish-gandham-5b90b334a/', icon: FaLinkedin, external: true },
-  { name: 'Email', href: 'mailto:gandhamjothish1@gmail.com', icon: Mail, external: true },
+  { name: 'Email', href: 'mailto:jothishgandham2@gmail.com', icon: Mail, external: true },
 ];
 
 const LEGAL = [
@@ -45,7 +45,6 @@ const LEGAL = [
 
 export default function Footer() {
   const pathname = usePathname();
-  const isHome = pathname === '/';
   
   const [buildInfo, setBuildInfo] = useState({
     version: 'v2.4.0-stable',
@@ -70,6 +69,14 @@ export default function Footer() {
 
   return (
     <footer className="w-full border-t border-surface bg-background relative z-10 overflow-hidden">
+      <div className="absolute inset-x-0 top-0 z-20 pointer-events-none">
+        <AnimatedGradientLine
+          heightClass="h-[2px]"
+          duration={6}
+          glowColor="var(--accent-hero)"
+          gradient="linear-gradient(90deg, transparent, var(--accent-hero), var(--accent-projects), var(--accent-contact), transparent)"
+        />
+      </div>
       {/* Decorative Grid */}
       <div 
         className="absolute inset-0 z-0 pointer-events-none opacity-[0.03]"
@@ -90,12 +97,20 @@ export default function Footer() {
               </div>
               <div className="flex flex-col">
                 <span className="text-sm font-semibold tracking-tight text-foreground uppercase">Jothish Gandham</span>
-                <span className="text-[10px] font-mono text-muted uppercase tracking-[0.2em]">Security Analyst</span>
+                <span className="text-[10px] font-mono text-muted uppercase tracking-[0.2em]">SOC Analyst L1</span>
               </div>
             </Link>
             <p className="text-[13px] leading-relaxed text-muted max-w-sm">
-              Building secure systems, exploring offensive and defensive security, and continuously learning modern cybersecurity.
+              Securing Linux hosts, engineering SIEM detections, and documenting practical Tier-1 SOC investigations.
             </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <span className="font-mono text-[8px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-sm border border-surface bg-surface/20 text-muted flex items-center gap-1.5">
+                <Shield size={10} className="text-emerald-500" /> TLS 1.3 · HSTS
+              </span>
+              <span className="font-mono text-[8px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-sm border border-surface bg-surface/20 text-muted flex items-center gap-1.5">
+                <Activity size={10} className="text-sky-500" /> CSP Enforced
+              </span>
+            </div>
           </div>
 
           {/* SECTION 2: Navigation */}
@@ -214,13 +229,15 @@ export default function Footer() {
             <span className="hidden sm:inline text-surface-strong">•</span>
             <span className="hidden sm:inline">Powered by Vercel</span>
             
-            <button suppressHydrationWarning 
-              onClick={scrollToTop}
-              className="ml-4 p-2 rounded-sm bg-surface/30 hover:bg-surface border border-surface transition-colors text-foreground group"
-              aria-label="Back to top"
-            >
-              <ChevronUp size={14} className="group-hover:-translate-y-0.5 transition-transform" />
-            </button>
+            <MagneticButton>
+              <button suppressHydrationWarning 
+                onClick={scrollToTop}
+                className="ml-4 p-2 rounded-sm bg-surface/30 hover:bg-surface border border-surface transition-colors text-foreground group cursor-pointer"
+                aria-label="Back to top"
+              >
+                <ChevronUp size={14} className="group-hover:-translate-y-0.5 transition-transform" />
+              </button>
+            </MagneticButton>
           </div>
         </div>
       </div>

@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { ExternalLink, ChevronDown } from "lucide-react";
+import { ExternalLink, ChevronDown, Copy, Check } from "lucide-react";
+import TiltCard3D from "@/components/ui/TiltCard3D";
+import { CyberScrambleText } from "@/components/ui/CyberScrambleText";
 
 export default function IdentitySection() {
   const [showResumeOptions, setShowResumeOptions] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
   const scrollMaxRef = useRef<number>(0);
@@ -100,14 +103,14 @@ export default function IdentitySection() {
             className="font-mono text-[9px] tracking-[0.24em] uppercase"
             style={{ color: 'var(--accent-about)' }}
           >
-            {"// Identity"}
+            <CyberScrambleText text="// Identity" />
           </div>
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight uppercase leading-[0.9] text-foreground">
             Jothish <span className="text-muted italic font-light">Gandham</span>
           </h2>
           <div className="font-mono text-[10px] text-muted tracking-wide border-y border-surface py-3 flex items-center justify-between">
             <span>
-              Security Learner | <span className="font-medium" style={{ color: 'var(--accent-about)' }}>Blue Team • SOC • Labs</span>
+              SOC Analyst L1 | <span className="font-medium" style={{ color: 'var(--accent-about)' }}>Blue Team • Linux • SIEM</span>
             </span>
           </div>
         </div>
@@ -170,7 +173,7 @@ export default function IdentitySection() {
                     View Resume
                   </a>
                   <a
-                    href="/GANDHAM_JOTHISH_Resume.pdf"
+                    href="/Jothish_Gandham_SOC_Analyst_L1_Resume.pdf"
                     download
                     className="identity-link block px-4 py-3 text-[9px] font-mono uppercase tracking-[0.24em] text-muted transition-colors border-t border-surface"
                     onClick={() => setShowResumeOptions(false)}
@@ -180,29 +183,50 @@ export default function IdentitySection() {
                 </div>
               )}
             </div>
+
+            <button
+              type="button"
+              suppressHydrationWarning
+              onClick={() => {
+                navigator.clipboard?.writeText("jothishgandham2@gmail.com");
+                setCopiedEmail(true);
+                setTimeout(() => setCopiedEmail(false), 1800);
+              }}
+              className="identity-btn px-3.5 py-2.5 border border-surface rounded-sm font-mono text-[9px] text-muted hover:border-surface-strong transition-all uppercase tracking-[0.22em] flex items-center gap-1.5 cursor-pointer"
+            >
+              {copiedEmail ? <Check size={10} /> : <Copy size={10} />}
+              {copiedEmail ? "Copied" : "Copy Email"}
+            </button>
             
           </div>
         </div>
       </div>
 
-      {/* CENTER: PROFILE PHOTO */}
+      {/* CENTER: ANALYST DOSSIER PHOTO CARD */}
       <div className="lg:col-span-3 order-1 lg:order-2 flex flex-col items-center lg:items-start pt-2">
         <div className="relative group w-full max-w-[260px] mx-auto lg:mx-0">
-            <div className="relative border border-surface p-2 bg-surface/10 rounded-md overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img 
-                    src="/images/profile.jpeg"
-                    alt="Jothish Gandham"
-                    className="w-full h-auto object-cover border border-surface rounded-sm transition-all duration-700 ease-in-out grayscale-0 opacity-100 lg:grayscale lg:opacity-80 group-hover:grayscale-0 group-hover:opacity-100"
-                />
+          <TiltCard3D maxTilt={6} glareColor="#38bdf8" scale={1.02}>
+            <div className="relative border border-surface p-2 bg-background/85 backdrop-blur-md rounded-md overflow-hidden shadow-xl">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-1 opacity-0 group-hover:opacity-25 blur-xl transition-opacity duration-500"
+                style={{ backgroundColor: "var(--accent-about)" }}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img 
+                src="/images/profile.jpeg"
+                alt="Jothish Gandham"
+                className="relative z-10 w-full h-auto object-cover border border-surface rounded-sm transition-all duration-700 ease-in-out grayscale-0 opacity-100 lg:grayscale-[30%] group-hover:grayscale-0"
+              />
             </div>
-            <div className="mt-4 flex justify-between items-center px-1 font-mono text-[8px] text-muted uppercase tracking-[0.24em]">
-                <span>Identity Record</span>
-                <span className="flex items-center gap-1.5" style={{ color: 'var(--accent-about)' }}>
-                  <span className="h-1 w-1 rounded-full" style={{ backgroundColor: 'var(--accent-about)' }}></span>
-                  Verified
-                </span>
-            </div>
+          </TiltCard3D>
+          <div className="mt-4 flex justify-between items-center px-1 font-mono text-[8px] text-muted uppercase tracking-[0.24em]">
+            <span>Analyst Dossier</span>
+            <span className="flex items-center gap-1.5" style={{ color: 'var(--accent-about)' }}>
+              <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ backgroundColor: 'var(--accent-about)' }}></span>
+              Verified
+            </span>
+          </div>
         </div>
       </div>
 
@@ -215,7 +239,7 @@ export default function IdentitySection() {
               className="font-mono text-[9px] uppercase tracking-[0.24em]"
               style={{ color: 'var(--accent-about)' }}
             >
-              {"// Education"}
+              <CyberScrambleText text="// Education" />
             </h4>
             
             <div className="space-y-2">
@@ -277,8 +301,12 @@ export default function IdentitySection() {
             </p>
             <div className="flex flex-col gap-3 font-mono text-[9px] uppercase tracking-[0.24em] text-muted pt-4 border-t border-surface/50">
               <div className="flex justify-between items-center">
+                <span>Role:</span>
+                <span className="text-foreground">SOC Analyst L1</span>
+              </div>
+              <div className="flex justify-between items-center">
                 <span>Location:</span>
-                <span className="text-foreground">India</span>
+                <span className="text-foreground">Guntur, India</span>
               </div>
               <div className="flex justify-between items-center">
                 <span>Availability:</span>

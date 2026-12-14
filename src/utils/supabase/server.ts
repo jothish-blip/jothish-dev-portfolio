@@ -1,5 +1,5 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 
 export function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -7,8 +7,22 @@ export function isSupabaseConfigured(): boolean {
   return Boolean(url && !url.includes('placeholder') && key && !key.includes('placeholder'));
 }
 
+async function resolveCookieSecure(): Promise<boolean> {
+  try {
+    const hdrs = await headers();
+    const proto = hdrs.get('x-forwarded-proto');
+    if (proto) return proto === 'https';
+    const host = hdrs.get('host') || '';
+    if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) return false;
+  } catch {
+    // Fallback outside request context
+  }
+  return process.env.NODE_ENV === 'production';
+}
+
 export async function createClient() {
   const cookieStore = await cookies();
+  const secure = await resolveCookieSecure();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key';
 
@@ -26,12 +40,12 @@ export async function createClient() {
               name,
               value,
               ...options,
-              secure: process.env.NODE_ENV === 'production',
+              secure,
               sameSite: 'lax' as const,
               path: '/',
             });
-          } catch (error) {
-            console.warn('[Supabase] Cookie set failed:', name, error instanceof Error ? error.message : 'unknown');
+          } catch {
+            // Ignored inside pure Server Component render when cookies are read-only
           }
         },
         remove(name: string, options: CookieOptions) {
@@ -40,13 +54,13 @@ export async function createClient() {
               name,
               value: '',
               ...options,
-              secure: process.env.NODE_ENV === 'production',
+              secure,
               sameSite: 'lax' as const,
               path: '/',
               maxAge: 0,
             });
-          } catch (error) {
-            console.warn('[Supabase] Cookie remove failed:', name, error instanceof Error ? error.message : 'unknown');
+          } catch {
+            // Ignored inside pure Server Component render
           }
         },
       },
@@ -56,6 +70,7 @@ export async function createClient() {
 
 export async function createAdminClient() {
   const cookieStore = await cookies();
+  const secure = await resolveCookieSecure();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-service-key';
 
@@ -73,12 +88,12 @@ export async function createAdminClient() {
               name,
               value,
               ...options,
-              secure: process.env.NODE_ENV === 'production',
+              secure,
               sameSite: 'lax' as const,
               path: '/',
             });
-          } catch (error) {
-            console.warn('[Supabase] Admin cookie set failed:', name, error instanceof Error ? error.message : 'unknown');
+          } catch {
+            // Ignored inside pure Server Component render
           }
         },
         remove(name: string, options: CookieOptions) {
@@ -87,13 +102,13 @@ export async function createAdminClient() {
               name,
               value: '',
               ...options,
-              secure: process.env.NODE_ENV === 'production',
+              secure,
               sameSite: 'lax' as const,
               path: '/',
               maxAge: 0,
             });
-          } catch (error) {
-            console.warn('[Supabase] Admin cookie remove failed:', name, error instanceof Error ? error.message : 'unknown');
+          } catch {
+            // Ignored inside pure Server Component render
           }
         },
       },

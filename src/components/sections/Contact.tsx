@@ -6,8 +6,12 @@ import { SiGithub } from "react-icons/si";
 import { FaPhoneAlt, FaLinkedin, FaEnvelope, FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
 import { VscLoading } from "react-icons/vsc";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Copy, Check } from "lucide-react";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
+import { CyberScrambleText } from "@/components/ui/CyberScrambleText";
+import ContactStarfield from "@/components/ui/ContactStarfield";
+import TiltCard3D from "@/components/ui/TiltCard3D";
+import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
 
 // Define Intent Types
 type IntentType = "conversation" | "questions" | "work" | "internship";
@@ -170,15 +174,18 @@ export default function Contact() {
     }
   };
 
+  const [copiedChannel, setCopiedChannel] = useState<string | null>(null);
+
   const channels = [
-    { icon: FaEnvelope, label: "Email", value: "jothishgandham2@gmail.com", href: "mailto:jothishgandham2@gmail.com" },
+    { icon: FaEnvelope, label: "Email", value: "jothishgandham2@gmail.com", href: "mailto:jothishgandham2@gmail.com", copyable: true },
     { icon: FaLinkedin, label: "LinkedIn", value: "in/jothish-gandham-5b90b334a", href: "https://www.linkedin.com/in/jothish-gandham-5b90b334a/" },
     { icon: SiGithub, label: "GitHub", value: "jothish-blip", href: "https://github.com/jothish-blip" },
-    { icon: FaPhoneAlt, label: "Phone", value: "+91 8374754009", href: "tel:+918374754009" }
+    { icon: FaPhoneAlt, label: "Phone", value: "+91 8374754009", href: "tel:+918374754009", copyable: true }
   ];
 
   return (
-    <section id="contact" className="border-t border-surface pt-14 pb-24 max-w-6xl mx-auto flex flex-col gap-12 px-6 md:px-8 relative">
+    <section id="contact" className="border-t border-surface pt-14 pb-24 max-w-6xl mx-auto flex flex-col gap-12 px-6 md:px-8 relative overflow-hidden">
+      <ContactStarfield className="absolute inset-0 w-full h-full z-0 opacity-85" />
       
       {/* 
         LOCAL STYLES: Safely handles opacity/color-mix for the dynamically injected 
@@ -212,7 +219,7 @@ export default function Contact() {
             className="font-mono text-[9px] tracking-[0.4em] uppercase"
             style={{ color: 'var(--accent-contact)' }}
           >
-            {"// Contact & Connect"}
+            <CyberScrambleText text="// Contact & Connect" />
           </p>
 
           <h2 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] text-foreground uppercase">
@@ -232,9 +239,11 @@ export default function Contact() {
             </p>
           </div>
 
-          <div 
-            className="w-12 h-[1px] my-2 opacity-50" 
-            style={{ backgroundColor: 'var(--accent-contact)' }}
+          <AnimatedGradientLine
+            className="w-20 my-2"
+            duration={4.5}
+            glowColor="var(--accent-contact)"
+            gradient="linear-gradient(90deg, transparent, var(--accent-contact), transparent)"
           />
 
           <p className="mx-auto max-w-2xl text-[13px] md:text-[14px] leading-relaxed text-muted">
@@ -245,18 +254,27 @@ export default function Contact() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10">
         
-        {/* LEFT COLUMN: IDENTITY PANEL */}
+        {/* LEFT COLUMN: UPLINK HUD CARD */}
         <div className="lg:col-span-5 space-y-6">
-          
-          <div className="border border-surface bg-background rounded-md p-6">
+          <TiltCard3D maxTilt={4} glareColor="#f43f5e" scale={1.01}>
+          <div className="border border-surface bg-background/85 backdrop-blur-md rounded-md p-6 relative overflow-hidden shadow-xl">
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
+              <AnimatedGradientLine
+                duration={5}
+                glowColor="var(--accent-contact)"
+                gradient="linear-gradient(90deg, transparent, var(--accent-contact), transparent)"
+              />
+            </div>
             <div className="flex items-center gap-4 border-b border-surface pb-6">
               <div className="w-12 h-12 rounded-sm overflow-hidden border border-surface bg-surface shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/profile.jpeg" alt="Jothish Gandham" className="w-full h-full object-cover grayscale opacity-90 hover:grayscale-0 transition-all duration-500" />
+                <img src="/images/profile.jpeg" alt="Jothish Gandham" className="w-full h-full object-cover transition-all duration-500" />
               </div>
               <div>
                 <h3 className="text-[14px] font-semibold text-foreground uppercase tracking-tight">Jothish Gandham</h3>
-                <p className="font-mono text-[9px] text-muted uppercase tracking-[0.24em] mt-1">Security Learner</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.22em] mt-1 font-semibold" style={{ color: "var(--accent-contact)" }}>
+                  SOC Analyst L1 | Junior Analyst
+                </p>
               </div>
             </div>
             
@@ -268,38 +286,58 @@ export default function Contact() {
                 </span>
               </div>
               <div className="space-y-2">
-                <span className="font-mono text-[9px] text-muted uppercase tracking-[0.24em] block">Response Time</span>
-                <span className="text-[11px] font-mono uppercase tracking-widest text-foreground">~ 24 Hours</span>
+                <span className="font-mono text-[9px] text-muted uppercase tracking-[0.24em] block">Response SLA</span>
+                <span className="text-[11px] font-mono uppercase tracking-widest text-foreground">&lt; 24 Hours</span>
               </div>
               <div className="space-y-2 col-span-2">
-                <span className="font-mono text-[9px] text-muted uppercase tracking-[0.24em] block">Current Focus</span>
-                <span className="text-[11px] font-mono uppercase tracking-widest text-foreground">SOC Operations & Detection Eng</span>
+                <span className="font-mono text-[9px] text-muted uppercase tracking-[0.24em] block">Base & Focus</span>
+                <span className="text-[11px] font-mono uppercase tracking-widest text-foreground">Guntur, India · SIEM &amp; Linux Forensics</span>
               </div>
             </div>
 
             <div className="pt-6 flex flex-col gap-2">
               {channels.map((chan) => (
-                <a 
-                  key={chan.label} 
-                  href={chan.href} 
-                  target={chan.label !== "Email" && chan.label !== "Phone" ? "_blank" : undefined} 
-                  rel="noreferrer" 
+                <div
+                  key={chan.label}
                   className="contact-group flex items-center justify-between p-3 border border-transparent hover:border-surface hover:bg-surface/40 rounded-sm transition-all duration-300"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-sm border border-surface bg-background flex items-center justify-center text-muted contact-label-hover transition-all duration-300">
+                  <a 
+                    href={chan.href} 
+                    target={chan.label !== "Email" && chan.label !== "Phone" ? "_blank" : undefined} 
+                    rel="noreferrer" 
+                    className="flex items-center gap-3 flex-1 min-w-0"
+                  >
+                    <div className="w-8 h-8 rounded-sm border border-surface bg-background flex items-center justify-center text-muted contact-label-hover transition-all duration-300 shrink-0">
                       <chan.icon size={12} />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-mono text-[8px] uppercase tracking-[0.24em] text-muted contact-label-hover transition-colors">{chan.label}</p>
-                      <p className="text-[11px] text-foreground mt-0.5 tracking-wide">{chan.value}</p>
+                      <p className="text-[11px] text-foreground mt-0.5 tracking-wide truncate">{chan.value}</p>
                     </div>
-                  </div>
-                  <ArrowRight size={12} className="text-muted opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
-                </a>
+                  </a>
+                  {chan.copyable ? (
+                    <button
+                      type="button"
+                      suppressHydrationWarning
+                      aria-label={`Copy ${chan.label}`}
+                      onClick={() => {
+                        navigator.clipboard?.writeText(chan.value);
+                        setCopiedChannel(chan.label);
+                        setTimeout(() => setCopiedChannel(null), 1600);
+                      }}
+                      className="ml-2 px-2 py-1 rounded-sm border border-surface bg-background hover:bg-surface text-muted hover:text-foreground font-mono text-[8px] uppercase tracking-widest flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      {copiedChannel === chan.label ? <Check size={10} /> : <Copy size={10} />}
+                      {copiedChannel === chan.label ? "Copied" : "Copy"}
+                    </button>
+                  ) : (
+                    <ArrowRight size={12} className="text-muted shrink-0 ml-2" />
+                  )}
+                </div>
               ))}
             </div>
           </div>
+          </TiltCard3D>
         </div>
 
         {/* RIGHT COLUMN: DYNAMIC FORM */}

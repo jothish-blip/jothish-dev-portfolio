@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import TiltCard3D from "@/components/ui/TiltCard3D";
+import { CyberScrambleText } from "@/components/ui/CyberScrambleText";
 
 export default function FocusSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -106,15 +110,24 @@ export default function FocusSection() {
 
       {/* SOC WORKFLOW COMMAND STRIP */}
       <div className="font-mono text-[9px] text-muted uppercase tracking-[0.24em] mb-12 flex flex-wrap gap-3 items-center">
-        <span className="text-foreground">Capture</span>
-        <span className="text-surface-strong">→</span>
-        <span className="text-foreground">Analyze</span>
-        <span className="text-surface-strong">→</span>
-        <span className="text-foreground">Detect</span>
-        <span className="text-surface-strong">→</span>
-        <span className="text-foreground">Investigate</span>
-        <span className="text-surface-strong">→</span>
-        <span className="text-foreground">Improve</span>
+        {["Capture", "Analyze", "Detect", "Investigate", "Improve"].map((stage, idx, arr) => (
+          <div key={stage} className="flex items-center gap-3">
+            <motion.span
+              initial={{ opacity: 0.4, y: 4 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35, delay: idx * 0.08 }}
+              className="px-2.5 py-1 rounded-sm border border-surface bg-surface/20 text-foreground flex items-center gap-1.5"
+            >
+              <span
+                className="w-1 h-1 rounded-full animate-pulse"
+                style={{ backgroundColor: "var(--accent-about)" }}
+              />
+              {stage}
+            </motion.span>
+            {idx < arr.length - 1 && <span className="text-surface-strong">→</span>}
+          </div>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
@@ -127,7 +140,7 @@ export default function FocusSection() {
               className="font-mono text-[9px] uppercase tracking-[0.24em]"
               style={{ color: 'var(--accent-about)' }}
             >
-              {"// Current Operations"}
+              <CyberScrambleText text="// Current Operations" />
             </h4>
             <p className="text-[13px] text-muted leading-relaxed">
               My current learning revolves around understanding how systems generate, process, and expose security data. Through hands-on projects, I explore network traffic, endpoint activity, log analysis, and SIEM workflows while documenting everything I learn.
@@ -206,15 +219,25 @@ export default function FocusSection() {
 
         {/* RIGHT: TECHNICAL TOOLKIT CARDS */}
         <div className="lg:col-span-7 space-y-6 lg:pl-10 lg:border-l border-surface">
-          <h4 className="font-mono text-[9px] text-muted uppercase tracking-[0.24em]">
-            {"// Technical Toolkit"}
-          </h4>
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="font-mono text-[9px] text-muted uppercase tracking-[0.24em]">
+              <CyberScrambleText text="// Technical Toolkit" />
+            </h4>
+            <a
+              href="#skills"
+              className="font-mono text-[9px] uppercase tracking-[0.2em] hover:opacity-80 inline-flex items-center gap-1 transition-opacity"
+              style={{ color: "var(--accent-about)" }}
+            >
+              Explore Armory <ArrowUpRight size={11} />
+            </a>
+          </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {toolkit.map((group) => (
-              <div 
-                key={group.category} 
-                className="focus-card group border border-surface bg-background hover:bg-surface/10 transition-all duration-300 p-5 sm:p-6 rounded-md flex flex-col h-full overflow-hidden cursor-default"
+              <TiltCard3D key={group.category} maxTilt={4} glareColor="#38bdf8" scale={1.015} className="h-full">
+              <a
+                href="#skills"
+                className="focus-card group border border-surface bg-background hover:bg-surface/10 transition-all duration-300 p-5 sm:p-6 rounded-md flex flex-col h-full overflow-hidden cursor-pointer"
                 onMouseEnter={() => {
                   import('@/lib/telemetry/events').then(({ trackEvent, TELEMETRY_EVENTS }) => {
                     trackEvent({ type: TELEMETRY_EVENTS.SKILL_INTERACT, metadata: { skill: group.category, action: 'hover', section: 'focus' } });
@@ -226,14 +249,14 @@ export default function FocusSection() {
                     {group.category}
                   </h5>
                   <span 
-                    className="focus-card-badge shrink-0 font-mono text-[8px] opacity-0 transition-opacity duration-300 uppercase tracking-[0.24em] px-1.5 py-0.5 border rounded-sm"
+                    className="focus-card-badge shrink-0 font-mono text-[8px] opacity-70 group-hover:opacity-100 transition-opacity duration-300 uppercase tracking-[0.24em] px-1.5 py-0.5 border rounded-sm"
                     style={{
                       color: 'var(--accent-about)',
-                      borderColor: 'color-mix(in srgb, var(--accent-about) 20%, transparent)',
-                      backgroundColor: 'color-mix(in srgb, var(--accent-about) 5%, transparent)'
+                      borderColor: 'color-mix(in srgb, var(--accent-about) 25%, transparent)',
+                      backgroundColor: 'color-mix(in srgb, var(--accent-about) 8%, transparent)'
                     }}
                   >
-                    Active
+                    Inspect
                   </span>
                 </div>
                 
@@ -245,7 +268,8 @@ export default function FocusSection() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </a>
+              </TiltCard3D>
             ))}
           </div>
         </div>
