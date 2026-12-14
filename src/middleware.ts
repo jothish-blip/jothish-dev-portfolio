@@ -27,6 +27,12 @@ function checkRateLimit(ip: string, limit: number, windowMs: number): boolean {
 }
 
 export async function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname === '/Resume') {
+    const url = request.nextUrl.clone();
+    url.pathname = '/resume';
+    return NextResponse.redirect(url, 308);
+  }
+
   let response = NextResponse.next({
     request: {
       headers: request.headers,

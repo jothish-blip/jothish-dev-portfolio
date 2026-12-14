@@ -6,6 +6,7 @@ import { Check, Search, FileText, Award } from "lucide-react";
 import SkillCard from "./SkillCard";
 import SkillChip from "./SkillChip";
 import { SkillItem } from "./types";
+import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
 
 const INITIAL_DOMAINS_MOBILE = 4;
 
@@ -122,7 +123,7 @@ export default function SkillsSection() {
 
         <div className="relative z-10 space-y-4 flex flex-col items-center">
           <p className="font-mono text-[9px] tracking-[0.4em] uppercase" style={{ color: 'var(--accent-skills)' }}>
-            {"// Technical Expertise"}
+            <CyberScrambleText text="// Technical Expertise" />
           </p>
 
           <h2 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] text-foreground uppercase">
@@ -131,9 +132,9 @@ export default function SkillsSection() {
           </h2>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2 font-mono text-[9px] tracking-[0.24em] uppercase text-muted">
-            <span className="px-3 py-1.5 border border-surface bg-surface/20 rounded-sm">{skillDomains.length} Domains</span>
-            <span className="px-3 py-1.5 border border-surface bg-surface/20 rounded-sm">{totalTech} Technologies</span>
-            <span className="px-3 py-1.5 border border-surface bg-surface/20 rounded-sm">{totalSkills} Competencies</span>
+            <span className="px-3 py-1.5 border border-surface bg-surface/20 rounded-sm"><CountUpMetric target={skillDomains.length} /> Domains</span>
+            <span className="px-3 py-1.5 border border-surface bg-surface/20 rounded-sm"><CountUpMetric target={totalTech} /> Technologies</span>
+            <span className="px-3 py-1.5 border border-surface bg-surface/20 rounded-sm"><CountUpMetric target={totalSkills} /> Competencies</span>
           </div>
 
           <div className="w-12 h-[1px] my-2 opacity-50" style={{ backgroundColor: 'var(--accent-skills)' }} />

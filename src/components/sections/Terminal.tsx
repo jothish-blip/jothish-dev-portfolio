@@ -1,92 +1,170 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { handleCommand, state, availableCommands, analytics } from "@/lib/terminal/commandHandler";
 import { Copy, X, Minus, Maximize2 } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { useRouter } from "next/navigation";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
+import { CyberScrambleText } from "@/components/ui/CyberScrambleText";
 
 type HistoryItem = { command: string; output: string; isRoot: boolean };
 type TabData = { id: number; history: HistoryItem[]; isRoot: boolean };
 
-const customScrollbar = "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-sm [&::-webkit-scrollbar-thumb]:bg-surface-strong [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-muted/50";
+const customScrollbar =
+  "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-sm [&::-webkit-scrollbar-thumb]:bg-surface-strong [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-muted/50";
+
+const QUICK_COMMANDS = [
+  "projects",
+  "project 09",
+  "project 10",
+  "labs",
+  "joke",
+  "nmap",
+  "help",
+];
+
+function renderOutputWithLinks(text: string) {
+  const urlRegex = /(https?:\/\/[^\s)]+)/g;
+  const parts = text.split(urlRegex);
+  return parts.map((part, idx) => {
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a
+          key={idx}
+          href={part}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="term-accent-text underline underline-offset-4 hover:opacity-80 break-all"
+        >
+          {part}
+        </a>
+      );
+    }
+    return <Fragment key={idx}>{part}</Fragment>;
+  });
+}
 
 export default function Terminal() {
   const [tabs, setTabs] = useState<TabData[]>([{ id: 1, history: [], isRoot: false }]);
   const [activeTab, setActiveTab] = useState(0);
   const router = useRouter();
-  
+
   const [input, setInput] = useState("");
   const [isMaximized, setIsMaximized] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isClosed, setIsClosed] = useState(true);
   const [copied, setCopied] = useState(false);
   const [historyIndex, setHistoryIndex] = useState(-1);
-  
+
   const [isBooting, setIsBooting] = useState(false);
 
   const terminalRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const timeoutsRef = useRef<NodeJS.Timeout[]>([]);
-  
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const nextTabIdRef = useRef(2);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const playKeystrokeSound = () => {
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520 + Math.random() * 140, ctx.currentTime);
+      gain.gain.setValueAtTime(0.015, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.025);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.026);
+    } catch {
+      // Audio playback skipped cleanly if blocked by browser policy
+    }
+  };
 
   useEffect(() => {
-    audioRef.current = new Audio("/typing.mp3");
-    if (audioRef.current) audioRef.current.volume = 0.15;
-    
     const timeouts = timeoutsRef.current;
     return () => {
-      // Cleanup timeouts on unmount
       timeouts.forEach(clearTimeout);
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        audioCtxRef.current.close().catch(() => {});
+      }
     };
   }, []);
 
-  const setHistory = (updater: HistoryItem[] | ((prev: HistoryItem[]) => HistoryItem[])) => {
-    setTabs(prev => prev.map((t, i) => {
-      if (i === activeTab) {
-        return { ...t, history: typeof updater === 'function' ? updater(t.history) : updater };
-      }
-      return t;
-    }));
+  const currentTabIndex = Math.min(activeTab, tabs.length - 1);
+  const currentTabId = tabs[currentTabIndex].id;
+
+  const setHistory = (
+    updater: HistoryItem[] | ((prev: HistoryItem[]) => HistoryItem[]),
+    targetTabId: number = currentTabId
+  ) => {
+    setTabs((prev) =>
+      prev.map((t) => {
+        if (t.id === targetTabId) {
+          return {
+            ...t,
+            history: typeof updater === "function" ? updater(t.history) : updater,
+          };
+        }
+        return t;
+      })
+    );
   };
 
-  const setIsRoot = (isRoot: boolean) => {
-    setTabs(prev => prev.map((t, i) => i === activeTab ? { ...t, isRoot } : t));
+  const setIsRoot = (isRootVal: boolean, targetTabId: number = currentTabId) => {
+    setTabs((prev) =>
+      prev.map((t) => (t.id === targetTabId ? { ...t, isRoot: isRootVal } : t))
+    );
   };
 
-  const activeHistory = tabs[activeTab].history;
-  const isRoot = tabs[activeTab].isRoot;
+  const activeHistory = tabs[currentTabIndex].history;
+  const isRoot = tabs[currentTabIndex].isRoot;
+
+  useEffect(() => {
+    if (!isClosed && !isMinimized) {
+      terminalRef.current?.scrollTo({
+        top: terminalRef.current.scrollHeight,
+        behavior: "auto",
+      });
+    }
+  }, [activeHistory, isClosed, isMinimized, isMaximized, activeTab]);
 
   useEffect(() => {
     if (!isClosed && !isMinimized && !isBooting) {
-      terminalRef.current?.scrollTo({ top: terminalRef.current.scrollHeight, behavior: "auto" });
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
     }
-  }, [activeHistory, isClosed, isMinimized, isMaximized, input, isBooting, activeTab]);
+  }, [isClosed, isMinimized, isBooting, activeTab]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
       const isFull = !!document.fullscreenElement;
       setIsMaximized(isFull);
-      if (isFull) {
-        document.documentElement.style.overflow = "hidden";
-      } else {
-        document.documentElement.style.overflow = "";
-      }
+      document.documentElement.style.overflow = isFull ? "hidden" : "";
     };
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
-      document.documentElement.style.overflow = ""; 
+      document.documentElement.style.overflow = "";
     };
   }, []);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      wrapperRef.current?.requestFullscreen().catch(err => console.error(err));
+      wrapperRef.current?.requestFullscreen().catch((err) => console.error(err));
     } else {
       document.exitFullscreen();
     }
@@ -94,16 +172,17 @@ export default function Terminal() {
 
   const initTerminal = () => {
     setIsClosed(false);
-    
+    setIsMinimized(false);
+
     if (tabs[0].history.length > 0) return;
-    
+
     setIsBooting(true);
     const bootTimeout = setTimeout(() => {
       const bootLines = [
-        "Booting Jothish Terminal...",
-        "[ OK ] Starting Network Interface",
-        "[ OK ] Loading Security Modules",
-        "[ OK ] Initializing Portfolio System",
+        "Booting Jothish Workstation Bash...",
+        "[ OK ] Mounting Projects 01–10 (Case Studies + Flagship Ubuntu/Kali Builds)",
+        "[ OK ] Verifying UFW firewall & Ed25519 SSH policies",
+        "[ OK ] Loading SOC Humor & Ticket A-2703 Modules",
         "Welcome to Jothish Terminal",
       ];
 
@@ -115,15 +194,22 @@ export default function Terminal() {
 
           if (i === bootLines.length - 1) {
             const finalTimeout = setTimeout(() => {
-              setHistory([{ command: "banner", output: "JOTHISH TERMINAL\nCybersecurity Portfolio Interface\nVersion 1.0.0\nStatus: Active\n\nType \"help\" to begin.", isRoot: false }]);
+              setHistory([
+                {
+                  command: "banner",
+                  output:
+                    "JOTHISH WORKSTATION BASH — v2.1.0\nAll 10 Projects Indexed (01–08 Case Studies + 09–10 Flagships · 13 Labs)\nStatus: Armed & Caffeinated · Humor Module: Online\n\nType 'projects' to inspect all builds, 'joke' for a laugh, or 'help' for all commands.",
+                  isRoot: false,
+                },
+              ]);
               setIsBooting(false);
-            }, 600);
+            }, 450);
             timeoutsRef.current.push(finalTimeout);
           }
-        }, i * 400);
+        }, i * 320);
         timeoutsRef.current.push(lineTimeout);
       });
-    }, 300);
+    }, 200);
     timeoutsRef.current.push(bootTimeout);
   };
 
@@ -131,20 +217,121 @@ export default function Terminal() {
     const checkHash = () => {
       if (window.location.hash === "#terminal") {
         initTerminal();
-        // Delay focus slightly to allow UI transition
-        setTimeout(() => inputRef.current?.focus(), 50);
+        setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 50);
       }
     };
-    
+
     checkHash();
     window.addEventListener("hashchange", checkHash);
     return () => window.removeEventListener("hashchange", checkHash);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tabs]);
+  }, []);
+
+  const executeCommand = async (rawCommand: string) => {
+    const currentInput = rawCommand.trim();
+    if (!currentInput) return;
+
+    const targetTabId = currentTabId;
+    setHistoryIndex(-1);
+    setInput("");
+
+    setHistory(
+      (prev) => [...prev, { command: currentInput, output: "processing...", isRoot }],
+      targetTabId
+    );
+
+    const startTime = Date.now();
+    const result = handleCommand(currentInput);
+    const duration = Date.now() - startTime;
+
+    let success = true;
+    let outputPreview = "";
+    if (result === "__CLEAR__") outputPreview = "clear";
+    else if (result === "__EXIT__") outputPreview = "exit";
+    else if (typeof result === "string") {
+      outputPreview = result.substring(0, 50);
+      if (
+        result.includes("command not found") ||
+        result.includes("not found") ||
+        result.includes("Unknown skill") ||
+        result.includes("usage:") ||
+        result.includes("Permission denied")
+      ) {
+        success = false;
+      }
+    } else {
+      outputPreview = "multiline output";
+    }
+
+    trackEvent({
+      type: TELEMETRY_EVENTS.TERMINAL_COMMAND,
+      metadata: {
+        command: currentInput.split(" ")[0],
+        raw: currentInput,
+        success,
+        duration_ms: duration,
+        result: outputPreview,
+      },
+    });
+
+    setIsRoot(state.isRoot, targetTabId);
+
+    if (result === "__CLEAR__") {
+      setHistory([], targetTabId);
+      return;
+    }
+    if (result === "__EXIT__") {
+      setIsClosed(true);
+      return;
+    }
+
+    if (result === "__OPEN_RESUME__") {
+      setHistory((prev) => {
+        const newArr = [...prev];
+        if (newArr.length > 0) newArr[newArr.length - 1].output = "Opening /resume...";
+        return newArr;
+      }, targetTabId);
+      router.push("/resume?from=terminal");
+      return;
+    }
+
+    if (result === "__OPEN_OPS__") {
+      setHistory((prev) => {
+        const newArr = [...prev];
+        if (newArr.length > 0) newArr[newArr.length - 1].output = "Initializing Secure Connection...";
+        return newArr;
+      }, targetTabId);
+      router.push("/ops");
+      return;
+    }
+
+    if (typeof result === "string") {
+      setTimeout(() => {
+        setHistory((prev) => {
+          const updated = [...prev];
+          if (updated.length > 0) updated[updated.length - 1].output = result;
+          return updated;
+        }, targetTabId);
+      }, 70);
+    } else {
+      let currentOutput = "";
+      const delay = result.delay || 45;
+
+      for (let i = 0; i < result.lines.length; i++) {
+        if (i % 3 === 0) await new Promise((res) => setTimeout(res, delay));
+        currentOutput += result.lines[i] + "\n";
+        setHistory((prev) => {
+          const updated = [...prev];
+          if (updated.length > 0) updated[updated.length - 1].output = currentOutput;
+          return updated;
+        }, targetTabId);
+      }
+    }
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
-      handleSubmit();
+      executeCommand(input);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       if (historyIndex < state.cmdHistory.length - 1) {
@@ -164,151 +351,63 @@ export default function Terminal() {
       }
     } else if (e.key === "Tab") {
       e.preventDefault();
-      const match = availableCommands.find(c => c.startsWith(input.toLowerCase()));
+      const match = availableCommands.find((c) => c.startsWith(input.toLowerCase()));
       if (match) setInput(match);
     }
   };
 
-  const handleSubmit = async () => {
-    if (!input.trim()) return;
-    const currentInput = input.trim();
-    
-    setHistoryIndex(-1);
-    setInput("");
-    
-    setHistory((prev) => [...prev, { command: currentInput, output: "processing...", isRoot }]);
-    
-    const startTime = Date.now();
-    const result = handleCommand(currentInput);
-    const duration = Date.now() - startTime;
-    
-    // Determine success/failure based on result
-    let success = true;
-    let outputPreview = "";
-    if (result === "__CLEAR__") outputPreview = "clear";
-    else if (result === "__EXIT__") outputPreview = "exit";
-    else if (typeof result === "string") {
-      outputPreview = result.substring(0, 50);
-      if (result.includes("Unknown command") || result.includes("usage:") || result.includes("Permission denied")) {
-        success = false;
-      }
-    } else {
-      outputPreview = "multiline output";
-    }
-
-    trackEvent({
-      type: TELEMETRY_EVENTS.TERMINAL_COMMAND,
-      metadata: { 
-        command: currentInput.split(' ')[0], 
-        raw: currentInput,
-        success: success,
-        duration_ms: duration,
-        result: outputPreview
-      }
-    });
-    
-    setIsRoot(state.isRoot);
-
-    if (result === "__CLEAR__") { setHistory([]); return; }
-    if (result === "__EXIT__") { setIsClosed(true); return; }
-    
-    if (result === "__OPEN_PROJECTS__") {
-      setHistory(prev => {
-        const newArr = [...prev];
-        newArr[newArr.length - 1].output = "Opening projects directory...";
-        return newArr;
-      });
-      window.location.href = "#projects";
-      return;
-    }
-
-    if (result === "__OPEN_RESUME__") {
-      setHistory(prev => {
-        const newArr = [...prev];
-        newArr[newArr.length - 1].output = "Opening Resume...";
-        return newArr;
-      });
-      router.push("/resume?from=terminal");
-      return;
-    }
-
-    if (result === "__OPEN_OPS__") {
-      setHistory(prev => {
-        const newArr = [...prev];
-        newArr[newArr.length - 1].output = "Initializing Secure Connection...";
-        return newArr;
-      });
-      router.push("/ops");
-      return;
-    }
-
-    if (typeof result === "string") {
-      setTimeout(() => {
-        setHistory((prev) => {
-          const updated = [...prev];
-          updated[updated.length - 1].output = result;
-          return updated;
-        });
-      }, 100);
-    } else {
-      let currentOutput = "";
-      const delay = result.delay || 50;
-      
-      for (let i = 0; i < result.lines.length; i++) {
-        if (i % 3 === 0) await new Promise((res) => setTimeout(res, delay));
-        currentOutput += result.lines[i] + "\n";
-        setHistory((prev) => {
-          const updated = [...prev];
-          updated[updated.length - 1].output = currentOutput;
-          return updated;
-        });
-      }
+  const handleCloseTab = (e: React.MouseEvent, tabIndex: number) => {
+    e.stopPropagation();
+    if (tabs.length <= 1) return;
+    const nextTabs = tabs.filter((_, idx) => idx !== tabIndex);
+    setTabs(nextTabs);
+    if (currentTabIndex >= nextTabs.length) {
+      setActiveTab(nextTabs.length - 1);
+    } else if (tabIndex < currentTabIndex) {
+      setActiveTab(currentTabIndex - 1);
     }
   };
 
-  const suggestions = input 
-    ? availableCommands.filter(c => c.startsWith(input.toLowerCase()) && c !== input.toLowerCase()).slice(0, 3) 
+  const suggestions = input
+    ? availableCommands
+        .filter((c) => c.startsWith(input.toLowerCase()) && c !== input.toLowerCase())
+        .slice(0, 4)
     : [];
 
   return (
-    <section id="terminal" className="border-t border-surface pt-14 pb-24 max-w-6xl mx-auto flex flex-col gap-12 px-6 md:px-8 relative min-h-[80vh]">
-      
-      {/* 
-        LOCAL STYLES: 
-        Maps the dynamic Navbar variable (--accent-terminal) into clean classes 
-        without polluting the global scope.
-      */}
+    <section
+      id="terminal"
+      className="border-t border-surface pt-14 pb-24 max-w-6xl mx-auto flex flex-col gap-12 px-6 md:px-8 relative min-h-[80vh]"
+    >
       <style>{`
         .term-accent-text { color: var(--accent-terminal); }
         .term-accent-bg { background-color: var(--accent-terminal); }
         .term-accent-border { border-color: var(--accent-terminal); }
         .term-glow { box-shadow: 0 0 15px color-mix(in srgb, var(--accent-terminal) 30%, transparent); }
-        
-        input, textarea {
+
+        #terminal input, #terminal textarea {
           outline: none !important;
           box-shadow: none !important;
           border: none !important;
         }
       `}</style>
 
-      {/* Header with Radiolucent / X-Ray Effect matching --accent-terminal */}
+      {/* Header */}
       <header className="relative mx-auto w-full max-w-4xl text-center space-y-5 py-8 flex flex-col items-center">
-        
-        {/* Radiolucent Glow / X-Ray Effect Background */}
         <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden">
-          <div 
+          <div
             className="w-[300px] h-[150px] md:w-[600px] md:h-[200px] blur-[80px] rounded-[100%] opacity-30 mix-blend-screen"
-            style={{ backgroundColor: 'var(--accent-terminal)' }}
-          ></div>
-          <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[size:12px_12px]"></div>
+            style={{ backgroundColor: "var(--accent-terminal)" }}
+          />
+          <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[size:12px_12px]" />
         </div>
 
         <div className="relative z-10 space-y-4 flex flex-col items-center">
-          <p 
+          <p
             className="font-mono text-[9px] tracking-[0.4em] uppercase"
-            style={{ color: 'var(--accent-terminal)' }}
+            style={{ color: "var(--accent-terminal)" }}
           >
-            {"// Workstation"}
+            <CyberScrambleText text="// Workstation" />
           </p>
 
           <h2 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] text-foreground uppercase">
@@ -316,25 +415,25 @@ export default function Terminal() {
           </h2>
 
           <div className="flex items-center gap-3 pt-2">
-            <p 
+            <p
               className="text-[9px] font-mono font-medium px-3 py-1.5 rounded-sm inline-block uppercase tracking-[0.24em] backdrop-blur-md"
-              style={{ 
-                color: 'var(--accent-terminal)',
-                backgroundColor: 'color-mix(in srgb, var(--accent-terminal) 10%, transparent)',
-                border: '1px solid color-mix(in srgb, var(--accent-terminal) 20%, transparent)'
+              style={{
+                color: "var(--accent-terminal)",
+                backgroundColor: "color-mix(in srgb, var(--accent-terminal) 10%, transparent)",
+                border: "1px solid color-mix(in srgb, var(--accent-terminal) 20%, transparent)",
               }}
             >
-              Interactive Portfolio Mode
+              All 10 Projects · Interactive Bash
             </p>
           </div>
 
-          <div 
-            className="w-12 h-[1px] my-2 opacity-50" 
-            style={{ backgroundColor: 'var(--accent-terminal)' }}
+          <div
+            className="w-12 h-[1px] my-2 opacity-50"
+            style={{ backgroundColor: "var(--accent-terminal)" }}
           />
 
           <p className="mx-auto max-w-2xl text-[13px] md:text-[14px] leading-relaxed text-muted">
-            For those who prefer the keyboard. Access projects, contact information, and hidden tools directly through the built-in terminal emulator.
+            Inspect all 10 cybersecurity builds (Case Studies 01–08 and Flagship Ubuntu/Kali labs 09–10), drill into individual labs, run jokes and easter eggs, or message me straight from bash.
           </p>
         </div>
       </header>
@@ -343,88 +442,155 @@ export default function Terminal() {
       <div className="relative z-10 w-full flex flex-col items-center">
         {isClosed ? (
           <div className="py-16">
-            <button suppressHydrationWarning 
-              onClick={initTerminal} 
-              className="group flex items-center gap-3 px-6 py-3.5 border text-foreground font-mono text-[9px] tracking-[0.24em] uppercase bg-surface/20 hover:bg-surface active:scale-[0.98] transition-all duration-300 rounded-sm term-accent-border hover:term-glow"
+            <button
+              suppressHydrationWarning
+              onClick={initTerminal}
+              className="group flex items-center gap-3 px-6 py-3.5 border text-foreground font-mono text-[9px] tracking-[0.24em] uppercase bg-surface/20 hover:bg-surface active:scale-[0.98] transition-all duration-300 rounded-sm term-accent-border hover:term-glow cursor-pointer"
             >
               <span className="font-bold term-accent-text">{`>_`}</span>
               Initialize Terminal
             </button>
           </div>
         ) : (
-          <div 
+          <div
             ref={wrapperRef}
-            onClick={() => { if (!isBooting) inputRef.current?.focus() }}
+            onClick={() => {
+              if (!isBooting && !isMinimized) inputRef.current?.focus({ preventScroll: true });
+            }}
             className={`border border-surface flex flex-col relative overflow-x-hidden bg-background/95 backdrop-blur-md shadow-2xl rounded-md transition-all duration-300
-            ${isMaximized 
-              ? 'fixed inset-0 z-[200] w-full h-[100dvh] rounded-none border-none' 
-              : 'w-full max-w-4xl h-[calc(100dvh-120px)] sm:h-[550px]'}
-            ${isMinimized ? 'h-12 opacity-80 overflow-hidden hover:opacity-100 cursor-pointer' : ''}`}
+            ${
+              isMaximized
+                ? "fixed inset-0 z-[200] w-full h-[100dvh] rounded-none border-none"
+                : "w-full max-w-4xl h-[calc(100dvh-120px)] sm:h-[580px]"
+            }
+            ${isMinimized ? "h-12 opacity-80 overflow-hidden hover:opacity-100 cursor-pointer" : ""}`}
           >
             {/* TERMINAL WINDOW HEADER */}
             <div className="relative flex flex-col bg-surface/30 border-b border-surface z-30 shrink-0">
               <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-2 z-20">
-                  <button suppressHydrationWarning onClick={(e) => { 
-                    e.stopPropagation(); 
-                    setIsClosed(true); 
-                    // Reset any active contact wizard so it doesn't bleed into the next open
-                    state.contactSession.active = false;
-                    state.contactSession.step = "name";
-                    state.contactSession.data = { name: "", email: "", message: "" };
-                  }} className="w-3 h-3 rounded-full bg-red-500/80 flex items-center justify-center hover:bg-red-500 transition-colors">
+                  <button
+                    suppressHydrationWarning
+                    aria-label="Close terminal"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsClosed(true);
+                      state.contactSession.active = false;
+                      state.contactSession.step = "name";
+                      state.contactSession.data = { name: "", email: "", message: "" };
+                    }}
+                    className="w-3 h-3 rounded-full bg-red-500/80 flex items-center justify-center hover:bg-red-500 transition-colors cursor-pointer"
+                  >
                     <X size={8} className="text-white opacity-0 hover:opacity-100 transition-opacity" />
                   </button>
-                  <button suppressHydrationWarning onClick={(e) => { e.stopPropagation(); setIsMinimized(!isMinimized); }} className="w-3 h-3 rounded-full bg-amber-500/80 flex items-center justify-center hover:bg-amber-500 transition-colors">
+                  <button
+                    suppressHydrationWarning
+                    aria-label="Minimize terminal"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsMinimized(!isMinimized);
+                    }}
+                    className="w-3 h-3 rounded-full bg-amber-500/80 flex items-center justify-center hover:bg-amber-500 transition-colors cursor-pointer"
+                  >
                     <Minus size={8} className="text-white opacity-0 hover:opacity-100 transition-opacity" />
                   </button>
-                  <button suppressHydrationWarning onClick={(e) => { e.stopPropagation(); toggleFullscreen(); }} className="w-3 h-3 rounded-full bg-emerald-500/80 flex items-center justify-center hover:bg-emerald-500 transition-colors">
+                  <button
+                    suppressHydrationWarning
+                    aria-label="Toggle fullscreen terminal"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleFullscreen();
+                    }}
+                    className="w-3 h-3 rounded-full bg-emerald-500/80 flex items-center justify-center hover:bg-emerald-500 transition-colors cursor-pointer"
+                  >
                     <Maximize2 size={8} className="text-white opacity-0 hover:opacity-100 transition-opacity" />
                   </button>
                 </div>
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <span className="text-[10px] font-mono text-muted uppercase tracking-[0.24em]">
-                    Terminal — bash
+                    Terminal — bash (01–10)
                   </span>
                 </div>
               </div>
 
               {/* TABS */}
-              <div className={`flex gap-1 px-2 pt-1 bg-background/50 border-t border-surface overflow-x-auto ${customScrollbar}`}>
+              <div className={`flex items-center gap-1 px-2 pt-1 bg-background/50 border-t border-surface overflow-x-auto ${customScrollbar}`}>
                 {tabs.map((t, i) => (
-                  <button suppressHydrationWarning
+                  <div
                     key={t.id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveTab(i);
-                      setHistoryIndex(-1);
-                      setInput("");
-                    }}
-                    className={`px-4 py-1.5 text-[9px] font-mono uppercase tracking-widest whitespace-nowrap transition-colors rounded-t-sm border border-transparent ${
-                      activeTab === i
+                    className={`flex items-center rounded-t-sm border border-transparent ${
+                      currentTabIndex === i
                         ? "bg-surface/50 border-surface border-b-transparent text-foreground"
                         : "text-muted hover:bg-surface/30 hover:text-foreground"
                     }`}
                   >
-                    Tab {t.id}
-                  </button>
+                    <button
+                      suppressHydrationWarning
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveTab(i);
+                        setHistoryIndex(-1);
+                        setInput("");
+                      }}
+                      className="px-3.5 py-1.5 text-[9px] font-mono uppercase tracking-widest whitespace-nowrap transition-colors cursor-pointer"
+                    >
+                      Tab {t.id}
+                    </button>
+                    {tabs.length > 1 && (
+                      <button
+                        suppressHydrationWarning
+                        aria-label={`Close Tab ${t.id}`}
+                        onClick={(e) => handleCloseTab(e, i)}
+                        className="pr-2 text-[10px] font-mono text-muted hover:text-red-400 cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
                 ))}
-                <button suppressHydrationWarning
+                <button
+                  suppressHydrationWarning
                   onClick={(e) => {
                     e.stopPropagation();
-                    setTabs([...tabs, { id: tabs.length + 1, history: [], isRoot: false }]);
+                    const newId = nextTabIdRef.current++;
+                    setTabs([...tabs, { id: newId, history: [], isRoot: false }]);
+                    setActiveTab(tabs.length);
                   }}
-                  className="text-muted hover:text-foreground px-3 py-1.5 font-mono text-[12px] transition-colors"
+                  className="text-muted hover:text-foreground px-3 py-1.5 font-mono text-[12px] transition-colors cursor-pointer"
                   aria-label="New Tab"
                 >
                   +
                 </button>
               </div>
+
+              {/* QUICK INSPECTION BAR */}
+              {!isMinimized && !isBooting && (
+                <div className={`flex items-center gap-1.5 px-3 py-2 bg-background/70 border-t border-surface overflow-x-auto ${customScrollbar}`}>
+                  <span className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted shrink-0 mr-1">
+                    Quick Run:
+                  </span>
+                  {QUICK_COMMANDS.map((cmd) => (
+                    <button
+                      key={cmd}
+                      suppressHydrationWarning
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        executeCommand(cmd);
+                        inputRef.current?.focus({ preventScroll: true });
+                      }}
+                      className="px-2 py-0.5 text-[9px] font-mono rounded-sm border border-surface bg-surface/20 hover:bg-surface text-muted hover:text-foreground transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      {cmd}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* INTELLIGENCE PANEL (Desktop only) */}
             {!isMinimized && !isBooting && (
-              <div className="absolute top-24 right-6 text-[9px] font-mono text-muted/50 uppercase tracking-[0.2em] space-y-1 z-30 text-right pointer-events-none hidden sm:block">
+              <div className="absolute top-32 right-6 text-[9px] font-mono text-muted/50 uppercase tracking-[0.2em] space-y-1 z-30 text-right pointer-events-none hidden sm:block">
                 <div>cmds_run: {analytics.totalCommands}</div>
                 <div>last_cmd: {analytics.lastCommand || "none"}</div>
               </div>
@@ -432,23 +598,36 @@ export default function Terminal() {
 
             {/* TERMINAL BODY */}
             {!isMinimized && (
-              <div ref={terminalRef} className={`flex-1 overflow-y-auto p-5 sm:p-6 font-mono text-[13px] sm:text-[14px] z-20 bg-background/40 ${customScrollbar}`}>
-                
+              <div
+                ref={terminalRef}
+                className={`flex-1 overflow-y-auto p-5 sm:p-6 font-mono text-[13px] sm:text-[14px] z-20 bg-background/40 ${customScrollbar}`}
+              >
                 {activeHistory.map((item, i) => {
-                  const isError = item.output.includes("Unknown command") || item.output.includes("usage:");
-                  
-                  const outputColor = item.output === "processing..." 
-                    ? "text-muted animate-pulse" 
-                    : isError 
-                      ? "text-red-500" 
-                      : "text-foreground/80";
-                  
+                  const isError =
+                    item.output.includes("command not found") ||
+                    item.output.includes("not found.") ||
+                    item.output.includes("Unknown skill") ||
+                    item.output.includes("usage:");
+
+                  const outputColor =
+                    item.output === "processing..."
+                      ? "text-muted animate-pulse"
+                      : isError
+                      ? "text-red-500"
+                      : "text-foreground/85";
+
                   return (
                     <div key={i} className="mb-6">
                       {item.command && (
                         <div className="text-[13px] font-mono leading-tight mb-2">
                           <div className="flex gap-2">
-                            <span className={item.isRoot ? "bg-red-500/20 text-red-500 font-bold px-1 rounded-sm" : "term-accent-text font-bold"}>
+                            <span
+                              className={
+                                item.isRoot
+                                  ? "bg-red-500/20 text-red-500 font-bold px-1 rounded-sm"
+                                  : "term-accent-text font-bold"
+                              }
+                            >
                               {item.isRoot ? "root@jothish" : "guest@jothish"}
                             </span>
                             <span className="text-muted">~{item.isRoot ? "#" : "$"}</span>
@@ -457,8 +636,10 @@ export default function Terminal() {
                         </div>
                       )}
 
-                      <pre className={`mt-1 font-mono whitespace-pre-wrap leading-relaxed ${outputColor}`}>
-                        {item.output}
+                      <pre
+                        className={`mt-1 font-mono whitespace-pre-wrap leading-relaxed ${outputColor}`}
+                      >
+                        {renderOutputWithLinks(item.output)}
                       </pre>
                     </div>
                   );
@@ -469,50 +650,59 @@ export default function Terminal() {
                   <div className="sticky bottom-0 bg-background/90 backdrop-blur-md pt-2 pb-4 flex flex-col z-30">
                     <div className="text-[13px] font-mono leading-tight">
                       <div className="flex gap-2 items-center relative">
-                        <span className={isRoot ? "bg-red-500/20 text-red-500 font-bold px-1 rounded-sm" : "term-accent-text font-bold"}>
+                        <span
+                          className={
+                            isRoot
+                              ? "bg-red-500/20 text-red-500 font-bold px-1 rounded-sm"
+                              : "term-accent-text font-bold"
+                          }
+                        >
                           {isRoot ? "root@jothish" : "guest@jothish"}
                         </span>
                         <span className="text-muted">~{isRoot ? "#" : "$"}</span>
-                        
+
                         <div className="flex items-center flex-1 bg-transparent relative ml-1">
-                          <input suppressHydrationWarning 
-                            ref={inputRef} 
-                            value={input} 
+                          <input
+                            suppressHydrationWarning
+                            ref={inputRef}
+                            value={input}
                             onChange={(e) => {
                               setInput(e.target.value);
-                              if (audioRef.current) {
-                                audioRef.current.currentTime = 0;
-                                audioRef.current.play().catch(() => {});
-                              }
-                            }} 
-                            onKeyDown={handleKeyDown} 
-                            onBlur={(e) => {
-                              const target = e.target;
-                              setTimeout(() => target.focus(), 10);
+                              playKeystrokeSound();
                             }}
-                            autoFocus
-                            className="bg-transparent flex-1 text-foreground font-mono text-[13px] sm:text-[14px] py-1 px-1 border-none outline-none focus:outline-none focus:ring-0 focus:border-none appearance-none z-10" 
-                            style={{ caretColor: 'transparent' }}
-                            autoComplete="off" 
-                            spellCheck={false} 
+                            onKeyDown={handleKeyDown}
+                            placeholder="projects, project 09, joke, help..."
+                            className="bg-transparent flex-1 text-foreground placeholder:text-muted/35 font-mono text-[13px] sm:text-[14px] py-1 px-1 border-none outline-none focus:outline-none focus:ring-0 focus:border-none appearance-none z-10"
+                            style={{ caretColor: "transparent" }}
+                            autoComplete="off"
+                            spellCheck={false}
                           />
-                          
+
                           {/* Blinking Cursor */}
-                          <span 
+                          <span
                             className="absolute inline-block w-[8px] h-[15px] term-accent-bg animate-pulse z-0 pointer-events-none"
                             style={{ left: `calc(${input.length}ch + 4px)` }}
-                          ></span>
+                          />
                         </div>
                       </div>
                     </div>
-                    
-                    {/* LIVE COMMAND SUGGESTIONS */}
+
+                    {/* LIVE CLICKABLE COMMAND SUGGESTIONS */}
                     {suggestions.length > 0 && (
-                      <div className="mt-3 ml-4 space-y-1">
+                      <div className="mt-3 ml-4 flex flex-wrap gap-2">
                         {suggestions.map((s, i) => (
-                          <div key={i} className="text-[10px] font-mono text-muted tracking-[0.24em] uppercase">
-                            → <span className="term-accent-text opacity-80">{s}</span>
-                          </div>
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setInput(s);
+                              inputRef.current?.focus({ preventScroll: true });
+                            }}
+                            className="text-[10px] font-mono text-muted hover:text-foreground tracking-[0.2em] uppercase px-2 py-0.5 rounded-sm border border-surface bg-surface/20 cursor-pointer"
+                          >
+                            → <span className="term-accent-text opacity-90">{s}</span>
+                          </button>
                         ))}
                       </div>
                     )}
@@ -524,26 +714,32 @@ export default function Terminal() {
             {/* TERMINAL FOOTER */}
             <div className="px-5 py-3 bg-surface/30 border-t border-surface flex justify-between items-center z-30 shrink-0">
               <div className="flex gap-5 items-center">
-                <button suppressHydrationWarning 
-                  onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText("jothishgandham2@gmail.com"); setCopied(true); setTimeout(()=>setCopied(false),1500)}} 
+                <button
+                  suppressHydrationWarning
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigator.clipboard.writeText("jothishgandham2@gmail.com");
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1500);
+                  }}
                   className="text-[9px] font-mono text-muted hover:text-foreground transition-colors uppercase tracking-[0.24em] flex items-center gap-1.5 cursor-pointer"
                 >
                   <Copy size={10} /> {copied ? "Copied" : "Copy Email"}
                 </button>
-                <a 
-                  href="https://github.com/jothish-blip" 
-                  target="_blank" 
-                  rel="noreferrer" 
+                <a
+                  href="https://github.com/jothish-blip"
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
                   className="text-[9px] font-mono text-muted hover:text-foreground transition-colors uppercase tracking-[0.24em] flex items-center gap-1.5 cursor-pointer"
                 >
                   <SiGithub size={10} /> GitHub
                 </a>
               </div>
               <span className="text-[9px] text-muted/50 font-mono tracking-[0.24em] uppercase hidden sm:block">
-                Type &apos;help&apos; to start
+                Tab to autocomplete · &apos;joke&apos; for fun
               </span>
             </div>
-            
           </div>
         )}
       </div>

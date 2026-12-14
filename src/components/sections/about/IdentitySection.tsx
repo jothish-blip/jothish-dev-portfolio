@@ -170,7 +170,7 @@ export default function IdentitySection() {
                     View Resume
                   </a>
                   <a
-                    href="/GANDHAM_JOTHISH_Resume.pdf"
+                    href="/Jothish_Gandham_SOC_Analyst_L1_Resume.pdf"
                     download
                     className="identity-link block px-4 py-3 text-[9px] font-mono uppercase tracking-[0.24em] text-muted transition-colors border-t border-surface"
                     onClick={() => setShowResumeOptions(false)}

@@ -7,6 +7,7 @@ import { projects } from "@/lib/projects/projectData";
 import { ProjectData } from "@/lib/projects/types";
 import { ShieldAlert, Code2, Network, Search, Archive, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
+import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
 
 // Lazy-load the modal component to optimize initial bundle size
 const ProjectModal = dynamic(() => import("./projects/ProjectModal"), {
@@ -28,7 +29,7 @@ function ProjectSectionHeader({ count }: { count: number }) {
 
       <div className="relative z-10 space-y-4 flex flex-col items-center">
         <p className="font-mono text-[9px] tracking-[0.4em] uppercase" style={{ color: 'var(--accent-projects)' }}>
-          {"// Case Files"}
+          <CyberScrambleText text="// Case Files" />
         </p>
         <h2 id="projects-heading" className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] text-foreground uppercase">
           Engineering Security
@@ -44,7 +45,7 @@ function ProjectSectionHeader({ count }: { count: number }) {
               border: '1px solid color-mix(in srgb, var(--accent-projects) 20%, transparent)'
             }}
           >
-            {count} Projects Deployed
+            <CountUpMetric target={count} /> Projects Deployed
           </p>
         </div>
         <div className="w-12 h-[1px] my-2 opacity-50" style={{ backgroundColor: 'var(--accent-projects)' }} />

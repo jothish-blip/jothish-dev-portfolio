@@ -1,7 +1,10 @@
 // =====================================================================
-// JOTHISH TERMINAL — DATA-DRIVEN COMMAND HANDLER
-// All command output is sourced from src/data/* — no duplicate data.
+// JOTHISH TERMINAL — ALL-PROJECTS & SOC WORKSTATION COMMAND HANDLER
+// Sourced dynamically from projectData.ts (01-08) & independentProjects.ts (09-10)
 // =====================================================================
+
+import { projects as caseStudyProjects } from "@/lib/projects/projectData";
+import { independentProjects, IndependentLabItem } from "@/lib/projects/independentProjects";
 
 export type CommandResult =
   | string
@@ -37,152 +40,177 @@ export const state = {
   contactSession: resetContactSession(),
 };
 
-// ─── Portfolio config (single source of truth) ────────────────────────
+// ─── Portfolio config ─────────────────────────────────────────────────
 export const PORTFOLIO = {
   name: "Jothish Gandham",
-  role: "Cybersecurity Learner & Builder",
-  location: "India",
-  focus: "SOC Operations & Detection Engineering",
-  learning: "Threat Intelligence, Cloud Security",
-  interests: "System Internals, Automation, Network Forensics",
-  goal: "Build resilient systems and hunt threats at scale",
+  role: "SOC Analyst L1 | Junior Security Analyst",
+  location: "Guntur, Andhra Pradesh, India",
+  university: "Sandip University, Nashik (B.Tech CSE — Cyber Security & Forensics, 2028)",
+  focus: "SIEM Monitoring (Splunk/Wazuh), Alert Triage & Linux Host Forensics",
+  learning: "CompTIA Security+, CySA+, Threat Hunting & Detection Engineering",
+  interests: "Ubuntu Hardening, auth.log Forensics, Suricata IDS & Python Automation",
+  goal: "Catch attackers before they finish typing their second command",
   github: "https://github.com/jothish-blip",
   githubUsername: "jothish-blip",
-  linkedin: "https://linkedin.com/in/jothish-gandham-5b90b334a",
+  linkedin: "https://www.linkedin.com/in/jothish-gandham-5b90b334a",
   linkedinName: "Jothish Gandham",
+  website: "https://www.webjothishanalyst.site/",
   email: "jothishgandham2@gmail.com",
-  portfolioVersion: "2.0.0",
+  portfolioVersion: "2.1.0",
   portfolioRepo: "https://github.com/jothish-blip/cybersecurity-portfolio",
 };
 
-// ─── Project data (mirror of src/data/projects.ts) ───────────────────
-const GITHUB_BASE = "https://github.com/jothish-blip/cybersecurity-portfolio/tree/main";
-
-interface ChildProject {
+// ─── Unified Project Index (Projects 01-08 + Flagship 09-10) ─────────
+interface UnifiedChildItem {
   id: string;
   title: string;
   description: string;
-  technologies: string[];
-  skills: string[];
   outcome?: string;
-  githubUrl: string;
+  url?: string;
 }
 
-interface Project {
+interface UnifiedProject {
   id: string;
+  kind: "Case Study" | "Flagship Build";
+  aliases: string[];
   title: string;
   description: string;
   category: string;
   status: string;
+  environment?: string;
   technologies: string[];
   skills: string[];
-  githubUrl: string;
-  readmeUrl?: string;
+  highlights?: { label: string; value: string }[];
   whyBuilt?: string;
   whatWorkedOn?: string;
   outcome?: string;
-  childProjects?: ChildProject[];
+  githubUrl: string;
+  readmeUrl?: string;
+  childrenLabel?: string;
+  children?: UnifiedChildItem[];
+  quips: string;
 }
 
-const PROJECTS: Project[] = [
-  {
-    id: "01", title: "Professional Statement",
-    description: "A formal professional statement detailing my background, focus, and continuous learning in cybersecurity.",
-    category: "Professional", status: "Introduction",
-    technologies: [], skills: ["Professional Communication", "Career Planning"],
-    githubUrl: `${GITHUB_BASE}/01%20-%20Professional%20Statement`,
-    whyBuilt: "To articulate my journey and dedication to the cybersecurity field.",
-    outcome: "A finalized statement used across professional profiles."
-  },
-  {
-    id: "02", title: "Botium Toys Security Audit",
-    description: "Comprehensive security audit and risk assessment for a fictional toy company.",
-    category: "Audit & Compliance", status: "Security Audit",
-    technologies: ["Risk Assessment", "NIST CSF"], skills: ["Security Auditing", "Compliance", "Vulnerability Management"],
-    githubUrl: `${GITHUB_BASE}/02%20-%20Botium%20Toys%20Security%20Audit`,
-    whyBuilt: "To demonstrate the ability to conduct a comprehensive security audit using established frameworks.",
-    whatWorkedOn: "Analyzing current controls, identifying gaps against the NIST CSF, and drafting a report.",
-    outcome: "Identified several critical vulnerabilities and provided actionable mitigation strategies."
-  },
-  {
-    id: "03", title: "Network Security Event Analysis",
-    description: "Analysis of network security events to detect anomalies and potential threats.",
-    category: "Network Security", status: "Network Analysis",
-    technologies: ["Wireshark", "Network Analysis"], skills: ["Traffic Analysis", "Anomaly Detection", "Protocol Analysis"],
-    githubUrl: `${GITHUB_BASE}/03%20-%20Network%20Security%20Event%20Analysis`,
-    whyBuilt: "To practice identifying malicious activities within network traffic captures.",
-    whatWorkedOn: "Inspecting PCAP files, isolating suspicious packets, and documenting the attack vectors.",
-    outcome: "Successfully identified a simulated network intrusion attempt."
-  },
-  {
-    id: "04", title: "Linux File Permissions",
-    description: "Managing and auditing file permissions on a Linux system to enforce least privilege.",
-    category: "System Administration", status: "Security Audit",
-    technologies: ["Linux", "Bash"], skills: ["Access Control", "System Administration", "Security Hardening"],
-    githubUrl: `${GITHUB_BASE}/04%20-%20%20Linux%20File%20Permissions`,
-    whyBuilt: "To enforce the principle of least privilege in a multi-user Linux environment.",
-    whatWorkedOn: "Modifying file and directory permissions using chmod and chown, and auditing access.",
-    outcome: "Secured sensitive files and ensured users had only the permissions necessary for their roles."
-  },
-  {
-    id: "05", title: "SQL Filtering Queries",
-    description: "Writing complex SQL queries to filter and extract security-relevant data.",
-    category: "Database Security", status: "Log Analysis",
-    technologies: ["SQL"], skills: ["Data Extraction", "Querying", "Log Analysis"],
-    githubUrl: `${GITHUB_BASE}/05%20-%20SQL%20Filtering%20Queries`,
-    whyBuilt: "To efficiently retrieve security logs and audit records from a relational database.",
-    whatWorkedOn: "Crafting specific SQL queries to filter login attempts, administrative actions, and errors.",
-    outcome: "Extracted actionable insights from raw database logs."
-  },
-  {
-    id: "06", title: "Vulnerability Assessment",
-    description: "Conducting a vulnerability assessment to discover and document system weaknesses.",
-    category: "Vulnerability Management", status: "Detection Lab",
-    technologies: ["Nmap", "CVSS"], skills: ["Vulnerability Scanning", "Risk Scoring", "Reporting"],
-    githubUrl: `${GITHUB_BASE}/06%20-%20Vulnerability%20Assessment`,
-    whyBuilt: "To systematically identify and evaluate vulnerabilities in a target system.",
-    whatWorkedOn: "Scanning networks, evaluating findings using CVSS, and prioritizing remediation.",
-    outcome: "Delivered a comprehensive vulnerability report with remediation steps."
-  },
-  {
-    id: "07", title: "Detection & Response",
-    description: "A comprehensive collection of incident response projects, from packet analysis to playbook creation.",
-    category: "Incident Response", status: "Collection",
-    technologies: ["Wireshark", "TCPDump", "Suricata", "Incident Response"],
-    skills: ["Threat Detection", "Log Analysis", "Playbook Creation", "Malware Investigation"],
-    githubUrl: `${GITHUB_BASE}/07%20-%20Detection%20%26%20Response`,
-    whyBuilt: "To demonstrate a complete lifecycle of detecting, investigating, and responding to security incidents.",
-    whatWorkedOn: "Analyzing network packets, investigating files, writing playbooks, and tuning IDS rules.",
-    outcome: "A robust portfolio of incident response techniques and documentation.",
-    childProjects: [
-      { id: "07.1", title: "Incident Handler's Journal", description: "Initial documentation and tracking of an ongoing security incident.", technologies: ["Documentation"], skills: ["Incident Tracking", "Record Keeping"], outcome: "Established a clear timeline of events for the incident.", githubUrl: `${GITHUB_BASE}/07%20-%20Detection%20%26%20Response/07.1%20-%20Incident%20Handler's%20Journal` },
-      { id: "07.2", title: "Wireshark Packet Analysis", description: "Deep dive into network traffic to identify malicious payloads and communication.", technologies: ["Wireshark"], skills: ["Packet Analysis", "Protocol Inspection"], outcome: "Identified the source and nature of the malicious network traffic.", githubUrl: `${GITHUB_BASE}/07%20-%20Detection%20%26%20Response/07.2%20-%20Wireshark%20Packet%20Analysis` },
-      { id: "07.3", title: "TCPDump Packet Capture", description: "Capturing and analyzing raw network packets from the command line.", technologies: ["TCPDump", "Linux"], skills: ["Command Line Packet Capture", "Traffic Filtering"], outcome: "Successfully isolated specific traffic patterns indicating unauthorized access.", githubUrl: `${GITHUB_BASE}/07%20-%20Detection%20%26%20Response/07.3%20-%20TCPDump%20Packet%20Capture` },
-      { id: "07.4", title: "Investigate a Suspicious File", description: "Analyzing a potentially malicious file to determine its behavior and origin.", technologies: ["File Analysis Tools"], skills: ["Malware Analysis", "File Hashing", "Static Analysis"], outcome: "Determined the file was malicious and gathered IOCs.", githubUrl: `${GITHUB_BASE}/07%20-%20Detection%20%26%20Response/07.4%20-%20Investigate%20a%20Suspicious%20File` },
-      { id: "07.5", title: "Playbook to respond to a phishing incident", description: "Creating a structured playbook for handling future phishing attacks.", technologies: ["Playbook Frameworks"], skills: ["Process Documentation", "Incident Response Planning"], outcome: "Standardized the organizational response to phishing attempts.", githubUrl: `${GITHUB_BASE}/07%20-%20Detection%20%26%20Response/07.5%20-%20Playbook%20to%20respond%20to%20a%20phishing%20incident` },
-      { id: "07.6", title: "Suricata Alert Analysis", description: "Reviewing and tuning Suricata IDS alerts to reduce false positives.", technologies: ["Suricata"], skills: ["IDS/IPS", "Alert Tuning", "Rule Management"], outcome: "Improved detection accuracy and reduced noise in the security alerts.", githubUrl: `${GITHUB_BASE}/07%20-%20Detection%20%26%20Response/07.6%20-%20Suricata%20Alert%20Analysis` },
-      { id: "07.7", title: "Final Incident Handler's Journal", description: "Concluding the incident response process and summarizing findings.", technologies: ["Documentation"], skills: ["Post-Incident Review", "Reporting"], outcome: "Produced a comprehensive final report detailing the incident lifecycle and lessons learned.", githubUrl: `${GITHUB_BASE}/07%20-%20Detection%20%26%20Response/07.7%20-%20Final%20Incident%20Handler's%20Journal` },
-    ]
-  },
-  {
-    id: "08", title: "Algorithm for File Updates in Python",
-    description: "Developing a Python script to automate the parsing and updating of security-related files.",
-    category: "Automation & Scripting", status: "Automation",
-    technologies: ["Python"], skills: ["Scripting", "File Parsing", "Automation"],
-    githubUrl: `${GITHUB_BASE}/08%20-%20Algorithm%20for%20File%20Updates%20in%20Python`,
-    whyBuilt: "To automate the tedious process of updating allow/deny lists in text files.",
-    whatWorkedOn: "Writing a Python script using file I/O operations and string manipulation.",
-    outcome: "Reduced manual update time and minimized human error in managing access lists."
-  }
+const CASE_STUDY_QUIPS: Record<string, string> = {
+  "01": "Mission statement written with 0 typos and 100% caffeine.",
+  "02": "Even toy factories need NIST CSF before hackers steal the teddy bear blueprints.",
+  "03": "Wireshark opened. Everyone pretends they understand every TCP flag on the first try.",
+  "04": "Rule #1 of Linux: never chmod 777 unless you enjoy interviewing for a new job.",
+  "05": "SELECT * FROM suspects WHERE login_time = '03:14 AM';",
+  "06": "Found the holes before someone else did. That's called a Tuesday.",
+  "07": "Seven labs of reading packets, hunting malware, and updating phishing playbooks.",
+  "08": "Automated IP allowlists so I never have to edit 500 lines by hand again.",
+};
+
+const ALL_PROJECTS: UnifiedProject[] = [
+  ...caseStudyProjects.map((p) => ({
+    id: p.id,
+    kind: "Case Study" as const,
+    aliases: [p.id, p.id.replace(/^0+/, ""), p.title.toLowerCase()],
+    title: p.title,
+    description: p.description,
+    category: p.category,
+    status: String(p.status),
+    technologies: p.technologies,
+    skills: p.skills,
+    whyBuilt: p.whyBuilt,
+    whatWorkedOn: p.whatWorkedOn,
+    outcome: p.outcome,
+    githubUrl: p.githubUrl || PORTFOLIO.portfolioRepo,
+    readmeUrl: p.readmeUrl,
+    childrenLabel: p.childProjects?.length ? "Sub-Projects" : undefined,
+    children: p.childProjects?.map((c) => ({
+      id: c.id,
+      title: c.title,
+      description: c.description,
+      outcome: c.outcome,
+      url: c.githubUrl,
+    })),
+    quips: CASE_STUDY_QUIPS[p.id] || "Built, documented, and shipped cleanly.",
+  })),
+  ...independentProjects.map((p, idx) => {
+    const numId = idx === 0 ? "09" : "10";
+    const quip =
+      idx === 0
+        ? "Locked down Ubuntu so tight even I had to double-check my Ed25519 key."
+        : "Caught a rogue :8888 TCP listener red-handed via /proc/14033/exe. Case closed.";
+    return {
+      id: numId,
+      kind: "Flagship Build" as const,
+      aliases:
+        idx === 0
+          ? ["09", "9", "hardening", "ubuntu", "server", "linux-server-hardening", p.title.toLowerCase()]
+          : ["10", "soc", "forensics", "investigation", "linux-soc-investigation", p.title.toLowerCase()],
+      title: p.title,
+      description: p.description,
+      category: p.category,
+      status: p.status,
+      environment: p.environment,
+      technologies: p.technologies,
+      skills: p.skills,
+      highlights: p.highlights,
+      whyBuilt: p.whyBuilt,
+      whatWorkedOn: p.whatWorkedOn,
+      outcome: p.outcome,
+      githubUrl: p.githubUrl,
+      readmeUrl: p.readmeUrl,
+      childrenLabel: `Labs (${p.labs.length} Completed)`,
+      children: p.labs.map((l: IndependentLabItem) => ({
+        id: l.code,
+        title: l.title,
+        description: l.focus,
+        url: l.url,
+      })),
+      quips: quip,
+    };
+  }),
 ];
 
-// ─── Certification data (mirror of src/data/about.ts) ─────────────────
+// ─── Jokes bank ───────────────────────────────────────────────────────
+let jokeCursor = 0;
+const JOKES = [
+  "Why do SOC analysts prefer dark mode?\nBecause light attracts bugs — and suspicious alerts at 3 AM.",
+  "A TCP packet walks into a bar and says, 'I'd like a beer.'\nBartender: 'You want a beer?'\nTCP packet: 'Yes, I'd like a beer.'",
+  "How many Linux admins does it take to change a lightbulb?\nJust one, but first they check journalctl to prove it worked yesterday.",
+  "There are 10 kinds of people in the world:\nThose who understand binary, and those whose UFW firewall just dropped them.",
+  "Why did the attacker quit trying to brute-force Jothish's Ubuntu server?\nBecause PasswordAuthentication was set to 'no', and guessing an Ed25519 key takes until the heat death of the universe.",
+  "Two cybersecurity engineers walk past an open port 8888.\nOne grabs /proc/PID/exe. The other already wrote the L1 Incident Report.",
+  "What's the difference between a sysadmin and a magician?\nNothing — until someone types chmod -R 777 / on production.",
+  "Why did DNS break at 2 AM?\nTrick question. It's ALWAYS DNS.",
+  "Phishing simulation ticket A-2703 summary:\nAttachment looked innocent like 'invoice_final_FINAL.exe'. Nice try, escalated to Tier 2 before coffee finished brewing.",
+  "I told a UDP joke once.\nI don't know if you got it, and honestly, I'm not even checking.",
+];
+
+function nextJoke(): string {
+  const j = JOKES[jokeCursor % JOKES.length];
+  jokeCursor++;
+  return j;
+}
+
+// ─── Certification data ───────────────────────────────────────────────
 const CERTS = [
+  {
+    provider: "Google",
+    title: "Network Security Specialization",
+    status: "✓ Completed",
+    issuedDate: "Aug 2026",
+    courseCount: 7,
+    highlights: ["Networking", "Firewalls", "IDS/SIEM", "Hardening", "Packet Analysis"],
+    courses: [
+      "Networking Architecture",
+      "Network Operations",
+      "Secure Against Network Intrusions",
+      "Security Hardening",
+      "Introduction to Detection and Incident Response",
+      "Network Monitoring and Analysis",
+      "Network Traffic and Logs Using IDS and SIEM Tools",
+    ],
+  },
   {
     provider: "Google",
     title: "Cybersecurity Professional Certificate",
     status: "✓ Completed",
-    issuedDate: "July 2026",
+    issuedDate: "Jul 2026",
     courseCount: 8,
     highlights: ["Linux", "Python", "SQL", "SIEM", "Incident Response"],
     courses: [
@@ -193,39 +221,22 @@ const CERTS = [
       "Assets, Threats, and Vulnerabilities",
       "Sound the Alarm: Detection and Response",
       "Automate Cybersecurity Tasks with Python",
-      "Put It to Work: Prepare for Cybersecurity Jobs"
-    ]
-  },
-  {
-    provider: "Google",
-    title: "Network Security Specialization",
-    status: "✓ Completed",
-    issuedDate: "August 2026",
-    courseCount: 7,
-    highlights: ["Networking", "Firewalls", "Cloud Security", "VPC", "Packet Analysis"],
-    courses: [
-      "Networking Architecture",
-      "Network Operations",
-      "Secure Against Network Intrusions",
-      "Security Hardening",
-      "Introduction to Detection and Incident Response",
-      "Network Monitoring and Analysis",
-      "Network Traffic and Logs Using IDS and SIEM Tools"
-    ]
+      "Put It to Work: Prepare for Cybersecurity Jobs",
+    ],
   },
   {
     provider: "Google",
     title: "Prompting Essentials Specialization",
     status: "✓ Completed",
-    issuedDate: "June 2026",
+    issuedDate: "Jun 2026",
     courseCount: 4,
-    highlights: ["AI Prompting", "Generative AI", "Prompt Chaining", "Data Analysis"],
+    highlights: ["AI Prompting", "Prompt Chaining", "Security Workflows"],
     courses: [
       "Start Writing Prompts like a Pro",
       "Design Prompts for Everyday Work Tasks",
       "Speed Up Data Analysis and Presentation Building",
-      "Use AI as a Creative or Expert Partner"
-    ]
+      "Use AI as a Creative or Expert Partner",
+    ],
   },
   {
     provider: "CompTIA",
@@ -233,8 +244,8 @@ const CERTS = [
     status: "▸ In Progress",
     issuedDate: null,
     courseCount: null,
-    highlights: ["Network Security", "Compliance", "Threats & Vulnerabilities"],
-    courses: []
+    highlights: ["Threats & Vulnerabilities", "Architecture", "Security Operations"],
+    courses: [],
   },
   {
     provider: "CompTIA",
@@ -242,217 +253,330 @@ const CERTS = [
     status: "▸ In Progress",
     issuedDate: null,
     courseCount: null,
-    highlights: ["Threat Management", "Vulnerability Management", "Cyber Incident Response"],
-    courses: []
-  }
+    highlights: ["Threat Management", "Vulnerability Management", "Incident Response"],
+    courses: [],
+  },
 ];
 
 // ─── Skill domain data ────────────────────────────────────────────────
 const SKILL_DOMAINS = [
   {
     id: "soc",
-    title: "Security Operations (SOC)",
-    description: "Monitoring, detecting, and responding to security incidents within an enterprise environment.",
-    skills: ["Security Operations", "SIEM", "Log Analysis", "Alert Investigation", "Incident Response", "Threat Detection", "IOC Analysis", "Security Monitoring"],
-    technologies: ["Splunk", "Google Chronicle", "Microsoft Sentinel", "Wazuh", "EDR Concepts"],
-    proficiency: "Intermediate"
+    title: "Security Operations (SOC) & SIEM",
+    description: "Alert triage, SIEM dashboards, event correlation, and L1 incident escalation.",
+    skills: ["Alert Triage", "Threat Detection", "Log Analysis", "Incident Response", "Incident Documentation", "IOC Analysis"],
+    technologies: ["Splunk", "Wazuh", "SPL", "EDR", "Sysmon", "Windows Event Logs"],
+    proficiency: "Solid Hands-On",
+    quip: "Can spot an anomaly in auth.log faster than I spot missing semicolons.",
   },
   {
     id: "network",
     title: "Network Security",
-    description: "Analyzing network traffic, securing communications, and monitoring for anomalies.",
-    skills: ["TCP/IP", "DNS", "HTTP / HTTPS", "Routing", "Firewalls", "Network Monitoring", "Packet Analysis"],
-    technologies: ["Wireshark", "Nmap", "TCPDump", "Suricata"],
-    proficiency: "Intermediate"
+    description: "IDS monitoring, packet capture forensics, subnet isolation, and UFW firewalls.",
+    skills: ["Traffic Analysis", "Packet Inspection", "TCP/IP", "DNS", "SSH", "HTTP", "Firewalls"],
+    technologies: ["Suricata", "Wireshark", "TCPDump", "Nmap", "UFW"],
+    proficiency: "Intermediate",
+    quip: "Wireshark packets don't lie. Users saying 'I didn't click anything' sometimes do.",
   },
   {
     id: "os",
-    title: "Operating Systems",
-    description: "Securing, administrating, and navigating core operating system environments.",
-    skills: ["Linux", "Windows", "Bash", "Command Line", "File Permissions", "User Management", "Process Management"],
-    technologies: ["Linux CLI", "Bash Scripting"],
-    proficiency: "Intermediate"
+    title: "Systems & Linux Administration",
+    description: "Ubuntu Server hardening, RBAC, POSIX ACLs, auditd, cron automation, and Windows/AD monitoring.",
+    skills: ["Linux Security (Ubuntu)", "Active Directory", "RBAC & ACLs", "OpenSSH Hardening", "Access Control"],
+    technologies: ["Ubuntu 26.04.1 LTS", "Kali Linux", "Bash", "PowerShell", "auditd", "Nginx"],
+    proficiency: "Intermediate",
+    quip: "Running Ubuntu ARM64 ↔ Kali in VirtualBox without letting either VM whine.",
   },
   {
     id: "prog",
-    title: "Programming & Scripting",
-    description: "Automating security workflows and manipulating data with scripting languages.",
-    skills: ["Scripting", "File Parsing", "Automation"],
-    technologies: ["Python", "SQL"],
-    proficiency: "Foundational"
-  },
-  {
-    id: "fundamentals",
-    title: "Security Fundamentals",
-    description: "Core principles of information security and organizational defense.",
-    skills: ["CIA Triad", "Risk Assessment", "Vulnerability Assessment", "Authentication", "Authorization", "Identity & Access Management", "Security Policies", "Compliance Fundamentals"],
-    technologies: [],
-    proficiency: "Solid"
+    title: "Scripting & Queries",
+    description: "Automating triage pipelines, backup verification, regex parsing, and threat queries.",
+    skills: ["Automation", "Log Text Processing", "Regex Parsing", "Health Checks"],
+    technologies: ["Python", "Bash", "PowerShell", "SQL", "SPL", "grep/sed/awk"],
+    proficiency: "Solid",
+    quip: "Why spend 10 minutes manually sorting IPs when a chaotic awk one-liner takes 2 hours to debug?",
   },
   {
     id: "dfir",
-    title: "Digital Forensics & Threat Intelligence",
-    description: "Investigating breaches and tracking threat actor behavior.",
-    skills: ["Threat Intelligence", "Digital Forensics", "IOC Analysis", "Threat Hunting", "Malware Fundamentals", "MITRE ATT&CK"],
-    technologies: ["VirusTotal"],
-    proficiency: "Foundational"
-  }
+    title: "Investigation & Threat Intelligence",
+    description: "Order-of-volatility host forensics, MITRE ATT&CK mapping, and phishing triage.",
+    skills: ["MITRE ATT&CK", "Order-of-Volatility Custody", "Process & Socket Investigation", "Phishing Analysis"],
+    technologies: ["auditd", "/proc Inspection", "ss", "SHA-256 Hashing", "VirusTotal"],
+    proficiency: "Intermediate",
+    quip: "Killed rogue TCP listener PID 14033 on :8888 and lived to hash the evidence.",
+  },
+  {
+    id: "fundamentals",
+    title: "Security Governance & Soft Skills",
+    description: "NIST CSF audits, risk scoring, least privilege, and crisp incident reporting.",
+    skills: ["NIST CSF", "NIST SP 800-30", "Analytical Thinking", "Written Communication", "Attention to Detail"],
+    technologies: ["CVSS", "Incident Playbooks"],
+    proficiency: "Solid",
+    quip: "Soft skill: staying calm when an executive says 'is the cloud down?'",
+  },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────
-function output(text: string): CommandResult { return text.trim(); }
-function stream(lines: string[], delay = 30): CommandResult { return { type: "stream", lines, delay }; }
+function output(text: string): CommandResult {
+  return text.trim();
+}
 
-// Compute stats from data (dynamic, never hardcoded)
+function stream(lines: string[], delay = 30): CommandResult {
+  return { type: "stream", lines, delay };
+}
+
+function findProject(rawQuery: string): UnifiedProject | undefined {
+  const q = rawQuery.trim().toLowerCase();
+  const qNoZeros = q.replace(/^0+/, "");
+  const exact = ALL_PROJECTS.find(
+    (p) =>
+      p.id.toLowerCase() === q ||
+      p.id.replace(/^0+/, "") === qNoZeros ||
+      p.aliases.some((a) => a === q)
+  );
+  if (exact || q.length < 3) return exact;
+  return ALL_PROJECTS.find((p) => p.aliases.some((a) => a.includes(q)));
+}
+
 function computeStats() {
-  const mainProjects = PROJECTS.length;
-  const childProjects = PROJECTS.reduce((sum, p) => sum + (p.childProjects?.length || 0), 0);
+  const caseStudies = ALL_PROJECTS.filter((p) => p.kind === "Case Study").length;
+  const flagshipBuilds = ALL_PROJECTS.filter((p) => p.kind === "Flagship Build").length;
+  const childProjects = ALL_PROJECTS.filter((p) => p.kind === "Case Study").reduce(
+    (sum, p) => sum + (p.children?.length || 0),
+    0
+  );
+  const flagshipLabs = ALL_PROJECTS.filter((p) => p.kind === "Flagship Build").reduce(
+    (sum, p) => sum + (p.children?.length || 0),
+    0
+  );
   const totalCerts = CERTS.length;
-  const completedCerts = CERTS.filter(c => c.status.includes("Completed")).length;
-  const inProgressCerts = CERTS.filter(c => c.status.includes("Progress")).length;
+  const completedCerts = CERTS.filter((c) => c.status.includes("Completed")).length;
+  const inProgressCerts = CERTS.filter((c) => c.status.includes("Progress")).length;
   const totalCourses = CERTS.reduce((sum, c) => sum + (c.courseCount || 0), 0);
   const totalSkillDomains = SKILL_DOMAINS.length;
   const totalSkills = SKILL_DOMAINS.reduce((sum, d) => sum + d.skills.length + d.technologies.length, 0);
-  const allTechs = [...new Set(SKILL_DOMAINS.flatMap(d => d.technologies))];
-  return { mainProjects, childProjects, totalCerts, completedCerts, inProgressCerts, totalCourses, totalSkillDomains, totalSkills, allTechsCount: allTechs.length };
+  const allTechs = [...new Set(SKILL_DOMAINS.flatMap((d) => d.technologies))];
+  return {
+    mainProjects: ALL_PROJECTS.length,
+    caseStudies,
+    flagshipBuilds,
+    childProjects,
+    flagshipLabs,
+    totalCerts,
+    completedCerts,
+    inProgressCerts,
+    totalCourses,
+    totalSkillDomains,
+    totalSkills,
+    allTechsCount: allTechs.length,
+  };
+}
+
+function formatProjectInspection(p: UnifiedProject, specificLabArg?: string): string {
+  // Optional drilldown into a specific lab (e.g. `project 09 lab 03` or `project 09 03`) or sub-project (`project 07 07.2`)
+  if (specificLabArg && p.children?.length) {
+    const lq = specificLabArg.trim().toLowerCase().replace(/^lab[-_\s]*/i, "");
+    const foundChild = p.children.find((c) => {
+      const cid = c.id.toLowerCase();
+      const cidNum = cid.replace(/^lab\s*/i, "");
+      return (
+        cid === specificLabArg.toLowerCase() ||
+        cidNum === lq ||
+        cidNum.replace(/^0+/, "") === lq.replace(/^0+/, "") ||
+        c.title.toLowerCase().includes(lq)
+      );
+    });
+
+    if (foundChild) {
+      return [
+        `● [${p.kind.toUpperCase()}] Project ${p.id} → ${foundChild.id}: ${foundChild.title}`,
+        "─────────────────────────────────────────────────────────────",
+        `Parent Project: ${p.title}`,
+        `Focus / Scope:  ${foundChild.description}`,
+        ...(foundChild.outcome ? [`Outcome:        ${foundChild.outcome}`] : []),
+        ...(p.environment ? [`Environment:    ${p.environment}`] : []),
+        ...(foundChild.url ? [`Document URL:   ${foundChild.url}`] : []),
+        "",
+        `💬 Lab Note:    ${p.quips}`,
+      ].join("\n");
+    }
+    return `! Lab or sub-project '${specificLabArg}' not found inside Project ${p.id}.\nRun 'project ${p.id}' to list all entries.`;
+  }
+
+  const lines = [
+    `● [${p.kind.toUpperCase()}] Project ${p.id} — ${p.title}`,
+    "─────────────────────────────────────────────────────────────",
+    `Description:  ${p.description}`,
+    `Category:     ${p.category}`,
+    `Status:       ${p.status}`,
+  ];
+
+  if (p.environment) lines.push(`Environment:  ${p.environment}`);
+  if (p.technologies.length > 0) lines.push(`Technologies: ${p.technologies.join(", ")}`);
+  if (p.skills.length > 0) lines.push(`Skills:       ${p.skills.join(", ")}`);
+
+  if (p.highlights && p.highlights.length > 0) {
+    lines.push("", "Verification Highlights:");
+    p.highlights.forEach((h) => lines.push(`  ▸ ${h.label.padEnd(13)} ${h.value}`));
+  }
+
+  if (p.whyBuilt) lines.push("", `Why Built:    ${p.whyBuilt}`);
+  if (p.whatWorkedOn) lines.push(`Worked On:    ${p.whatWorkedOn}`);
+  if (p.outcome) lines.push(`Outcome:      ${p.outcome}`);
+
+  lines.push("", `GitHub Dir:   ${p.githubUrl}`);
+  if (p.readmeUrl) lines.push(`Case Study:   ${p.readmeUrl}`);
+
+  if (p.children && p.children.length > 0) {
+    lines.push("", `${p.childrenLabel || "Entries"}:`);
+    p.children.forEach((c) => {
+      lines.push(`  ${c.id.padEnd(6)} ${c.title}`);
+      lines.push(`         ${c.description}`);
+      if (c.outcome) lines.push(`         → ${c.outcome}`);
+    });
+    if (p.kind === "Flagship Build") {
+      lines.push("", `▸ Tip: Drill into any lab with 'project ${p.id} lab 03' or 'labs ${p.id}'`);
+    }
+  }
+
+  lines.push("", `💬 ${p.quips}`);
+  return lines.join("\n");
 }
 
 // ─── Commands ─────────────────────────────────────────────────────────
 type Command = { name: string; execute: (args: string[]) => CommandResult };
 
 const commands: Record<string, Command> = {
-
   // ── help ──────────────────────────────────────────────────────────
   help: {
     name: "help",
-    execute: () => output(`
-┌─────────────────────────────────────────────────────┐
-│              JOTHISH TERMINAL — HELP                │
-└─────────────────────────────────────────────────────┘
+    execute: () =>
+      output(`
+┌─────────────────────────────────────────────────────────────┐
+│        JOTHISH BASH — ALL-PROJECTS & SOC WORKSTATION        │
+└─────────────────────────────────────────────────────────────┘
 
-PROFILE
-  whoami          Current identity & focus
-  about           Background and philosophy
-  education       Learning journey
+ALL PROJECTS & LABS INSPECTION (01–10)
+  projects              List all 10 projects (8 case studies + 2 flagships)
+  project <id>          Inspect any project (01–10, 07.1–07.7, or 'hardening'/'soc')
+  project <id> lab <n>  Drill into a Flagship lab (e.g. 'project 09 lab 03')
+  labs [09|10]          Inspect all 13 Ubuntu/Kali hands-on labs
+  flagship              Shortcut to inspect Flagship builds (09 & 10)
 
-PROJECTS
-  projects        List all portfolio projects
-  project <id>    Inspect a specific project (01–08)
+SKILLS, PROFILE & CERTS
+  whoami                Who is Jothish? (+ root status check)
+  about                 Backstory & security philosophy
+  skills [domain]       Inspect skills (soc, network, os, prog, dfir)
+  certifications        Google certs & CompTIA roadmap
+  education             B.Tech CSE (Cyber Security & Forensics) + certs
+  experience            SOC lab track & practical build log
+  stats                 Live portfolio & lab metrics
 
-SKILLS
-  skills          List all skill domains
-  skills <domain> Domain details (e.g. skills soc)
+BASH & FILESYSTEM
+  ls [dir]              List files / projects (try 'ls projects', 'ls labs')
+  cat <file>            Read files (about.txt, ticket-a2703.log, .bash_history, secret.txt)
+  pwd                   Print working directory
+  cd <dir>              Change directory (spoiler: nice try)
+  uname                 Print system kernel info
+  date                  Current timestamp + SOC shift status
+  echo <msg>            Print something back
+  clear                 Wipe terminal scrollback
 
-CERTIFICATIONS
-  certifications  View all certifications
+FUN, JOKES & EASTER EGGS (Try them!)
+  joke                  Drop a fresh cybersecurity / Linux / SOC joke
+  coffee                Emergency SOC night-shift espresso injection
+  hack                  Attempt unauthorized movie-style hacking
+  ping                  Ping Ubuntu Target (10.10.10.10)
+  nmap                  Scan hardened target ports
+  ssh                   Try password SSH into Ubuntu
+  vim / sl / rm         Classic Linux developer traps
+  matrix                Enter digital rain mode
+  sudo hire jothish     Escalate privileges & hire immediately ;)
 
-CONTACT & SOCIAL
-  contact         Start the contact wizard
-  email           Email addresses
-  github          GitHub profile
-  linkedin        LinkedIn profile
-  social          All social links
-
-SYSTEM
-  clear           Clear terminal & reset state
-  pwd             Print working directory
-  ls              List directory
-  cat <file>      Read a file (about.txt, resume.pdf)
-  theme           Toggle light/dark theme
-  banner          Display terminal banner
-  stats           Portfolio statistics
-  resume          Open resume
-  ops             Open admin panel
-  exit            Close the terminal
-
-HIDDEN
-  sudo hire jothish    ;)
-  matrix               Digital rain
-  coffee               ☕
-  hack                 Try it
-`)
+CONTACT & LINKS
+  contact / email / github / linkedin / social / resume / theme / exit
+`),
   },
 
   // ── banner ────────────────────────────────────────────────────────
   banner: {
     name: "banner",
-    execute: () => output(`
- ___  ___  ________  _________  ___  ________  ___  ___     
-|\\  \\|\\  \\|\\   __  \\|\\___   ___\\\\  \\|\\   ____\\|\\  \\|\\  \\    
-\\ \\  \\\\\\  \\ \\  \\|\\  \\|___ \\  \\_\\ \\  \\ \\  \\___|\\ \\  \\_\\  \\   
- \\ \\   __  \\ \\  \\\\\\  \\   \\ \\  \\ \\ \\  \\ \\_____  \\ \\   __  \\  
-  \\ \\  \\ \\  \\ \\  \\\\\\  \\   \\ \\  \\ \\ \\  \\|____|\\  \\ \\  \\ \\  \\ 
+    execute: () =>
+      output(`
+ ___  ___  ________  _________  ___  ________  ___  ___
+|\\  \\|\\  \\|\\   __  \\|\\___   ___\\\\  \\|\\   ____\\|\\  \\|\\  \\
+\\ \\  \\\\\\  \\ \\  \\|\\  \\|___ \\  \\_\\ \\  \\ \\  \\___|\\ \\  \\_\\  \\
+ \\ \\   __  \\ \\  \\\\\\  \\   \\ \\  \\ \\ \\  \\ \\_____  \\ \\   __  \\
+  \\ \\  \\ \\  \\ \\  \\\\\\  \\   \\ \\  \\ \\ \\  \\|____|\\  \\ \\  \\ \\  \\
    \\ \\__\\ \\__\\ \\_______\\   \\ \\__\\ \\ \\__\\____\\_\\  \\ \\__\\ \\__\\
     \\|__|\\|__|\\|_______|    \\|__|  \\|__|\\_________\\|__|\\|__|
-                                        \\|_________|         
+                                        \\|_________|
 
-Cybersecurity Portfolio Terminal — v${PORTFOLIO.portfolioVersion}
+Jothish Workstation Bash — v${PORTFOLIO.portfolioVersion} (All 10 Projects Indexed)
 ${PORTFOLIO.name} · ${PORTFOLIO.role}
-Status: Active · Type "help" to begin.
-`)
+UFW: Active · SSH Passwords: Disabled · Humor Module: Loaded
+Type 'projects' to inspect all 10 builds, 'joke' for laughs, or 'help' for everything.
+`),
   },
 
   // ── whoami ────────────────────────────────────────────────────────
   whoami: {
     name: "whoami",
-    execute: () => output(`
+    execute: () =>
+      output(`
+● User Shell:     ${state.isRoot ? "root (privileged via 'sudo hire jothish')" : "guest (read-only observer — try 'sudo hire jothish')"}
 ● Name:           ${PORTFOLIO.name}
 ● Role:           ${PORTFOLIO.role}
 ● Location:       ${PORTFOLIO.location}
+● Education:      ${PORTFOLIO.university}
 ● Current Focus:  ${PORTFOLIO.focus}
-● Learning:       ${PORTFOLIO.learning}
-● Interests:      ${PORTFOLIO.interests}
 ● Career Goal:    ${PORTFOLIO.goal}
-`)
+
+💬 Status: Converting 3 AM coffee into clean auth.log timelines & UFW drops.
+`),
   },
 
   // ── about ─────────────────────────────────────────────────────────
   about: {
     name: "about",
-    execute: () => stream([
-      "Loading profile...",
-      "",
-      `● ${PORTFOLIO.name}`,
-      `● ${PORTFOLIO.role} | ${PORTFOLIO.location}`,
-      "",
-      "I didn't start with everything figured out.",
-      "I started by trying to understand what happens when systems break.",
-      "",
-      "My journey began with the Google Cybersecurity Professional Certificate,",
-      "followed by the Network Security Specialization and Prompting Essentials.",
-      "Each course translated directly into hands-on portfolio projects.",
-      "",
-      `Current Focus: ${PORTFOLIO.focus}`,
-      `Learning Next:  ${PORTFOLIO.learning}`,
-      `Interests:      ${PORTFOLIO.interests}`,
-      "",
-      `Goal: ${PORTFOLIO.goal}`,
-      "",
-      "Still learning. Still building.",
-      "Run 'projects' to see the work. Run 'certifications' to see the credentials."
-    ])
+    execute: () =>
+      stream([
+        "Decrypting bio.txt...",
+        "",
+        `● ${PORTFOLIO.name} — ${PORTFOLIO.role}`,
+        `● ${PORTFOLIO.location} | ${PORTFOLIO.university}`,
+        "",
+        "I didn't start with everything figured out.",
+        "I started by breaking my own Linux VMs just to see why syslog panicked.",
+        "",
+        "Across 8 Google Cybersecurity case studies and 2 flagship Ubuntu/Kali builds,",
+        "I've hardened servers from scratch, debugged false-positive log pipelines,",
+        "triaged phishing ticket A-2703, and chased down rogue :8888 TCP listeners.",
+        "",
+        `Focus:   ${PORTFOLIO.focus}`,
+        `Next up: ${PORTFOLIO.learning}`,
+        "",
+        "💬 Fun fact: My UFW firewall drops packets more reliably than my Wi-Fi.",
+        "Run 'projects' to inspect everything (01-10) or 'joke' for a laugh.",
+      ]),
   },
 
   // ── education ─────────────────────────────────────────────────────
   education: {
     name: "education",
-    execute: () => output(`
-● Learning Path: Self-Directed + Google Certifications + CompTIA (In Progress)
-● Focus:         Cybersecurity, Network Defense, SOC Operations
+    execute: () =>
+      output(`
+● Degree:    Bachelor of Technology (B.Tech) in Computer Science & Engineering
+             Specialization in Cyber Security & Forensics — Sandip University, Nashik
+             Third-year undergraduate · Expected graduation Jul 2028
 
-Timeline:
-  March 2026      Started Google Cybersecurity Professional Certificate
-  June 2026       Completed Google Prompting Essentials Specialization
-  July 2026       Completed Google Cybersecurity Professional Certificate (8 courses)
-  August 2026     Completed Google Network Security Specialization (7 courses)
-  Now             Working toward CompTIA Security+ and CySA+
+● Cert Timeline:
+  Jul 2026   Completed Google Cybersecurity Professional Certificate (8 courses)
+  Aug 2026   Completed Google Network Security Specialization (7 courses)
+  Now        Advancing toward CompTIA Security+ & CySA+ + live SOC lab builds
 
-Methodology: Learn → Build → Document → Iterate
-All certificates translated into real hands-on portfolio projects.
-
-Run 'certifications' to see all credentials.
-Run 'projects' to see the resulting work.
-`)
+💬 Tuition side-effects: Fluent in reading journalctl -xe without crying.
+`),
   },
 
   // ── projects ──────────────────────────────────────────────────────
@@ -460,62 +584,131 @@ Run 'projects' to see the resulting work.
     name: "projects",
     execute: () => {
       const lines = [
-        "Portfolio Projects — Cybersecurity",
-        "═══════════════════════════════════════════════════",
-        ""
+        "ALL PORTFOLIO PROJECTS (10 TOTAL · CASE STUDIES + FLAGSHIP BUILDS)",
+        "═══════════════════════════════════════════════════════════════════",
+        "",
+        "── FLAGSHIP SYSTEMS & SOC BUILDS (09–10) ──────────────────────────",
       ];
-      PROJECTS.forEach(p => {
-        const hasChildren = p.childProjects && p.childProjects.length > 0;
-        lines.push(`  ${p.id}  ${p.title}`);
-        lines.push(`       [${p.category}] · ${p.status}${hasChildren ? ` · ${p.childProjects!.length} sub-projects` : ""}`);
+
+      ALL_PROJECTS.filter((p) => p.kind === "Flagship Build").forEach((p) => {
+        lines.push(`  ${p.id}  ★ ${p.title}`);
+        lines.push(`       [${p.category}] · ${p.status} · ${p.children?.length || 0} Labs · ${p.environment}`);
         lines.push("");
       });
-      lines.push("▸ Use 'project <id>' to inspect (e.g. 'project 01', 'project 07')");
+
+      lines.push("── GOOGLE CYBERSECURITY CASE STUDIES (01–08) ──────────────────────");
+      ALL_PROJECTS.filter((p) => p.kind === "Case Study").forEach((p) => {
+        const subCount = p.children?.length || 0;
+        lines.push(`  ${p.id}  ${p.title}`);
+        lines.push(
+          `       [${p.category}] · ${p.status}${subCount ? ` · ${subCount} sub-projects (07.1–07.7)` : ""}`
+        );
+      });
+
+      lines.push(
+        "",
+        "▸ Inspect any project:  project 09 | project 10 | project 07 | project 02",
+        "▸ Drill into a lab:     project 09 lab 03 | project 10 lab 05 | labs",
+        "▸ Inspect sub-project:  project 07.2 | project 07.6",
+        "",
+        "💬 Zero production servers were harmed in these labs (only VirtualBox snapshots)."
+      );
       return output(lines.join("\n"));
-    }
+    },
   },
 
-  // ── project ───────────────────────────────────────────────────────
+  // ── project / inspect ─────────────────────────────────────────────
   project: {
     name: "project",
     execute: (args) => {
-      if (!args[1]) return output("usage: project <id>  (e.g. project 01, project 07)");
+      if (!args[1]) {
+        return output(
+          "usage: project <id> [lab <num>]\nExamples: project 09 | project 10 | project 09 lab 03 | project 07.2 | project 05"
+        );
+      }
 
-      const idRaw = args[1].replace(/^0+/, ""); // strip leading zeros for matching
-      const p = PROJECTS.find(x => x.id === args[1] || x.id === args[1].padStart(2, "0") || x.id.replace(/^0+/, "") === idRaw);
+      const target = args[1].toLowerCase();
 
-      if (!p) return output(`! Project '${args[1]}' not found.\nRun 'projects' to see all available projects.`);
+      // Support inspecting `07.1` .. `07.7` directly
+      if (/^0?7\.\d+$/.test(target)) {
+        const parent07 = ALL_PROJECTS.find((p) => p.id === "07");
+        const normChildId = target.startsWith("0") ? target : `0${target}`;
+        if (parent07) {
+          return output(formatProjectInspection(parent07, normChildId));
+        }
+      }
+
+      const found = findProject(target);
+      if (!found) {
+        return output(
+          `! Project '${args[1]}' not found in /projects (01–10).\nRun 'projects' to list all 10 projects, or try 'project 09' / 'project 10'.`
+        );
+      }
+
+      // Optional lab/sub-project selector (`project 09 lab 03` or `project 09 03` or `project 10 06`)
+      let labQuery: string | undefined;
+      if (args[2]) {
+        labQuery = args[2].toLowerCase() === "lab" ? args[3] : args[2];
+      }
+
+      return output(formatProjectInspection(found, labQuery));
+    },
+  },
+
+  // ── flagship ──────────────────────────────────────────────────────
+  flagship: {
+    name: "flagship",
+    execute: (args) => {
+      if (args[1]) {
+        return commands.project.execute(["project", args[1], ...args.slice(2)]);
+      }
+      const lines = [
+        "FLAGSHIP BUILDS (09 & 10) — UBUNTU 26.04.1 LTS ↔ KALI LINUX",
+        "═════════════════════════════════════════════════════════════",
+        "",
+      ];
+      ALL_PROJECTS.filter((p) => p.kind === "Flagship Build").forEach((p) => {
+        lines.push(`★ [${p.id}] ${p.title}`);
+        lines.push(`  Env:     ${p.environment}`);
+        lines.push(`  Outcome: ${p.outcome}`);
+        lines.push(`  Labs:    ${p.children?.map((c) => c.id).join(", ")}`);
+        lines.push(`  URL:     ${p.readmeUrl || p.githubUrl}`);
+        lines.push("");
+      });
+      lines.push("▸ Inspect details:  project 09  |  project 10  |  labs");
+      return output(lines.join("\n"));
+    },
+  },
+
+  // ── labs ──────────────────────────────────────────────────────────
+  labs: {
+    name: "labs",
+    execute: (args) => {
+      const filter = args[1]?.replace(/^0+/, "");
+      const targets = ALL_PROJECTS.filter(
+        (p) =>
+          p.kind === "Flagship Build" &&
+          (!filter || p.id.replace(/^0+/, "") === filter || p.aliases.includes(args[1].toLowerCase()))
+      );
+
+      if (targets.length === 0) {
+        return output("usage: labs [09|10]  (e.g. 'labs', 'labs 09', 'labs 10')");
+      }
 
       const lines = [
-        `● Project ${p.id} — ${p.title}`,
-        "─────────────────────────────────────────────────",
-        `Description:  ${p.description}`,
-        `Category:     ${p.category}`,
-        `Status:       ${p.status}`,
+        "HANDS-ON UBUNTU & KALI LAB DIRECTORY (13 LABS TOTAL)",
+        "═════════════════════════════════════════════════════════════",
       ];
-
-      if (p.technologies.length > 0) {
-        lines.push(`Technologies: ${p.technologies.join(", ")}`);
-      }
-      if (p.skills.length > 0) {
-        lines.push(`Skills:       ${p.skills.join(", ")}`);
-      }
-      if (p.whyBuilt) lines.push(``, `Why Built:    ${p.whyBuilt}`);
-      if (p.whatWorkedOn) lines.push(`Worked On:    ${p.whatWorkedOn}`);
-      if (p.outcome) lines.push(`Outcome:      ${p.outcome}`);
-      lines.push(``, `GitHub:       ${p.githubUrl}`);
-
-      if (p.childProjects && p.childProjects.length > 0) {
-        lines.push("", "Sub-Projects:");
-        p.childProjects.forEach(c => {
-          lines.push(`  ${c.id}  ${c.title}`);
-          lines.push(`        ${c.description}`);
-          if (c.outcome) lines.push(`        → ${c.outcome}`);
+      targets.forEach((p) => {
+        lines.push("", `● Project ${p.id} — ${p.title}`);
+        p.children?.forEach((l) => {
+          lines.push(`  [${l.id}] ${l.title}`);
+          lines.push(`           ${l.description}`);
         });
-      }
-
+      });
+      lines.push("", "▸ Run 'project 09 lab 03' or 'project 10 lab 05' to inspect any single lab.");
       return output(lines.join("\n"));
-    }
+    },
   },
 
   // ── skills ────────────────────────────────────────────────────────
@@ -524,64 +717,58 @@ Run 'projects' to see the resulting work.
     execute: (args) => {
       if (!args[1]) {
         const lines = [
-          "Skill Domains",
-          "═══════════════════════════════════════════════════",
-          ""
+          "SKILL DOMAINS — BLUE TEAM & SOC TOOLKIT",
+          "═════════════════════════════════════════════════════════════",
+          "",
         ];
-        SKILL_DOMAINS.forEach(d => {
-          lines.push(`  ${d.id.padEnd(14)}  ${d.title}`);
+        SKILL_DOMAINS.forEach((d) => {
+          lines.push(`  ${d.id.padEnd(14)}  ${d.title} (${d.proficiency})`);
           lines.push(`                    ${d.description}`);
           lines.push("");
         });
-        lines.push("▸ Use 'skills <domain>' for details  (e.g. skills soc, skills linux)");
+        lines.push("▸ Inspect any domain:  skills soc | skills network | skills os | skills dfir");
         return output(lines.join("\n"));
       }
 
       const q = args.slice(1).join(" ").toLowerCase();
-      const domain = SKILL_DOMAINS.find(d =>
-        d.id.toLowerCase() === q ||
-        d.title.toLowerCase().includes(q) ||
-        q === "linux" && d.id === "os" ||
-        q === "windows" && d.id === "os" ||
-        q === "python" && d.id === "prog" ||
-        q === "sql" && d.id === "prog" ||
-        q === "programming" && d.id === "prog" ||
-        q === "forensics" && d.id === "dfir" ||
-        q === "dfir" && d.id === "dfir" ||
-        q === "threat" && d.id === "dfir"
+      const domain = SKILL_DOMAINS.find(
+        (d) =>
+          d.id.toLowerCase() === q ||
+          d.title.toLowerCase().includes(q) ||
+          (["linux", "windows", "ubuntu", "kali", "bash"].includes(q) && d.id === "os") ||
+          (["python", "sql", "spl", "scripting", "programming"].includes(q) && d.id === "prog") ||
+          (["forensics", "dfir", "threat", "mitre"].includes(q) && d.id === "dfir") ||
+          (["siem", "splunk", "wazuh"].includes(q) && d.id === "soc")
       );
 
       if (!domain) {
-        const availIds = SKILL_DOMAINS.map(d => d.id).join(", ");
-        return output(`! Unknown skill domain: '${q}'\nAvailable: ${availIds}`);
+        return output(`! Unknown skill domain: '${q}'\nAvailable: ${SKILL_DOMAINS.map((d) => d.id).join(", ")}`);
       }
 
       const lines = [
         `● ${domain.title}`,
-        "─────────────────────────────────────────────────",
+        "─────────────────────────────────────────────────────────────",
         `Description:   ${domain.description}`,
         `Proficiency:   ${domain.proficiency}`,
         "",
         `Core Skills:   ${domain.skills.join(", ")}`,
+        `Technologies:  ${domain.technologies.join(", ")}`,
       ];
-      if (domain.technologies.length > 0) {
-        lines.push(`Technologies:  ${domain.technologies.join(", ")}`);
-      }
 
-      // Related projects
-      const relatedProjects = PROJECTS.filter(p => {
-        const pSkills = [...p.skills, ...p.technologies].map(s => s.toLowerCase());
-        const dSkills = [...domain.skills, ...domain.technologies].map(s => s.toLowerCase());
-        return pSkills.some(s => dSkills.includes(s));
+      const related = ALL_PROJECTS.filter((p) => {
+        const pTokens = [...p.skills, ...p.technologies].join(" ").toLowerCase();
+        const dTokens = [...domain.skills, ...domain.technologies].map((x) => x.toLowerCase());
+        return dTokens.some((tok) => pTokens.includes(tok));
       });
 
-      if (relatedProjects.length > 0) {
-        lines.push("", "Related Projects:");
-        relatedProjects.forEach(p => lines.push(`  ${p.id}  ${p.title}`));
+      if (related.length > 0) {
+        lines.push("", "Used In Projects:");
+        related.forEach((p) => lines.push(`  ${p.id}  ${p.title}`));
       }
 
+      lines.push("", `💬 ${domain.quip}`);
       return output(lines.join("\n"));
-    }
+    },
   },
 
   // ── certifications ────────────────────────────────────────────────
@@ -589,23 +776,24 @@ Run 'projects' to see the resulting work.
     name: "certifications",
     execute: () => {
       const lines = [
-        "Certifications & Specializations",
-        "═══════════════════════════════════════════════════",
-        ""
+        "CERTIFICATIONS & SPECIALIZATIONS",
+        "═════════════════════════════════════════════════════════════",
+        "",
       ];
 
       const grouped: Record<string, typeof CERTS> = {};
-      CERTS.forEach(c => {
+      CERTS.forEach((c) => {
         if (!grouped[c.provider]) grouped[c.provider] = [];
         grouped[c.provider].push(c);
       });
 
       for (const [provider, certs] of Object.entries(grouped)) {
         lines.push(`◆ ${provider}`);
-        certs.forEach(c => {
+        certs.forEach((c) => {
           lines.push(`  ${c.status}  ${c.title}`);
-          if (c.issuedDate) lines.push(`           Issued: ${c.issuedDate}${c.courseCount ? ` · ${c.courseCount} courses` : ""}`);
-          if (c.highlights.length > 0) lines.push(`           Skills: ${c.highlights.join(", ")}`);
+          if (c.issuedDate)
+            lines.push(`           Issued: ${c.issuedDate}${c.courseCount ? ` · ${c.courseCount} courses` : ""}`);
+          lines.push(`           Focus:  ${c.highlights.join(", ")}`);
           if (c.courses.length > 0) {
             c.courses.forEach((course, i) => {
               const isLast = i === c.courses.length - 1;
@@ -616,10 +804,13 @@ Run 'projects' to see the resulting work.
         });
       }
 
-      const stats = computeStats();
-      lines.push(`Summary: ${stats.completedCerts} completed · ${stats.inProgressCerts} in progress · ${stats.totalCourses} total courses`);
+      const s = computeStats();
+      lines.push(
+        `Summary: ${s.completedCerts} completed · ${s.inProgressCerts} in progress · ${s.totalCourses} total courses`,
+        "💬 Still collecting certs like Pokémon badges (except these pay better)."
+      );
       return output(lines.join("\n"));
-    }
+    },
   },
 
   // ── stats ─────────────────────────────────────────────────────────
@@ -628,67 +819,67 @@ Run 'projects' to see the resulting work.
     execute: () => {
       const s = computeStats();
       return output(`
-Portfolio Statistics — ${PORTFOLIO.portfolioVersion}
-═══════════════════════════════════════════════════
-  Main Projects:       ${s.mainProjects}
-  Sub-Projects:        ${s.childProjects}
-  Total Project Files: ${s.mainProjects + s.childProjects}
-  Skill Domains:       ${s.totalSkillDomains}
-  Total Skills:        ${s.totalSkills}+
-  Technologies:        ${s.allTechsCount}+
-  Certifications:      ${s.totalCerts} (${s.completedCerts} completed, ${s.inProgressCerts} in progress)
-  Total Courses:       ${s.totalCourses}
-  GitHub:              ${PORTFOLIO.githubUsername}
-  Portfolio Version:   ${PORTFOLIO.portfolioVersion}
+PORTFOLIO TELEMETRY — v${PORTFOLIO.portfolioVersion}
+═════════════════════════════════════════════════════════════
+  Total Projects:        ${s.mainProjects} (${s.caseStudies} Case Studies + ${s.flagshipBuilds} Flagship Builds)
+  Detection Sub-Labs:    ${s.childProjects} (Projects 07.1–07.7)
+  Ubuntu/Kali Flagships: ${s.flagshipLabs} Labs (09: Lab 00–06, 10: Lab 01–06)
+  Total Build Units:     ${s.mainProjects + s.childProjects + s.flagshipLabs}
+  Skill Domains:         ${s.totalSkillDomains} (${s.totalSkills}+ skills & tools)
+  Certifications:        ${s.totalCerts} (${s.completedCerts} completed, ${s.inProgressCerts} in progress)
+  Password SSH Logins:   0 (Ed25519 keys only!)
+  Uptime Motivation:     99.98% (drops briefly when DNS acts weird)
 `);
-    }
+    },
   },
 
-  // ── email ─────────────────────────────────────────────────────────
+  // ── email / github / linkedin / social ────────────────────────────
   email: {
     name: "email",
-    execute: () => output(`
-Email Addresses:
+    execute: () =>
+      output(`
+Email Address:
   ● Primary:  ${PORTFOLIO.email}
 
-To start a conversation through the terminal: contact
-`)
+Tip: Run 'contact' to launch the interactive encrypted pigeon (HTTP POST wizard).
+`),
   },
 
-  // ── github ────────────────────────────────────────────────────────
   github: {
     name: "github",
-    execute: () => output(`
+    execute: () =>
+      output(`
 GitHub Profile:
   ● Username:   ${PORTFOLIO.githubUsername}
   ● Profile:    ${PORTFOLIO.github}
-  ● Portfolio:  ${PORTFOLIO.portfolioRepo}
-`)
+  ● Repo:       ${PORTFOLIO.portfolioRepo}
+
+💬 Green contribution squares powered by Bash scripts and late-night fixes.
+`),
   },
 
-  // ── linkedin ──────────────────────────────────────────────────────
   linkedin: {
     name: "linkedin",
-    execute: () => output(`
+    execute: () =>
+      output(`
 LinkedIn Profile:
-  ● Name:     ${PORTFOLIO.linkedinName}
-  ● URL:      ${PORTFOLIO.linkedin}
-`)
+  ● Name:  ${PORTFOLIO.linkedinName}
+  ● URL:   ${PORTFOLIO.linkedin}
+
+💬 Promise I won't post "I am thrilled to announce I ran ls -la today."
+`),
   },
 
-  // ── social ────────────────────────────────────────────────────────
   social: {
     name: "social",
-    execute: () => output(`
-Social Links:
-  ● GitHub      ${PORTFOLIO.githubUsername}
-                ${PORTFOLIO.github}
-
-  ● LinkedIn    ${PORTFOLIO.linkedinName}
-                ${PORTFOLIO.linkedin}
-
-  ● Email       ${PORTFOLIO.email}
-`)
+    execute: () =>
+      output(`
+Social & Portfolio Links:
+  ● Website   ${PORTFOLIO.website}
+  ● GitHub    ${PORTFOLIO.github}
+  ● LinkedIn  ${PORTFOLIO.linkedin}
+  ● Email     ${PORTFOLIO.email}
+`),
   },
 
   // ── contact ───────────────────────────────────────────────────────
@@ -698,130 +889,335 @@ Social Links:
       state.contactSession = {
         active: true,
         step: "name",
-        data: { name: "", email: "", message: "" }
+        data: { name: "", email: "", message: "" },
       };
       return output(`
-Let's connect.
+Initializing Direct SOC Dispatch Wizard...
+I'll deliver your message straight to ${PORTFOLIO.email}.
+Type 'cancel' at any step to bail out.
 
-I'll send your message directly to ${PORTFOLIO.email}.
-Type 'cancel' at any point to exit the wizard.
-
-What's your name?`);
-    }
+What's your name, traveler?`);
+    },
   },
 
-  // ── resume ────────────────────────────────────────────────────────
+  // ── resume / ops / exit / clear / theme ───────────────────────────
   resume: { name: "resume", execute: () => "__OPEN_RESUME__" },
   ops:    { name: "ops",    execute: () => "__OPEN_OPS__" },
-
-  // ── pwd ───────────────────────────────────────────────────────────
-  pwd: {
-    name: "pwd",
-    execute: () => output("/home/jothish/portfolio")
-  },
-
-  // ── ls ────────────────────────────────────────────────────────────
-  ls: {
-    name: "ls",
-    execute: () => {
-      const s = computeStats();
-      return output(`
-drwxr-xr-x  projects/         (${s.mainProjects} main, ${s.childProjects} sub-projects)
-drwxr-xr-x  skills/           (${s.totalSkillDomains} domains)
-drwxr-xr-x  certifications/   (${s.totalCerts} certs, ${s.totalCourses} courses)
--rw-r--r--  about.txt
--r-xr-xr-x  resume.pdf
--rw-r--r--  contact.sh
-`);
-    }
-  },
-
-  // ── cat ───────────────────────────────────────────────────────────
-  cat: {
-    name: "cat",
-    execute: (args) => {
-      if (!args[1]) return output("usage: cat <file>");
-      switch (args[1].toLowerCase()) {
-        case "about.txt": return commands.about.execute([]);
-        case "resume.pdf": return commands.resume.execute([]);
-        case "contact.sh": return output(`#!/bin/bash\n# Run 'contact' to start the interactive contact wizard.`);
-        default: return output(`cat: ${args[1]}: No such file or directory`);
-      }
-    }
-  },
-
-  // ── clear ─────────────────────────────────────────────────────────
-  clear: {
+  clear:  {
     name: "clear",
     execute: () => {
-      // Reset contact wizard on clear
       state.contactSession = resetContactSession();
       return "__CLEAR__";
-    }
+    },
   },
-
-  // ── exit ──────────────────────────────────────────────────────────
   exit: {
     name: "exit",
     execute: () => {
       state.contactSession = resetContactSession();
       return "__EXIT__";
-    }
+    },
   },
-
-  // ── theme ─────────────────────────────────────────────────────────
   theme: {
     name: "theme",
     execute: () => {
       if (typeof window !== "undefined") {
-        document.documentElement.classList.toggle("dark");
+        const isDark = document.documentElement.classList.toggle("dark");
+        return output(
+          isDark
+            ? "🌙 Dark mode enabled. Retinas protected for 2 AM log triage."
+            : "☀️  Light mode enabled. Bold choice — putting on sunglasses now."
+        );
       }
       return output("✓ Theme toggled.");
-    }
+    },
   },
 
-  // ── experience ────────────────────────────────────────────────────
+  // ── Filesystem & bash commands ────────────────────────────────────
+  pwd: {
+    name: "pwd",
+    execute: () => output("/home/jothish/cybersecurity-portfolio  (no, you can't cd into /root)"),
+  },
+
+  cd: {
+    name: "cd",
+    execute: (args) => {
+      const dest = args[1] || "~";
+      if (dest === "..") return output("cd: Permission denied — the portfolio walls are solid Kevlar.");
+      return output(
+        `cd: '${dest}' stays right here in browser space.\nTip: Use 'ls projects' or 'project 09' to explore without changing directories.`
+      );
+    },
+  },
+
+  ls: {
+    name: "ls",
+    execute: (args) => {
+      const target = (args[1] || "").toLowerCase().replace(/\/$/, "");
+      if (target === "projects" || target === "project") {
+        const list = ALL_PROJECTS.map(
+          (p) =>
+            `${p.kind === "Flagship Build" ? "drwx--★---" : "drwxr-xr-x"}  ${p.id}-${p.title
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")}/`
+        );
+        return output([...list, "", "Run 'project <01-10>' to inspect any project."].join("\n"));
+      }
+      if (target === "labs") {
+        return commands.labs.execute([]);
+      }
+      if (target === "09" || target === "10") {
+        return commands.labs.execute(["labs", target]);
+      }
+
+      const s = computeStats();
+      return output(`
+drwxr-xr-x  projects/          (${s.mainProjects} total: 01–08 + flagship 09–10)
+drwxr-xr-x  labs/              (${s.flagshipLabs} Ubuntu/Kali hands-on labs)
+drwxr-xr-x  skills/            (${s.totalSkillDomains} domains)
+drwxr-xr-x  certifications/    (${s.totalCerts} certs)
+-rw-r--r--  about.txt
+-r-xr-xr-x  resume.pdf
+-rw-r--r--  ticket-a2703.log
+-rw-------  secret.txt
+-rw-------  .bash_history
+-rwxr-xr-x  contact.sh
+
+💬 Hint: Try 'cat ticket-a2703.log' or 'cat secret.txt' or 'ls projects'
+`);
+    },
+  },
+
+  cat: {
+    name: "cat",
+    execute: (args) => {
+      if (!args[1]) return output("usage: cat <file>  (about.txt, resume.pdf, ticket-a2703.log, secret.txt, .bash_history)");
+      const file = args[1].toLowerCase().replace(/^\.\//, "");
+      switch (file) {
+        case "about.txt":
+          return commands.about.execute([]);
+        case "resume.pdf":
+          return commands.resume.execute([]);
+        case "contact.sh":
+          return output(`#!/bin/bash\n# Launching interactive contact wizard...\n# Run 'contact' directly to send a message!`);
+        case "ticket-a2703.log":
+          return output(`
+[SOC-L1 TICKET #A-2703] Status: ESCALATED -> TIER 2
+Source: Phishing Simulation Playbook Drill
+Finding: Malicious attachment reviewed, hash verified, headers parsed.
+Analyst Note: Never trust 'urgent_payroll_update.pdf.exe'. Ever.
+`);
+        case "secret.txt":
+          return output(
+            `🔓 SECRET INTEL DISCOVERED:\n1. SSH password login is OFF across the entire lab (Ed25519 only).\n2. My secret productivity hack is forgetting why I wrote an awk command and refactoring it in Python.\n3. Run 'joke' — there are 10 jokes waiting.`
+          );
+        case ".bash_history":
+          return output(`
+  1  sudo ufw status verbose
+  2  sudo sshd -T | grep -i passwordauthentication
+  3  journalctl -u ssh -n 50 --no-pager
+  4  grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c
+  5  ss -tlnp | grep 8888
+  6  coffee --double-shot --no-sleep
+  7  sl   # oops
+`);
+        default:
+          if (/^(0?[1-9]|10)$/.test(file)) {
+            return commands.project.execute(["project", file]);
+          }
+          return output(`cat: ${args[1]}: No such file or directory (or UFW ate it)`);
+      }
+    },
+  },
+
+  uname: {
+    name: "uname",
+    execute: () =>
+      output(
+        "Linux jothish-soc-node 6.14.0-hardened #1 SMP PREEMPT_DYNAMIC aarch64 Ubuntu/Kali Portfolio Shell"
+      ),
+  },
+
+  date: {
+    name: "date",
+    execute: () =>
+      output(
+        `${new Date().toUTCString()} — Threat Level: Mildly Caffeinated (All firewalls operational)`
+      ),
+  },
+
+  echo: {
+    name: "echo",
+    execute: (args) =>
+      output(
+        args.length > 1
+          ? args.slice(1).join(" ")
+          : "...hello? (echo into the void returned nothing. Try 'joke')"
+      ),
+  },
+
   experience: {
     name: "experience",
-    execute: () => output(`
-● Self-Directed Cybersecurity Learner (March 2026 – Present)
-  Completed multiple Google certifications, built ${PROJECTS.length} portfolio projects,
-  and developed practical skills in SOC operations, network security, and automation.
+    execute: () =>
+      output(`
+● SOC Analyst L1 Track & Flagship Infrastructure Builds (2026 – Present)
+  Built ${ALL_PROJECTS.length} documented projects spanning Splunk/Wazuh SIEM monitoring,
+  alert triage (phishing ticket A-2703), hardened Ubuntu Server administration,
+  and live Ubuntu ↔ Kali host-based SOC forensics.
 
-  Approach: Learn by doing. Every certificate translated into hands-on project work.
-`)
+💬 Experience summary: Reads logs for fun, hardens SSH configs on weekends.
+`),
   },
 
-  // ── Easter eggs ───────────────────────────────────────────────────
-  coffee: { name: "coffee", execute: () => output("! No caffeine detected.\nAnalyst performance unaffected.") },
-  hack:   { name: "hack",   execute: () => output("! Access denied.\nUse authorized environments only.") },
+  // ── Fun, Jokes & Hacker Easter Eggs ───────────────────────────────
+  joke: {
+    name: "joke",
+    execute: () => output(`🎭 SOC COMEDY MODULE:\n\n${nextJoke()}\n\n(Run 'joke' again for another one!)`),
+  },
+  jokes: { name: "jokes", execute: () => commands.joke.execute([]) },
+
+  coffee: {
+    name: "coffee",
+    execute: () =>
+      output(`☕ Injecting triple espresso into SOC analyst runtime...\n[ OK ] Alert fatigue suppressed for 42 minutes.\n[WARN] Do not run regex in production while caffeine levels > 90%.`),
+  },
+
+  hack: {
+    name: "hack",
+    execute: () =>
+      stream(
+        [
+          "[*] Initializing neon green Hollywood hacker HUD...",
+          "[*] Bypassing mainframe... enhancing... zooming in on reflection...",
+          "[!] BLOCKED by UFW rule: 22/tcp ALLOW 10.10.10.4 ONLY.",
+          "[!] Plus auditd just logged your mouse clicks to /var/log/audit/audit.log.",
+          "",
+          "Nice try! Ethical hackers ask first — run 'sudo hire jothish' instead.",
+        ],
+        60
+      ),
+  },
+
+  ping: {
+    name: "ping",
+    execute: (args) => {
+      const target = args[1] || "10.10.10.10";
+      return output(
+        `PING ${target}: 56 data bytes\n64 bytes from ${target}: icmp_seq=1 ttl=64 time=0.42 ms\n64 bytes from ${target}: icmp_seq=2 ttl=64 time=0.39 ms\n\n--- ${target} ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss (unlike 3 AM office Wi-Fi).`
+      );
+    },
+  },
+
+  nmap: {
+    name: "nmap",
+    execute: () =>
+      output(`
+Starting Nmap 7.95 ( https://nmap.org )
+Nmap scan report for ubuntu-hardened (10.10.10.10)
+PORT    STATE SERVICE
+22/tcp  open  ssh     (Ed25519 keys only — brute force hopeless)
+80/tcp  open  http    (Nginx scoped to labnet 10.10.10.0/24)
+8888/tcp filtered rogue-server (Terminated in Project 10 Lab 05!)
+
+Nmap done: 1 IP hardened, 0 regrets.
+`),
+  },
+
+  ssh: {
+    name: "ssh",
+    execute: () =>
+      output(
+        `Permission denied (publickey).\n\nLook at Lab 03 — password auth is disabled!\nTry 'project 09 lab 03' to read how Ed25519 SSH hardening was built.`
+      ),
+  },
+
+  vim: {
+    name: "vim",
+    execute: () =>
+      output(
+        "You just opened vim.\nPopulation: you, forever.\nNo, :wq! won't help you here — type 'help' or 'joke' to escape."
+      ),
+  },
+  vi: { name: "vi", execute: () => commands.vim.execute([]) },
+  nano: {
+    name: "nano",
+    execute: () =>
+      output("Ah, a human of culture! Clean, readable, zero existential crisis.\nSadly no files to edit here — try 'cat secret.txt'."),
+  },
+  sl: {
+    name: "sl",
+    execute: () =>
+      output(`
+      ====        ________                ___________
+  _D _|  |_______/        \\__I_I_____===__|_________|
+   |(_)---  |   H\\________/ |   |        =|___ ___|
+   /     |  |   H  |  |     |   |         ||_| |_||
+  |      |  |   H  |__--------------------| [___] |
+  | ________|___H__/__|_____/[][]~\\_______|       |
+  |/ |   |-----------I_____I [][] []  D   |=======|__
+__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__
+
+CHOO CHOO! You meant 'ls', didn't you? 🚂
+`),
+  },
+  rm: {
+    name: "rm",
+    execute: () =>
+      output(
+        "🚨 HALT CITIZEN!\nDid you seriously just try 'rm'?\nProtected by AppArmor, read-only browser filesystem, and Jothish's daily SHA-256 cron backup."
+      ),
+  },
+
   matrix: {
     name: "matrix",
     execute: () => {
-      const chars = "0123456789ABCDEF!@#$%^&*";
-      const lines = Array.from({ length: 20 }, () =>
-        Array.from({ length: 60 }, () => chars[Math.floor(Math.random() * chars.length)]).join("")
+      const chars = "0123456789ABCDEF$#@*";
+      const lines = Array.from({ length: 14 }, () =>
+        Array.from({ length: 58 }, () => chars[Math.floor(Math.random() * chars.length)]).join("")
       );
+      lines.push("", "Wake up, Neo... you still have 47 SIEM alerts in the queue.");
       return stream(lines, 20);
-    }
+    },
   },
 };
 
 // ─── Exports ──────────────────────────────────────────────────────────
-export const availableCommands = Object.keys(commands).concat(["sudo hire jothish"]);
-const aliases: Record<string, string> = { p: "projects", s: "skills", a: "about", c: "contact", h: "help", e: "email", g: "github", l: "linkedin" };
+export const availableCommands = Object.keys(commands).concat([
+  "sudo hire jothish",
+  "sudo su",
+  "project 09",
+  "project 10",
+  "project 09 lab 03",
+  "project 10 lab 05",
+  "ls projects",
+  "cat ticket-a2703.log",
+  "cat secret.txt",
+]);
+
+const aliases: Record<string, string> = {
+  p: "projects",
+  proj: "project",
+  inspect: "project",
+  lab: "labs",
+  s: "skills",
+  a: "about",
+  c: "contact",
+  h: "help",
+  "?": "help",
+  e: "email",
+  g: "github",
+  l: "linkedin",
+  j: "joke",
+  certs: "certifications",
+};
 
 // ─── Main command handler ─────────────────────────────────────────────
 export function handleCommand(input: string): CommandResult {
   const fullCommand = input.trim();
   if (!fullCommand) return "";
 
-  // Update command history
   state.cmdHistory.push(fullCommand);
 
   // ── CONTACT WIZARD INTERCEPTOR ──────────────────────────────────
-  // Only intercept while the wizard is explicitly active.
-  // 'clear', 'cancel', 'exit', 'quit' always break out of the wizard.
   if (state.contactSession.active) {
     const session = state.contactSession;
     const lowerInput = fullCommand.toLowerCase();
@@ -829,11 +1225,10 @@ export function handleCommand(input: string): CommandResult {
     analytics.totalCommands++;
     analytics.lastCommand = "[contact_wizard]";
 
-    // Universal escape hatch
     if (["exit", "cancel", "quit", "clear"].includes(lowerInput)) {
       state.contactSession = resetContactSession();
       if (lowerInput === "clear") return "__CLEAR__";
-      return output("Contact session cancelled. Run 'contact' to start again.");
+      return output("Contact dispatch aborted. Run 'contact' anytime you change your mind.");
     }
 
     switch (session.step) {
@@ -843,10 +1238,9 @@ export function handleCommand(input: string): CommandResult {
         return output(`Nice to meet you, ${session.data.name}.\nWhat's your email address?`);
 
       case "email": {
-        // Only validate email at the email step
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(fullCommand)) {
-          return output("That doesn't look like a valid email address. Please try again:");
+          return output("Wait — that didn't pass email regex validation! Try a real email:");
         }
         session.data.email = fullCommand;
         session.step = "message";
@@ -857,7 +1251,7 @@ export function handleCommand(input: string): CommandResult {
         session.data.message = fullCommand;
         session.step = "confirm";
         return output(`
-┌─── REVIEW MESSAGE ──────────────────────────────┐
+┌─── REVIEW DISPATCH ─────────────────────────────┐
   FROM:     ${session.data.name}
   EMAIL:    ${session.data.email}
   MESSAGE:  ${session.data.message}
@@ -870,7 +1264,6 @@ Send this message? (y / n):`);
         state.contactSession = resetContactSession();
 
         if (confirmed) {
-          // Fire and forget — submit to contact API
           if (typeof fetch !== "undefined") {
             fetch("/api/contact", {
               method: "POST",
@@ -879,21 +1272,24 @@ Send this message? (y / n):`);
                 name: sessionData.name,
                 email: sessionData.email,
                 message: sessionData.message,
-                source: "terminal"
-              })
-            }).catch(() => {/* silent fail */});
+                source: "terminal",
+              }),
+            }).catch(() => {});
           }
-          return stream([
-            "Sending your message...",
-            "Connecting to contact API...",
-            "✓ Message delivered.",
-            "",
-            `I'll reply to ${sessionData.email} as soon as possible.`,
-            "Thank you for reaching out."
-          ], 80);
+          return stream(
+            [
+              "Encrypting carrier pigeon...",
+              "Connecting to /api/contact...",
+              "✓ Message delivered.",
+              "",
+              `I'll reply to ${sessionData.email} faster than a Tier 2 escalation.`,
+              "Thank you for reaching out!",
+            ],
+            80
+          );
         }
 
-        return output("Message discarded. Run 'contact' to start again.");
+        return output("Message shredded with 3-pass overwrite. Run 'contact' to try again.");
       }
     }
   }
@@ -907,19 +1303,32 @@ Send this message? (y / n):`);
   analytics.lastCommand = cmdName;
   analytics.commandUsage[cmdName] = (analytics.commandUsage[cmdName] || 0) + 1;
 
-  // sudo hire jothish easter egg
-  if (cmdName === "sudo" && args.join(" ").toLowerCase() === "sudo hire jothish") {
-    state.isRoot = true;
-    return output("✓ Permission granted.\nWelcome aboard.");
-  }
-  if (cmdName === "sudo" && args[1] === "su") {
-    state.isRoot = true;
-    return output("✓ Escalating privileges... root access granted.");
+  // Sudo handling & humor
+  if (cmdName === "sudo") {
+    const joined = args.join(" ").toLowerCase();
+    if (joined === "sudo hire jothish") {
+      state.isRoot = true;
+      return output("✓ Permission granted. Root shell unlocked!\nHR onboarding packets dispatched. Welcome aboard!");
+    }
+    if (args[1] === "su") {
+      state.isRoot = true;
+      return output("✓ Escalating privileges... root access granted.\nWith great root comes great responsibility (do NOT edit sshd_config without sshd -t).");
+    }
+    if (joined.includes("sandwich")) {
+      return state.isRoot
+        ? output("🥪 Okay. Here's your root-privileged sandwich.")
+        : output("What? Make it yourself. (Hint: try 'sudo hire jothish' first)");
+    }
+    return output(
+      `[sudo] ${state.isRoot ? "jothish" : "guest"} is not authorized for '${args.slice(1).join(" ") || "magic"}'.\nThis incident will be logged to SOC Ticket #A-2703.`
+    );
   }
 
   if (commands[cmdName]) {
     return commands[cmdName].execute(args);
   }
 
-  return output(`bash: ${rawCmd}: command not found\nType 'help' for available commands.`);
+  return output(
+    `bash: ${rawCmd}: command not found\nDid you mean 'projects', 'project 09', 'joke', or 'help'?`
+  );
 }

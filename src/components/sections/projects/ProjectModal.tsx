@@ -203,34 +203,32 @@ export default function ProjectModal({ project, onClose }: Props) {
                   <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-muted/50">Visual Pending</span>
                 </div>
               )}
-              
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-              
-              {/* 14. IMAGE CONTROLS / OVERLAYS */}
-              <div className="absolute top-6 left-6 px-3 py-1 bg-background/80 backdrop-blur-md border border-surface rounded-sm">
-                <span className="font-mono text-[9px] tracking-widest uppercase text-foreground">
-                  {displayData.projectNumber || "Project"}
-                </span>
-              </div>
-              <div className="absolute top-6 right-6 px-3 py-1 bg-background/80 backdrop-blur-md border border-surface rounded-sm" style={{ color: 'var(--accent-projects)' }}>
-                <span className="font-mono text-[9px] tracking-widest uppercase flex items-center gap-1.5 font-semibold">
-                  <span className="w-1 h-1 rounded-full bg-current"></span> {'status' in displayData ? String(displayData.status) : 'Sub-Project'}
-                </span>
-              </div>
-              
-              <div className="absolute bottom-6 left-6 right-6 lg:bottom-10 lg:left-10 z-10">
+            </div>
+
+            {/* Content Container */}
+            <div className="p-6 sm:p-10 lg:p-12 max-w-5xl mx-auto">
+              {/* Title & Status (Below Hero Image) */}
+              <div className="mb-8 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="px-3 py-1 bg-surface/30 border border-surface rounded-sm">
+                    <span className="font-mono text-[9px] tracking-widest uppercase text-muted">
+                      {displayData.projectNumber || "Project"}
+                    </span>
+                  </div>
+                  <div className="px-3 py-1 bg-surface/30 border border-surface rounded-sm" style={{ color: 'var(--accent-projects)' }}>
+                    <span className="font-mono text-[9px] tracking-widest uppercase flex items-center gap-1.5 font-semibold">
+                      <span className="w-1 h-1 rounded-full bg-current"></span> {'status' in displayData ? String(displayData.status) : 'Sub-Project'}
+                    </span>
+                  </div>
+                </div>
                 <motion.h2 
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight uppercase text-foreground leading-[1.1]"
                 >
                   {displayData.title}
                 </motion.h2>
               </div>
-            </div>
-
-            {/* Content Container */}
-            <div className="p-6 sm:p-10 lg:p-12 max-w-5xl mx-auto">
               
               {/* Description & 3. BETTER CTA HIERARCHY */}
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start justify-between">
@@ -273,7 +271,7 @@ export default function ProjectModal({ project, onClose }: Props) {
                 </div>
                 <div className="space-y-1">
                   <p className="font-mono text-[9px] uppercase tracking-widest text-muted flex items-center gap-1.5"><User size={10}/> Type</p>
-                  <p className="text-[13px] font-medium text-foreground">Independent Project</p>
+                  <p className="text-[13px] font-medium text-foreground">Security Case Study</p>
                 </div>
                 <div className="space-y-1">
                   <p className="font-mono text-[9px] uppercase tracking-widest text-muted flex items-center gap-1.5"><Code2 size={10}/> Core Tech</p>

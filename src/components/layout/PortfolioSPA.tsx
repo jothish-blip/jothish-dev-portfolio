@@ -4,11 +4,13 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
+import IndependentProjects from "@/components/sections/IndependentProjects";
 import Projects from "@/components/sections/Projects";
 import Skills from "@/components/sections/Skills";
 import Terminal from "@/components/sections/Terminal";
 import Contact from "@/components/sections/Contact";
 import HomePageJsonLd from "@/components/SEO/HomePageJsonLd";
+import ScrollSignalTrace from "@/components/ui/ScrollSignalTrace";
 
 export default function PortfolioSPA() {
   const pathname = usePathname();
@@ -42,6 +44,7 @@ export default function PortfolioSPA() {
   return (
     <main className="relative bg-background text-foreground overflow-x-hidden scroll-smooth selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]">
       <HomePageJsonLd />
+      <ScrollSignalTrace />
       
       {/* GLOBAL BACKGROUND GRID */}
       <div
@@ -58,6 +61,10 @@ export default function PortfolioSPA() {
 
       <section id="about" className="relative py-3 sm:py-1">
         <About />
+      </section>
+
+      <section id="independent-projects" className="relative pt-16 sm:pt-24">
+        <IndependentProjects />
       </section>
 
       <section id="projects" className="relative py-16 sm:py-24">

@@ -2,6 +2,7 @@ import { ProjectData } from "@/lib/projects/types";
 import { ArrowRight, ShieldAlert, Code2, Network, Search, Archive } from "lucide-react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import TiltCard3D from "@/components/ui/TiltCard3D";
 
 interface Props {
   project: ProjectData;
@@ -35,10 +36,11 @@ export default function ProjectCard({ project, onOpen }: Props) {
         }
       `}</style>
 
+      <TiltCard3D maxTilt={4} scale={1.012} glareColor="#10b981" className="h-full">
       <motion.button
         whileTap={{ scale: 0.99 }}
         onClick={() => onOpen(project)}
-        className={`project-card-${project.id} group relative flex w-full flex-col text-left overflow-hidden border border-surface bg-background rounded-md transition-all duration-300`}
+        className={`project-card-${project.id} group relative flex w-full h-full flex-col text-left overflow-hidden border border-surface bg-background rounded-md transition-all duration-300`}
       >
         {/* Project Cover Image (Full Color always visible on mobile & desktop) */}
         <div className="relative h-44 w-full overflow-hidden border-b border-surface bg-surface/20 shrink-0">
@@ -141,6 +143,7 @@ export default function ProjectCard({ project, onOpen }: Props) {
           </div>
         </div>
       </motion.button>
+      </TiltCard3D>
     </>
   );
 }

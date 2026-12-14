@@ -8,6 +8,7 @@ import { VscLoading } from "react-icons/vsc";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
+import { CyberScrambleText } from "@/components/ui/CyberScrambleText";
 
 // Define Intent Types
 type IntentType = "conversation" | "questions" | "work" | "internship";
@@ -212,7 +213,7 @@ export default function Contact() {
             className="font-mono text-[9px] tracking-[0.4em] uppercase"
             style={{ color: 'var(--accent-contact)' }}
           >
-            {"// Contact & Connect"}
+            <CyberScrambleText text="// Contact & Connect" />
           </p>
 
           <h2 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] text-foreground uppercase">

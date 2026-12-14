@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, Cookie, X, Check, FileText, AlertTriangle, ShieldCheck, Lock, Terminal } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -26,6 +27,15 @@ const POLICIES = [
   { name: 'Responsible Disclosure', path: '/responsible-disclosure', icon: Terminal },
 ];
 
+const CONSENT_EXEMPT_PREFIXES = [
+  '/privacy-policy',
+  '/cookie-policy',
+  '/security-policy',
+  '/terms-and-conditions',
+  '/responsible-disclosure',
+  '/ops',
+];
+
 const customScrollbar = "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-sm [&::-webkit-scrollbar-thumb]:bg-surface-strong [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-muted/50";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -47,6 +57,11 @@ function setSafeLS(key: string, value: string) {
 
 // ── Main component ───────────────────────────────────────────────────────────
 export default function ConsentSystem() {
+  const pathname = usePathname() || '';
+  const isExemptPath = CONSENT_EXEMPT_PREFIXES.some((prefix) =>
+    pathname.startsWith(prefix)
+  );
+
   const [mounted,          setMounted]          = useState(false);
   const [portalRoot,       setPortalRoot]       = useState<Element | null>(null);
   const [showModal,        setShowModal]        = useState(false);
@@ -70,6 +85,11 @@ export default function ConsentSystem() {
   // ── Decide whether to show the modal ────────────────────────────────────
   useEffect(() => {
     if (!mounted) return;
+    if (isExemptPath) {
+      setShowModal(false);
+      document.body.style.overflow = '';
+      return;
+    }
 
     const status      = safeLS(LS_STATUS);
     const savedPolicy = safeLS(LS_POLICY_VER);
@@ -97,7 +117,7 @@ export default function ConsentSystem() {
 
     const timer = setTimeout(() => setShowModal(true), 800);
     return () => clearTimeout(timer);
-  }, [mounted]);
+  }, [mounted, isExemptPath]);
 
   // ── Focus trap + scroll lock ─────────────────────────────────────────────
   useEffect(() => {
@@ -471,7 +491,7 @@ export default function ConsentSystem() {
     </AnimatePresence>
   );
 
-  if (!mounted || !portalRoot) return null;
+  if (!mounted || !portalRoot || isExemptPath) return null;
 
   return (
     <>

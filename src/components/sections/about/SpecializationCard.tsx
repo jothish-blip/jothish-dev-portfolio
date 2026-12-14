@@ -2,6 +2,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { GoogleSpecialization } from "./types";
+import TiltCard3D from "@/components/ui/TiltCard3D";
 
 // Official 4-color Google G Logo
 function GoogleGIcon() {
@@ -36,10 +37,11 @@ export default function SpecializationCard({
         }
       `}</style>
 
+      <TiltCard3D maxTilt={4} scale={1.012} glareColor="#38bdf8" className="h-full">
       <motion.button
         whileTap={{ scale: 0.99 }}
         onClick={onClick}
-        className={`spec-card-${specialization.id} group relative flex w-full flex-col text-left overflow-hidden border border-surface bg-background rounded-md px-6 py-5 transition-all duration-300`}
+        className={`spec-card-${specialization.id} group relative flex w-full h-full flex-col text-left overflow-hidden border border-surface bg-background rounded-md px-6 py-5 transition-all duration-300`}
       >
         {/* Ultra-subtle background image preview */}
         <div className="absolute right-0 top-0 h-48 w-64 opacity-0 transition-opacity duration-500 group-hover:opacity-[0.03] pointer-events-none">
@@ -133,6 +135,7 @@ export default function SpecializationCard({
           
         </div>
       </motion.button>
+      </TiltCard3D>
     </>
   );
 }

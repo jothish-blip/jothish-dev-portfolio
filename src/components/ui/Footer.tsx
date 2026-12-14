@@ -29,7 +29,7 @@ const SECTIONS = [
 ];
 
 const RESOURCES = [
-  { name: 'Resume', href: '/Jothish_Gandham_Cybersecurity_Resume.pdf', icon: FileText, external: true },
+  { name: 'Resume', href: '/resume', icon: FileText, external: false },
   { name: 'GitHub', href: 'https://github.com/JothishGandham', icon: FaGithub, external: true },
   { name: 'LinkedIn', href: 'https://www.linkedin.com/in/jothish-gandham-5b90b334a/', icon: FaLinkedin, external: true },
   { name: 'Email', href: 'mailto:gandhamjothish1@gmail.com', icon: Mail, external: true },

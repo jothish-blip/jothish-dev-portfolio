@@ -128,18 +128,26 @@ export default function Navbar() {
 
         lastScrollY.current = currentScroll;
 
+        const heroEl = document.getElementById("hero");
+        const heroStillDominates =
+          currentScroll < 150 ||
+          (heroEl ? heroEl.getBoundingClientRect().bottom >= window.innerHeight * 0.45 : false);
+
         // Single State Update
         setNavState((prev) => {
+          const nextActive = heroStillDominates ? "home" : prev.active;
           if (
             prev.progress !== newProgress ||
             prev.scrolled !== newScrolled ||
-            prev.hidden !== newHidden
+            prev.hidden !== newHidden ||
+            prev.active !== nextActive
           ) {
             return {
               ...prev,
               progress: newProgress,
               scrolled: newScrolled,
               hidden: newHidden,
+              active: nextActive,
             };
           }
           return prev;
@@ -161,6 +169,16 @@ export default function Navbar() {
     const sectionIds = ["hero", "about", "projects", "skills", "terminal", "contact"];
     const observer = new IntersectionObserver(
       (entries) => {
+        const heroEl = document.getElementById("hero");
+        const heroStillDominates =
+          window.scrollY < 150 ||
+          (heroEl ? heroEl.getBoundingClientRect().bottom >= window.innerHeight * 0.45 : false);
+
+        if (heroStillDominates) {
+          setNavState((prev) => (prev.active !== "home" ? { ...prev, active: "home" } : prev));
+          return;
+        }
+
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const activeId = entry.target.id;
@@ -205,17 +223,17 @@ export default function Navbar() {
       home: "Jothish Gandham — Cybersecurity Analyst & Detection Engineer",
     };
 
-    if (active && active !== "home") {
+    if (!active || active === "home" || window.scrollY < 150) {
+      if (window.location.hash && window.scrollY < 150) {
+        window.history.replaceState(null, "", "/");
+      }
+      document.title = titles.home;
+    } else {
       const hash = `#${active}`;
       if (window.location.hash !== hash) {
         window.history.replaceState(null, "", hash);
       }
       document.title = titles[active] || "Jothish Gandham";
-    } else if (window.scrollY < 100) {
-      if (window.location.hash) {
-        window.history.replaceState(null, "", "/");
-      }
-      document.title = titles.home;
     }
   }, [active, pathname]);
 
@@ -588,7 +606,7 @@ export default function Navbar() {
             </a>
 
             <a
-              href="/GANDHAM_JOTHISH_Resume.pdf"
+              href="/Jothish_Gandham_SOC_Analyst_L1_Resume.pdf"
               download
               className="block w-full text-center px-4 py-3.5 border border-surface bg-surface/20 hover:bg-surface text-foreground text-[10px] font-mono uppercase tracking-[0.24em] transition-all rounded-sm"
               onClick={() => setShowResumeOptions(false)}
