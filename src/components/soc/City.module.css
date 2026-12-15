@@ -1,0 +1,19 @@
+.city { display: grid; grid-template-columns: 1.85fr 1fr; align-items: center; gap: 4%; padding: 16px 5% 4px 2%; }
+.map { background: radial-gradient(ellipse,#4051c536,transparent 66%); }
+.map svg { overflow: visible; }
+.tower { cursor: pointer; }
+.tower:hover { filter: brightness(1.35); }
+.directory { display: grid; width: 100%; }
+.directory button { display: flex; align-items: center; gap: 16px; text-align: left; font-size: 14px; color: #c3cce2; padding: 11px; border-bottom: 1px solid var(--line); }
+.directory span { font: 12px monospace; }
+.directory button:is(:hover,[aria-pressed=true]) { background: #838cff20; color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  .traffic { animation: travel 3.5s linear infinite; }
+  @keyframes travel { to { stroke-dashoffset: -172; } }
+}
+@media (max-width: 760px) {
+  .city { grid-template-columns: 1fr; padding: 0 5%; gap: 16px; }
+  .map { margin: auto; width: min(100%,345px); }
+  .directory { grid-template-columns: 1fr 1fr; }
+  .directory button { padding: 10px 3px; gap: 6px; font-size: 12px; }
+}

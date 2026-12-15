@@ -1,5 +1,6 @@
 "use client";
 
+import { Launcher } from "@/components/soc/Launcher";
 import { useState, useEffect, useRef } from "react";
 import { ExternalLink, ChevronDown, Copy, Check } from "lucide-react";
 import TiltCard3D from "@/components/ui/TiltCard3D";
@@ -75,7 +76,7 @@ export default function IdentitySection() {
 
     if (sectionRef.current) observer.observe(sectionRef.current);
     return () => {
-      if (sectionRef.current) observer.unobserve(sectionRef.current);
+      observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
@@ -220,6 +221,7 @@ export default function IdentitySection() {
               />
             </div>
           </TiltCard3D>
+          <div className="mt-4 flex justify-center"><Launcher view="Analyst ID">Flip analyst ID</Launcher></div>
           <div className="mt-4 flex justify-between items-center px-1 font-mono text-[8px] text-muted uppercase tracking-[0.24em]">
             <span>Analyst Dossier</span>
             <span className="flex items-center gap-1.5" style={{ color: 'var(--accent-about)' }}>

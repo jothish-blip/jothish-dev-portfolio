@@ -1,10 +1,12 @@
 "use client";
 
+import { Launcher } from "@/components/soc/Launcher";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Mail, Phone, ArrowRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import TiltCard3D from "@/components/ui/TiltCard3D";
+import AttackMap from "@/components/ui/AttackMap";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
 import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
@@ -39,53 +41,50 @@ const LinkedinIcon = ({ className }: { className?: string }) => (
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const glow = useRef<HTMLDivElement>(null);
+  const ticker = useRef<HTMLDivElement>(null);
+  const tickerVisible = useInView(ticker);
+  const heroVisible = useInView(containerRef);
   const [isMounted, setIsMounted] = useState(false);
   const [signalIndex, setSignalIndex] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!tickerVisible || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => {
       setSignalIndex((prev) => (prev + 1) % LIVE_THREAT_SIGNALS.length);
     }, 3200);
     return () => clearInterval(id);
-  }, []);
+  }, [tickerVisible]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMounted(true);
-    const container = containerRef.current;
-    if (!container) return;
-
-    let currentX = 0;
-    let currentY = 0;
-    let animationFrameId: number;
-
-    const move = (e: MouseEvent) => {
-      currentX = e.clientX;
-      currentY = e.clientY;
-    };
-
-    const animate = () => {
-      const prevX = parseFloat(container.style.getPropertyValue("--x") || "0");
-      const prevY = parseFloat(container.style.getPropertyValue("--y") || "0");
-
-      const nextX = prevX + (currentX - prevX) * 0.08;
-      const nextY = prevY + (currentY - prevY) * 0.08;
-
-      container.style.setProperty("--x", `${nextX}px`);
-      container.style.setProperty("--y", `${nextY}px`);
-
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    window.addEventListener("mousemove", move);
-    animate();
-
-    return () => {
-      window.removeEventListener("mousemove", move);
-      cancelAnimationFrame(animationFrameId);
-    };
   }, []);
+
+  useEffect(() => {
+    const light = glow.current;
+    const container = containerRef.current;
+    if (!light || !container || !heroVisible) return;
+    let x = 0, y = 0, targetX = 0, targetY = 0, frame = 0;
+    const animate = () => {
+      x += (targetX - x) * 0.08;
+      y += (targetY - y) * 0.08;
+      light.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      frame = Math.abs(targetX - x) + Math.abs(targetY - y) > 0.5
+        ? requestAnimationFrame(animate) : 0;
+    };
+    const move = (event: MouseEvent) => {
+      const bounds = container.getBoundingClientRect();
+      targetX = event.clientX - bounds.left;
+      targetY = event.clientY - bounds.top;
+      if (!frame) frame = requestAnimationFrame(animate);
+    };
+    container.addEventListener("mousemove", move);
+    return () => {
+      container.removeEventListener("mousemove", move);
+      cancelAnimationFrame(frame);
+    };
+  }, [heroVisible]);
 
   const handleInteraction = () => {
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -123,6 +122,17 @@ export default function Hero() {
           border-color: var(--accent-hero) !important;
           box-shadow: 0 0 30px color-mix(in srgb, var(--accent-hero) 20%, transparent);
         }
+        .hud-cube {
+          transform-style: preserve-3d;
+          transform: rotateX(-24deg) rotateY(35deg);
+          animation: hud-rotate 16s linear infinite;
+        }
+        @keyframes hud-rotate {
+          to { transform: rotateX(-24deg) rotateY(395deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hud-cube { animation: none; }
+        }
         @keyframes hud-scan-sweep {
           0% { transform: translateY(-100%); opacity: 0; }
           15% { opacity: 0.45; }
@@ -150,9 +160,10 @@ export default function Hero() {
 
       {/* 2. Interactive Mouse Tracking Glow (Dopamine hit) */}
       <div
-        className={`pointer-events-none absolute inset-0 z-[2] transition-opacity duration-1000 ${isMounted ? "opacity-100" : "opacity-0"}`}
+        ref={glow}
+        className={`pointer-events-none absolute -left-[240px] -top-[240px] w-[480px] h-[480px] z-[2] transition-opacity duration-1000 ${isMounted ? "opacity-100" : "opacity-0"}`}
         style={{
-          background: `radial-gradient(600px circle at var(--x, -1000px) var(--y, -1000px), color-mix(in srgb, var(--accent-hero) 8%, transparent), transparent 40%)`,
+          background: `radial-gradient(600px circle at center, color-mix(in srgb, var(--accent-hero) 8%, transparent), transparent 40%)`,
         }}
       />
 
@@ -192,11 +203,12 @@ export default function Hero() {
           <div className="flex flex-wrap gap-3 mb-8 font-mono text-[9px] tracking-[0.24em] uppercase">
             <span className="flex items-center gap-2 text-foreground border border-surface px-3 py-1.5 rounded-sm bg-surface/30 backdrop-blur-sm shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Available for SOC Internship
+              Open to SOC opportunities
             </span>
             <span className="text-muted border border-transparent px-3 py-1.5 cursor-default hover:text-foreground transition-colors">
               Continuous Learner
             </span>
+            <Launcher view="City">3D SOC Command Center</Launcher>
           </div>
 
           {/* Headline */}
@@ -208,7 +220,7 @@ export default function Hero() {
           <div className="max-w-2xl space-y-8">
             <div className="border-l-2 border-transparent pl-6 lg:pl-8 space-y-4" style={{ borderImage: 'linear-gradient(to bottom, var(--accent-hero), transparent) 1' }}>
               <p className="text-muted text-[14px] md:text-[15px] leading-relaxed">
-                I build defensive cybersecurity skills through <span className="text-foreground font-medium">home labs, SOC simulations, SIEM investigations</span>, and hands-on projects that mirror real-world analyst workflows.
+                I&rsquo;m <a href="/about" className="text-foreground font-medium hover:underline">Jothish Gandham</a>, a cybersecurity student preparing for SOC analyst roles. In my home labs, I investigate SIEM alerts, review network traffic and document incidents.
               </p>
             </div>
             
@@ -287,13 +299,17 @@ export default function Hero() {
                 View Resume <ArrowRight size={12} />
               </a>
             </MagneticButton>
+            <AttackMap />
           </div>
 
           {/* Contact Bar */}
           <div className="mt-16 pl-6 lg:pl-8 border-t border-surface pt-8">
-            <h3 className="font-mono text-[9px] tracking-[0.24em] text-muted uppercase mb-5">
-              Let&apos;s Connect
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 max-w-xl">
+              <h3 className="font-mono text-[9px] text-muted uppercase tracking-[0.24em]">
+                Let&apos;s Connect
+              </h3>
+              <Launcher subtle view="Recruiter">Recruiter brief</Launcher>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
               
               <a 
@@ -362,7 +378,16 @@ export default function Hero() {
             />
             
             <div className="space-y-8 relative z-10">
-              <div className="border-b border-surface pb-5">
+              <div className="relative border-b border-surface pb-5">
+                <div aria-hidden="true" className="absolute right-2 top-1 w-6 h-6 text-[var(--accent-hero)] [perspective:130px]">
+                  <div className="hud-cube size-full" style={{ animationPlayState: tickerVisible ? "running" : "paused" }}>
+                    {["rotateY(0deg)", "rotateY(90deg)", "rotateY(180deg)", "rotateY(270deg)", "rotateX(90deg)", "rotateX(-90deg)"].map(rotation => (
+                      <span key={rotation} className="absolute inset-0 border border-current bg-gradient-to-br from-indigo-400/30 to-transparent opacity-70"
+                        style={{ transform: rotation + " translateZ(12px)" }} />
+                    ))}
+                    <span className="absolute inset-2 bg-current shadow-[0_0_10px_currentColor]" />
+                  </div>
+                </div>
                 <h4 className="font-mono text-[10px] font-bold tracking-[0.24em] text-foreground uppercase">
                   Jothish_Gandham
                 </h4>
@@ -411,14 +436,14 @@ export default function Hero() {
                 <div className="flex flex-col gap-3 border-b border-surface pb-4">
                   <span className="font-mono text-[9px] text-muted uppercase tracking-[0.24em]">Objective</span>
                   <span className="text-muted text-[12px] leading-relaxed">
-                    Secure a SOC Internship & defend real-world infrastructure.
+                    Investigate security alerts and help teams protect their systems.
                   </span>
                 </div>
 
                 {/* Live Threat Ticker Micro-Morph */}
                 <div className="flex flex-col gap-2 border-b border-surface pb-4 overflow-hidden">
                   <span className="font-mono text-[9px] text-muted uppercase tracking-[0.24em]">Verified Signal</span>
-                  <div className="h-5 relative flex items-center">
+                  <div ref={ticker} className="h-5 relative flex items-center">
                     <AnimatePresence mode="wait">
                       <motion.span
                         key={LIVE_THREAT_SIGNALS[signalIndex]}

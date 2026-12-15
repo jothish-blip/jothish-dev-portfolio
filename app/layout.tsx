@@ -1,3 +1,4 @@
+import { origin, homeTitle } from "@/lib/portfolioSeo";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -18,49 +19,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.webjothishanalyst.site'),
-  title: "Jothish Gandham — Cybersecurity Analyst & Detection Engineer",
-  description: "Cybersecurity portfolio of Jothish Gandham (Gandham Jothish Guru Karthikeya Reddy). Showcasing expertise in SOC Operations, Threat Detection, Incident Response, SIEM (Splunk, Microsoft Sentinel, Wazuh), and Security Automation.",
-  keywords: [
-    "Jothish Gandham", "Gandham Jothish", "Gandham Jothish Guru Karthikeya Reddy", "Cybersecurity Analyst", "SOC Analyst",
-    "Blue Team", "Detection Engineer", "Security Research", "Threat Detection", "Threat Hunting",
-    "SIEM", "SOC Operations", "Incident Response", "Malware Analysis", "Digital Forensics",
-    "Network Security", "Cloud Security", "Linux", "Windows Security", "MITRE ATT&CK",
-    "Splunk", "Microsoft Sentinel", "Wazuh", "Security Automation", "Detection Engineering",
-    "Purple Team", "Portfolio", "Cybersecurity Portfolio"
-  ],
-  authors: [{ name: "Jothish Gandham", url: "https://www.webjothishanalyst.site" }],
+  metadataBase: new URL(origin),
+  title: homeTitle,
+  description: "Jothish Gandham’s cybersecurity portfolio, SOC investigations, technical skills and resume.",
+  authors: [{ name: "Jothish Gandham", url: origin + "/about" }],
   creator: "Jothish Gandham",
-  alternates: {
-    canonical: "https://www.webjothishanalyst.site/",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://www.webjothishanalyst.site",
-    title: "Jothish Gandham — Cybersecurity Analyst Portfolio",
-    description: "Cybersecurity portfolio showcasing expertise in SOC Operations, Threat Detection, Incident Response, SIEM, and Security Automation.",
-    siteName: "Jothish Gandham",
-    images: [
-      {
-        url: "/assets/images/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Jothish Gandham - Cybersecurity Portfolio",
-      }
-    ]
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Jothish Gandham — Cybersecurity Analyst Portfolio",
-    description: "Cybersecurity portfolio showcasing expertise in SOC Operations, Threat Detection, Incident Response, SIEM, and Security Automation.",
-    creator: "@JothishGandham",
-    images: ["/assets/images/og-image.jpg"]
-  },
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
+  icons: { icon: "/favicon-v2.ico" },
   manifest: "/manifest.json",
   robots: {
     index: true,
@@ -73,9 +37,9 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  verification: {
-    google: "YOUR_GOOGLE_VERIFICATION_CODE_HERE", // Replace this with your actual code from Search Console if using meta tag
-  },
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export const viewport: Viewport = {

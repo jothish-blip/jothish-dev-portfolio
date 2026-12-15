@@ -514,7 +514,7 @@ export default function SettingsClient({
                 onChange={(e) => setWebhook((p) => ({ ...p, workOnly: e.target.checked }))}
                 className="h-4 w-4 accent-[#E4002B]"
               />
-              Only alert on Work &amp; Internship inquiries
+              Only alert on work and career opportunities
             </label>
 
             {webhookMessage && (

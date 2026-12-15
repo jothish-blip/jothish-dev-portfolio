@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { Launcher } from "@/components/soc/Launcher";
+import { useState, useCallback, useEffect, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { projects } from "@/lib/projects/projectData";
@@ -73,8 +74,22 @@ const getStatusIcon = (status: string) => {
 
 // --- MAIN EXPORT ---
 
+function subscribeProject(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener("projectchange", onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener("projectchange", onChange);
+  };
+}
+
+function currentProject() {
+  const id = new URLSearchParams(window.location.search).get("project");
+  return projects.find(project => project.id === id) ?? null;
+}
+
 export default function Projects() {
-  const [activeProject, setActiveProject] = useState<ProjectData | null>(null);
+  const activeProject = useSyncExternalStore(subscribeProject, currentProject, () => null);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -84,28 +99,18 @@ export default function Projects() {
       ? projects
       : projects.filter((p) => p.category === selectedCategory);
 
-  // URL State Management
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const projectId = params.get("project");
-    if (projectId) {
-      const targetProject = projects.find((p) => p.id === projectId);
-      if (targetProject) setActiveProject(targetProject);
-    }
-  }, []);
-
   const handleOpenProject = useCallback((project: ProjectData) => {
-    setActiveProject(project);
     const url = new URL(window.location.href);
     url.searchParams.set("project", project.id);
     window.history.pushState({}, "", url.toString());
+    window.dispatchEvent(new Event("projectchange"));
   }, []);
 
   const handleCloseProject = useCallback(() => {
-    setActiveProject(null);
     const url = new URL(window.location.href);
     url.searchParams.delete("project");
     window.history.pushState({}, "", url.toString());
+    window.dispatchEvent(new Event("projectchange"));
   }, []);
 
   // Carousel Navigation Logic
@@ -141,6 +146,7 @@ export default function Projects() {
       `}</style>
 
       <ProjectSectionHeader count={projects.length} />
+      <div className="flex justify-center mb-6"><Launcher view="Projects">3D project gallery</Launcher></div>
 
       {filteredProjects.length === 0 ? (
         <div className="py-16 text-center font-mono text-[10px] tracking-[0.24em] uppercase text-muted border border-surface bg-surface/10 rounded-sm backdrop-blur-sm max-w-4xl mx-auto">

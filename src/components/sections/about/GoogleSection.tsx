@@ -1,5 +1,6 @@
 "use client";
 
+import { Launcher } from "@/components/soc/Launcher";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 
@@ -82,6 +83,8 @@ export default function GoogleSection() {
                 </span>
               </div>
             </button>
+
+            <Launcher view="Badges">Explore 3D badges</Launcher>
 
             {/* Interactive 3D Tilt Holographic Badge Showcase */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-4xl pt-3">
@@ -186,6 +189,7 @@ export default function GoogleSection() {
                   through Credly. Showcasing comprehensive learning paths, hands-on
                   labs, and real-world scenarios.
                 </p>
+                <Launcher view="Badges">Explore 3D badges</Launcher>
               </div>
             </header>
 

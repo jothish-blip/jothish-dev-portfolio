@@ -226,3 +226,27 @@ pre *::selection {
   box-shadow: none !important;
   border-color: #cccccc !important;
 }
+
+/* Progressive depth on section entry. Keep fixed overlays out of transformed
+   ancestors and leave native anchor scrolling intact. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #portfolio section :is(h2, .scene-entry):not(dialog *) {
+      animation: portfolio-depth linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    @keyframes portfolio-depth {
+      from {
+        translate: 0 24px;
+        scale: .935;
+        rotate: x 12deg;
+      }
+      to {
+        translate: 0 0;
+        scale: 1;
+        rotate: x 0deg;
+      }
+    }
+  }
+}

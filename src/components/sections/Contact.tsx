@@ -14,13 +14,13 @@ import TiltCard3D from "@/components/ui/TiltCard3D";
 import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
 
 // Define Intent Types
-type IntentType = "conversation" | "questions" | "work" | "internship";
+type IntentType = "conversation" | "questions" | "work" | "opportunities";
 
 const intents: { id: IntentType; label: string }[] = [
   { id: "conversation", label: "Conversation" },
   { id: "questions", label: "Questions" },
   { id: "work", label: "Work" },
-  { id: "internship", label: "Internship" }
+  { id: "opportunities", label: "Opportunities" }
 ];
 
 const formContent: Record<IntentType, { title: string; story: string; step3Label: string; step3Placeholder: string; placeholder: string }> = {
@@ -45,10 +45,10 @@ const formContent: Record<IntentType, { title: string; story: string; step3Label
     step3Placeholder: "Enter company name",
     placeholder: "Tell me about the work or opportunity..."
   },
-  internship: {
-    title: "Internship opportunity",
-    story: "I'm open to learning opportunities that help me grow in real environments.",
-    step3Label: "role / internship type",
+  opportunities: {
+    title: "Career opportunities",
+    story: "Roles and opportunities in security operations.",
+    step3Label: "role or opportunity",
     step3Placeholder: "Enter role details",
     placeholder: "Share details about the role..."
   }

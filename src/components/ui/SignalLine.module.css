@@ -1,0 +1,43 @@
+.gradient, .spark {
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.gradient {
+  animation-name: glide, shimmer;
+}
+
+.spark {
+  animation-name: sweep, pulse;
+  animation-duration: 6.2s, 4.8s;
+}
+
+@keyframes glide {
+  from { transform: translateX(-45%); }
+  to { transform: translateX(65%); }
+}
+
+@keyframes sweep {
+  from { transform: translateX(-35%); }
+  to { transform: translateX(95%); }
+}
+
+@keyframes shimmer {
+  0%, 100% { opacity: 0.22; }
+  25%, 75% { opacity: 0.95; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.18; }
+  25%, 75% { opacity: 0.92; }
+  50% { opacity: 0.32; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient, .spark {
+    animation: none;
+    opacity: 0.6;
+  }
+}

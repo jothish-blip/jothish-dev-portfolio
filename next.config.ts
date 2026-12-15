@@ -15,11 +15,6 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/about",
-        destination: "/#about",
-        permanent: true,
-      },
-      {
         source: "/projects",
         destination: "/#projects",
         permanent: true,
@@ -30,18 +25,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/skills",
-        destination: "/#skills",
-        permanent: true,
-      },
-      {
         source: "/terminal",
         destination: "/#terminal",
-        permanent: true,
-      },
-      {
-        source: "/contact",
-        destination: "/#contact",
         permanent: true,
       },
     ];
@@ -75,7 +60,7 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             // Note: Inline styles/scripts allowed for Next.js dev mode & framer-motion compatibility.
             // Supabase uses wss:// for realtime.
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https: wss:;"
+            value: "default-src 'self'; frame-src 'self' https://cybermap.kaspersky.com; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https: wss:;"
           }
         ],
       },

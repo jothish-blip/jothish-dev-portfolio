@@ -1,9 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import ThemeInit from "../ThemeInit";
 import Navbar from "./Navbar";
 
 const HIDDEN_NAV_PREFIXES = [
+  "/resume",
   "/terms-and-conditions",
   "/privacy-policy",
   "/cookie-policy",
@@ -14,12 +16,12 @@ const HIDDEN_NAV_PREFIXES = [
 export default function NavbarGate() {
   const pathname = usePathname() || "";
   const shouldHide = HIDDEN_NAV_PREFIXES.some((prefix) =>
-    pathname.startsWith(prefix)
+    pathname === prefix || pathname.startsWith(prefix + "/")
   );
 
   if (shouldHide) {
-    return null;
+    return <ThemeInit />;
   }
 
-  return <Navbar />;
+  return <Navbar key={pathname} />;
 }

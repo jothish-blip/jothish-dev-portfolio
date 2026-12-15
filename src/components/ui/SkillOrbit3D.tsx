@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "framer-motion";
 
 interface OrbitTool {
   name: string;
@@ -21,6 +21,18 @@ const ORBIT_TOOLS: OrbitTool[] = [
   { name: "Kali", domainId: "domain-tools", angleDeg: 290, ring: "outer" },
 ];
 
+function position(tool: OrbitTool, offset: number, active: boolean) {
+  const rad = ((tool.angleDeg + offset) * Math.PI) / 180;
+  const x = Math.cos(rad) * (tool.ring === "outer" ? 108 : 66);
+  const y = Math.sin(rad) * (tool.ring === "outer" ? 42 : 24);
+  const depth = (Math.sin(rad) + 1) * 0.5;
+  return {
+    transform: `translate(${x}px, ${y}px) scale(${0.82 + depth * 0.25})`,
+    zIndex: Math.round(depth * 20) + (active ? 15 : 0),
+    opacity: 0.45 + depth * 0.55,
+  };
+}
+
 export default function SkillOrbit3D({
   activeDomainId,
   onSelectDomain,
@@ -28,22 +40,50 @@ export default function SkillOrbit3D({
   activeDomainId: string;
   onSelectDomain: (domainId: string) => void;
 }) {
-  const [tick, setTick] = useState(0);
+  const orbit = useRef<HTMLDivElement>(null);
+  const animations = useRef<Animation[]>([]);
+  const elapsed = useRef<CSSNumberish | null>(0);
+  const visible = useInView(orbit);
+  const reduced = useReducedMotion();
   const [paused, setPaused] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const stopped = paused || focused || !visible || reduced;
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (paused) return;
+    const buttons = orbit.current?.querySelectorAll("button");
+    if (!buttons || reduced) return;
+    // Precompute one complete orbit instead of rendering React every 36ms.
+    animations.current = ORBIT_TOOLS.map((tool, index) => {
+      const speed = tool.ring === "outer" ? 1 : -1.35;
+      const frames = Array.from({ length: 121 }, (_, i) =>
+        position(tool, i * 3 * Math.sign(speed), tool.domainId === activeDomainId)
+      );
+      const animation = buttons[index].animate(frames, {
+        duration: (360 * 36) / (0.65 * Math.abs(speed)),
+        iterations: Infinity,
+      });
+      animation.currentTime = elapsed.current;
+      return animation;
+    });
+    return () => {
+      elapsed.current = animations.current[0]?.currentTime ?? 0;
+      animations.current.forEach((animation) => animation.cancel());
+      animations.current = [];
+    };
+  }, [activeDomainId, reduced]);
 
-    const interval = setInterval(() => {
-      setTick((t) => (t + 0.65) % 360);
-    }, 36);
-
-    return () => clearInterval(interval);
-  }, [paused]);
+  useEffect(() => {
+    animations.current.forEach((animation) => {
+      if (stopped) animation.pause();
+      else animation.play();
+    });
+  }, [stopped, activeDomainId, reduced]);
 
   return (
     <div
+      ref={orbit}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       className="mt-4 pt-4 border-t border-surface shrink-0"
@@ -53,7 +93,7 @@ export default function SkillOrbit3D({
           3D Tool Orbit
         </span>
         <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-muted/60">
-          {paused ? "Paused" : "Click Node"}
+          {stopped ? "Paused" : "Click Node"}
         </span>
       </div>
 
@@ -89,25 +129,16 @@ export default function SkillOrbit3D({
 
         {/* Orbiting Tool Nodes */}
         {ORBIT_TOOLS.map((tool) => {
-          const speed = tool.ring === "outer" ? 1 : -1.35;
-          const rad = ((tool.angleDeg + tick * speed) * Math.PI) / 180;
-          const rx = tool.ring === "outer" ? 108 : 66;
-          const ry = tool.ring === "outer" ? 42 : 24;
-          const x = Math.cos(rad) * rx;
-          const y = Math.sin(rad) * ry;
-          const depth = (Math.sin(rad) + 1) * 0.5; // 0 (back) -> 1 (front)
           const isMatch = tool.domainId === activeDomainId;
 
           return (
-            <motion.button
+            <button
               key={tool.name}
               type="button"
               suppressHydrationWarning
               onClick={() => onSelectDomain(tool.domainId)}
               style={{
-                transform: `translate(${x}px, ${y}px) scale(${0.82 + depth * 0.25})`,
-                zIndex: Math.round(depth * 20) + (isMatch ? 15 : 0),
-                opacity: 0.45 + depth * 0.55,
+                ...position(tool, 0, isMatch),
                 ...(isMatch
                   ? {
                       borderColor: "var(--accent-skills)",
@@ -121,7 +152,7 @@ export default function SkillOrbit3D({
               }`}
             >
               {tool.name}
-            </motion.button>
+            </button>
           );
         })}
       </div>

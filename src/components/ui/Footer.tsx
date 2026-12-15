@@ -19,13 +19,13 @@ import MagneticButton from '@/components/ui/MagneticButton';
 import AnimatedGradientLine from '@/components/ui/AnimatedGradientLine';
 
 const SECTIONS = [
-  { name: 'Overview', href: '/#hero' },
-  { name: 'About', href: '/#about' },
+  { name: 'Overview', href: '/' },
+  { name: 'About', href: '/about' },
   { name: 'Flagship Builds', href: '/#independent-projects' },
   { name: 'Case Files', href: '/#projects' },
-  { name: 'Skills', href: '/#skills' },
+  { name: 'Skills', href: '/skills' },
   { name: 'Terminal', href: '/#terminal' },
-  { name: 'Contact', href: '/#contact' },
+  { name: 'Contact', href: '/contact' },
 ];
 
 const RESOURCES = [

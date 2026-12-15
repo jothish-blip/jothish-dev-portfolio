@@ -65,7 +65,7 @@ export async function dispatchContactWebhook(params: {
   if (
     cfg.workOnly &&
     !params.webhookUrl &&
-    !['work', 'internship'].includes((params.intent || '').toLowerCase())
+    !['work', 'opportunities'].includes((params.intent || '').toLowerCase())
   ) {
     return { sent: false };
   }

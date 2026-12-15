@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 
-const SITE_URL = 'https://www.webjothishanalyst.site';
+import { origin } from "@/lib/portfolioSeo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -55,6 +55,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: `${origin}/sitemap.xml`,
   };
 }

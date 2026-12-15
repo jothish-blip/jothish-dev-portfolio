@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { visibleAnimation } from "./visibleAnimation";
+
 interface Node3D {
   x: number;
   y: number;
@@ -67,7 +69,6 @@ export default function HeroThreatGlobe({ className = "" }: { className?: string
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const nodes = generateSphereNodes(42);
     const hubIndices = nodes
       .map((n, idx) => (n.isHub ? idx : -1))
@@ -103,8 +104,6 @@ export default function HeroThreatGlobe({ className = "" }: { className?: string
     let targetTiltY = 0;
     let currentTiltX = 0;
     let currentTiltY = 0;
-    let isVisible = true;
-    let animId = 0;
 
     const updateSize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -116,25 +115,12 @@ export default function HeroThreatGlobe({ className = "" }: { className?: string
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    updateSize();
-    window.addEventListener("resize", updateSize);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(canvas);
-
     const handleMouseMove = (e: MouseEvent) => {
       const nx = e.clientX / window.innerWidth - 0.5;
       const ny = e.clientY / window.innerHeight - 0.5;
       targetTiltY = nx * 0.35;
       targetTiltX = ny * 0.25;
     };
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-
     const rotatePoint = (p: Node3D, rx: number, ry: number) => {
       const cosY = Math.cos(ry);
       const sinY = Math.sin(ry);
@@ -149,12 +135,17 @@ export default function HeroThreatGlobe({ className = "" }: { className?: string
       return { x: x1, y: y2, z: z2 };
     };
 
-    const drawFrame = () => {
+    let accentRgb = "";
+    let baseAlpha = 1;
+    const updateTheme = () => {
       const accentRaw = getComputedStyle(document.documentElement).getPropertyValue("--accent-hero") || "#6366f1";
-      const accentRgb = parseCssColorToRgb(accentRaw);
+      accentRgb = parseCssColorToRgb(accentRaw);
       const isDark = document.documentElement.classList.contains("dark");
-      const baseAlpha = isDark ? 1 : 0.88;
+      baseAlpha = isDark ? 1 : 0.88;
 
+    };
+
+    const drawFrame = (steps: number) => {
       ctx.clearRect(0, 0, width, height);
 
       const radius = Math.min(width, height) * 0.355;
@@ -162,10 +153,10 @@ export default function HeroThreatGlobe({ className = "" }: { className?: string
       const cy = height * 0.5;
       const fov = 3.1;
 
-      if (!prefersReduced) {
-        rotY += 0.0022;
-        currentTiltX += (targetTiltX - currentTiltX) * 0.05;
-        currentTiltY += (targetTiltY - currentTiltY) * 0.05;
+      if (steps > 0) {
+        rotY += 0.0022 * steps;
+        currentTiltX += (targetTiltX - currentTiltX) * (1 - 0.95 ** steps);
+        currentTiltY += (targetTiltY - currentTiltY) * (1 - 0.95 ** steps);
       }
 
       const rx = rotX + currentTiltX;
@@ -204,6 +195,26 @@ export default function HeroThreatGlobe({ className = "" }: { className?: string
       ctx.stroke();
       ctx.restore();
 
+      // Satellites follow the existing tilted rings, scaling as they approach.
+      for (const outer of [true, false]) {
+        const phase = rotY * (outer ? 5 : -7);
+        const depth = (Math.sin(phase) + 1) / 2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(outer ? -0.22 + currentTiltX * 0.4 : 0.42 - currentTiltY * 0.4);
+        ctx.translate(radius * (outer ? 1.18 : 1.1) * Math.cos(phase),
+          radius * (outer ? 0.34 : 0.28) * Math.sin(phase));
+        ctx.rotate(phase);
+        const size = 2 + depth * 2;
+        ctx.fillStyle = `rgba(${accentRgb}, ${0.4 + depth * 0.6})`;
+        ctx.fillRect(-size, -size, size * 2, size * 2);
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       // Draw mesh edges with depth attenuation
       for (const [i, j] of edges) {
         const a = projected[i];
@@ -220,8 +231,8 @@ export default function HeroThreatGlobe({ className = "" }: { className?: string
 
       // Draw animated telemetry packet arcs between hubs
       for (const arc of arcs) {
-        if (!prefersReduced) {
-          arc.progress = (arc.progress + arc.speed) % 1;
+        if (steps > 0) {
+          arc.progress = (arc.progress + arc.speed * steps) % 1;
         }
         const a = projected[arc.from];
         const b = projected[arc.to];
@@ -285,26 +296,8 @@ export default function HeroThreatGlobe({ className = "" }: { className?: string
       }
     };
 
-    const loop = () => {
-      if (isVisible && !document.hidden) {
-        drawFrame();
-      }
-      if (!prefersReduced) {
-        animId = requestAnimationFrame(loop);
-      }
-    };
-
-    drawFrame();
-    if (!prefersReduced) {
-      animId = requestAnimationFrame(loop);
-    }
-
-    return () => {
-      cancelAnimationFrame(animId);
-      observer.disconnect();
-      window.removeEventListener("resize", updateSize);
-      window.removeEventListener("mousemove", handleMouseMove);
-    };
+    const stop = visibleAnimation(canvas, drawFrame, updateSize, updateTheme, handleMouseMove);
+    return stop;
   }, []);
 
   return (

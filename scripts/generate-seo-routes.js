@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "${route.title}",
     description: "${route.desc}",
-    url: "https://jothish.com/${route.name}",
+    url: "https://www.webjothishanalyst.site/${route.name}",
     type: "website",
   },
   twitter: {
@@ -41,6 +41,7 @@ const basePath = path.join(__dirname, '..', 'app', '(public)');
 
 routes.forEach(route => {
   const routePath = path.join(basePath, route.name);
+  if (fs.existsSync(path.join(routePath, "page.tsx"))) return;
   if (!fs.existsSync(routePath)) {
     fs.mkdirSync(routePath, { recursive: true });
   }

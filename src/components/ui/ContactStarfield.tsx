@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { visibleAnimation } from "./visibleAnimation";
+
 interface StarParticle {
   x: number;
   y: number;
@@ -33,7 +35,6 @@ export default function ContactStarfield({ className = "" }: { className?: strin
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const particles: StarParticle[] = Array.from({ length: 54 }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -47,8 +48,6 @@ export default function ContactStarfield({ className = "" }: { className?: strin
     let height = 0;
     let pointerX = -9999;
     let pointerY = -9999;
-    let isVisible = true;
-    let animId = 0;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -60,17 +59,6 @@ export default function ContactStarfield({ className = "" }: { className?: strin
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    resize();
-    window.addEventListener("resize", resize);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(canvas);
-
     const handleMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
       pointerX = e.clientX - rect.left;
@@ -81,22 +69,24 @@ export default function ContactStarfield({ className = "" }: { className?: strin
       pointerY = -9999;
     };
 
-    window.addEventListener("mousemove", handleMove, { passive: true });
-    window.addEventListener("mouseleave", handleLeave);
-
-    const render = () => {
+    let rgb = "";
+    let alphaMul = 1;
+    const updateTheme = () => {
       const accentRaw =
         getComputedStyle(document.documentElement).getPropertyValue("--accent-contact") || "#f43f5e";
-      const rgb = parseColorRgb(accentRaw);
+      rgb = parseColorRgb(accentRaw);
       const isDark = document.documentElement.classList.contains("dark");
-      const alphaMul = isDark ? 1 : 0.72;
+      alphaMul = isDark ? 1 : 0.72;
 
+    };
+
+    const render = (steps: number) => {
       ctx.clearRect(0, 0, width, height);
 
       for (const p of particles) {
-        if (!prefersReduced) {
-          p.x = (p.x + p.vx + 1) % 1;
-          p.y = (p.y + p.vy + 1) % 1;
+        if (steps > 0) {
+          p.x = (p.x + p.vx * steps + 1) % 1;
+          p.y = (p.y + p.vy * steps + 1) % 1;
         }
 
         let px = p.x * width;
@@ -106,7 +96,7 @@ export default function ContactStarfield({ className = "" }: { className?: strin
         const dx = px - pointerX;
         const dy = py - pointerY;
         const dist = Math.hypot(dx, dy);
-        if (!prefersReduced && dist > 1 && dist < 130) {
+        if (steps > 0 && dist > 1 && dist < 130) {
           const push = ((130 - dist) / 130) * 18 * p.z;
           px += (dx / dist) * push;
           py += (dy / dist) * push;
@@ -128,8 +118,9 @@ export default function ContactStarfield({ className = "" }: { className?: strin
           const ay = particles[i].y * height;
           const bx = particles[j].x * width;
           const by = particles[j].y * height;
-          const d = Math.hypot(ax - bx, ay - by);
-          if (d < 95) {
+          const distanceSq = (ax - bx) ** 2 + (ay - by) ** 2;
+          if (distanceSq < 95 ** 2) {
+            const d = Math.sqrt(distanceSq);
             const lineAlpha = (1 - d / 95) * 0.08 * alphaMul;
             ctx.beginPath();
             ctx.moveTo(ax, ay);
@@ -142,19 +133,10 @@ export default function ContactStarfield({ className = "" }: { className?: strin
       }
     };
 
-    const loop = () => {
-      if (isVisible && !document.hidden) render();
-      if (!prefersReduced) animId = requestAnimationFrame(loop);
-    };
-
-    render();
-    if (!prefersReduced) animId = requestAnimationFrame(loop);
-
+    const stop = visibleAnimation(canvas, render, resize, updateTheme, handleMove);
+    window.addEventListener("mouseleave", handleLeave);
     return () => {
-      cancelAnimationFrame(animId);
-      observer.disconnect();
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", handleMove);
+      stop();
       window.removeEventListener("mouseleave", handleLeave);
     };
   }, []);

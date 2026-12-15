@@ -30,8 +30,13 @@ Jothish Gandham is a Cybersecurity Analyst (SOC L1) specializing in SIEM monitor
 
 ## Key Public Pages
 - Main Portfolio: https://www.webjothishanalyst.site/
+- About Jothish Gandham: https://www.webjothishanalyst.site/about
+- Cybersecurity Skills: https://www.webjothishanalyst.site/skills
+- Contact: https://www.webjothishanalyst.site/contact
 - Interactive Resume: https://www.webjothishanalyst.site/resume
 - Resume PDF: https://www.webjothishanalyst.site/Jothish_Gandham_SOC_Analyst_L1_Resume.pdf
+
+## Policies and Disclosure
 - Privacy Policy: https://www.webjothishanalyst.site/privacy-policy
 - Terms & Conditions: https://www.webjothishanalyst.site/terms-and-conditions
 - Cookie Policy: https://www.webjothishanalyst.site/cookie-policy

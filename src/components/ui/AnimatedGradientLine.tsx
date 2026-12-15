@@ -1,6 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import styles from "./SignalLine.module.css";
+import { useInView } from "framer-motion";
+import { useRef } from "react";
 
 interface AnimatedGradientLineProps {
   className?: string;
@@ -17,32 +19,19 @@ export default function AnimatedGradientLine({
   duration = 5.5,
   heightClass = "h-px",
 }: AnimatedGradientLineProps) {
+  const line = useRef<HTMLDivElement>(null);
+  const visible = useInView(line);
   return (
     <div
+      ref={line}
       aria-hidden="true"
       className={`relative overflow-hidden bg-surface/40 pointer-events-none ${heightClass} ${className}`}
     >
-      <motion.div
-        animate={{
-          x: ["-45%", "65%"],
-          opacity: [0.22, 0.95, 0.35, 0.95, 0.22],
-        }}
-        transition={{
-          x: {
-            duration,
-            repeat: Infinity,
-            repeatType: "mirror",
-            ease: "easeInOut",
-          },
-          opacity: {
-            duration: duration * 0.9,
-            repeat: Infinity,
-            repeatType: "mirror",
-            ease: "easeInOut",
-          },
-        }}
-        className="absolute inset-y-0 left-0 w-[60%]"
+      <div
+        className={`${styles.gradient} absolute inset-y-0 left-0 w-[60%]`}
         style={{
+          animationPlayState: visible ? "running" : "paused",
+          animationDuration: `${duration}s, ${duration * 0.9}s`,
           background: gradient,
           boxShadow: `0 0 10px ${glowColor}`,
         }}

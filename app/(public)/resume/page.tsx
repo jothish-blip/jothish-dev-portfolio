@@ -1,6 +1,10 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
+import Image from "next/image";
+import TiltCard3D from "@/components/ui/TiltCard3D";
+import { googleSpecializations } from "@/components/sections/about/data";
+import styles from "./resume.module.css";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -15,7 +19,9 @@ import {
   Monitor,
   Activity,
   GraduationCap,
-  Award,
+  Copy,
+  Check,
+  ArrowUpRight,
   ExternalLink,
 } from "lucide-react";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
@@ -157,16 +163,11 @@ const LAB_PROJECTS = [
   },
 ];
 
-const CERTIFICATIONS = [
-  {
-    name: "Google Network Security Specialization",
-    date: "Aug 2026",
-  },
-  {
-    name: "Google Cybersecurity Professional Certificate",
-    date: "Jul 2026",
-  },
-];
+const CERTIFICATIONS = ["network-security", "cybersecurity"].map(
+  slug => googleSpecializations.find(spec => spec.slug === slug)!
+);
+const FILTERS = ["All", "Splunk", "Sysmon", "Suricata", "Ubuntu"];
+const EMAIL = "jothishgandham2@gmail.com";
 
 function SmartBackButton() {
   const searchParams = useSearchParams();
@@ -199,328 +200,162 @@ function SmartBackButton() {
   );
 }
 
-export default function ResumePage() {
-  const [isMounted, setIsMounted] = useState(false);
-
+function CopyEmail() {
+  const [status, setStatus] = useState("");
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsMounted(true);
+    if (!status) return;
+    const timeout = window.setTimeout(() => setStatus(""), 3000);
+    return () => clearTimeout(timeout);
+  }, [status]);
 
-    trackEvent({
-      type: TELEMETRY_EVENTS.RESUME_VIEW,
-    });
+  return (
+    <button type="button" aria-label="Copy email address" className={styles.copy}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(EMAIL);
+          setStatus("Copied");
+        } catch {
+          setStatus("Select the email address to copy it.");
+        }
+      }}>
+      {status === "Copied" ? <Check size={15} /> : <Copy size={15} />}
+      <span role="status">{status}</span>
+    </button>
+  );
+}
+
+function Profile() {
+  return (
+    <header className={styles.profile}>
+      <svg viewBox="0 0 1100 400" preserveAspectRatio="none" className={styles.wave} aria-hidden="true">
+        <defs>
+          <linearGradient id="resume-wave">
+            <stop stopColor="#7770ff" stopOpacity="0" />
+            <stop offset=".44" stopColor="#756aff" />
+            <stop offset=".78" stopColor="#72d9ff" />
+            <stop offset="1" stopColor="#918aff" />
+          </linearGradient>
+        </defs>
+        {Array.from({length: 36}, (_,i) => (
+          <path key={i} fill="none" stroke="url(#resume-wave)" strokeWidth=".85"
+            d={`M0 ${270+i*4} C 300 ${490-i*3} 470 ${20+i*8} 670 ${176+i*4} S 935 ${390-i*13} 1100 ${60+i*7}`} />
+        ))}
+      </svg>
+      <div className={styles.intro}>
+        <p className={styles.kicker}><span />Open to SOC opportunities</p>
+        <h1>Jothish <em>Gandham</em></h1>
+        <p className={styles.role}>SOC Analyst L1 <span>/</span> Junior Security Analyst</p>
+        <p className={styles.summary}>
+          I’m a third-year B.Tech student. Across four security labs, I’ve monitored Windows and Linux systems, triaged alerts and investigated incidents. In a phishing simulation, I reviewed a malicious attachment, updated ticket A-2703 and escalated it to a Tier 2 analyst.
+        </p>
+        <div className={styles.social}>
+          <a href="https://www.linkedin.com/in/jothish-gandham-5b90b334a" target="_blank" rel="noreferrer"><LinkedinIcon size={15} />LinkedIn <ArrowUpRight size={13} /></a>
+          <a href="https://github.com/jothish-blip" target="_blank" rel="noreferrer"><GithubIcon size={15} />GitHub <ArrowUpRight size={13} /></a>
+          <a href="https://www.webjothishanalyst.site/" target="_blank" rel="noreferrer"><Globe size={15} />Portfolio <ArrowUpRight size={13} /></a>
+        </div>
+      </div>
+      <div className={styles.portrait}>
+        <TiltCard3D maxTilt={7} scale={1.02}>
+          <div className={styles.frame}>
+            <Image src="/images/profile.jpeg" alt="Jothish Gandham" width={224} height={280} loading="eager" />
+            <span aria-hidden="true" />
+          </div>
+        </TiltCard3D>
+      </div>
+    </header>
+  );
+}
+
+function LabExperience() {
+  const [filter, setFilter] = useState("All");
+  const labs = LAB_PROJECTS.filter(lab => filter === "All" || lab.stack.split(", ").includes(filter));
+  return (
+    <section id="resume-labs" className={styles.labs}>
+      <div className={styles.sectionTitle}>
+        <h2>Lab experience</h2>
+        <span aria-live="polite">{labs.length} of {LAB_PROJECTS.length} labs</span>
+      </div>
+      <div className={styles.filters} role="group" aria-label="Filter labs by technology">
+        {FILTERS.map(tool => (
+          <button type="button" key={tool} aria-pressed={filter === tool} onClick={() => setFilter(tool)}>{tool}</button>
+        ))}
+      </div>
+      {labs.map(({title,stack,icon: Icon,bullets,url}) => (
+        <article key={title} className={styles.lab}>
+          <div className={styles.icon}><Icon size={20}/></div>
+          <div>
+            <h3>{title}</h3>
+            <p className={styles.stack}>{stack}</p>
+            <ul>{bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul>
+            {url && <a href={url} target="_blank" rel="noreferrer" className={styles.evidence}>View investigation on GitHub <ExternalLink size={14} /></a>}
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+export default function ResumePage() {
+  useEffect(() => {
+    trackEvent({ type: TELEMETRY_EVENTS.RESUME_VIEW });
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full bg-background text-foreground selection:bg-blue-500/30 font-sans overflow-hidden">
-      <style>{`
-        :root {
-          --accent-resume: #1f4e79;
-        }
-        html.dark {
-          --accent-resume: #3b82f6;
-        }
-        .resume-link {
-          color: var(--accent-resume);
-          text-decoration: none;
-          transition: all 0.3s ease;
-        }
-        .resume-link:hover {
-          opacity: 0.8;
-          text-decoration: underline;
-          text-underline-offset: 4px;
-        }
-        .resume-border {
-          border-color: color-mix(in srgb, var(--accent-resume) 30%, transparent);
-        }
-      `}</style>
-
-      {/* Atmospheric Glow Background */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 z-0 pointer-events-none flex items-center justify-center overflow-hidden w-full h-[600px]">
-        <div
-          className={`w-[400px] h-[200px] md:w-[800px] md:h-[300px] blur-[100px] rounded-[100%] transition-all duration-1000 ease-out mix-blend-screen ${
-            isMounted ? "opacity-20 scale-100" : "opacity-0 scale-90"
-          }`}
-          style={{ backgroundColor: "var(--accent-resume)" }}
-        />
-        <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[size:16px_16px]" />
-      </div>
-
-      <div className="relative z-10 max-w-5xl mx-auto px-6 pt-32 pb-14 md:pt-36 md:pb-20">
-        {/* TOP TOOLBAR */}
-        <div
-          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10 transition-all duration-700 delay-100 ${
-            isMounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          <Suspense
-            fallback={
-              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.24em] text-muted w-fit">
-                <span className="p-2 rounded-sm border border-surface bg-surface/20 opacity-50">
-                  <ArrowLeft size={14} />
-                </span>
-                Loading...
-              </div>
-            }
-          >
-            <SmartBackButton />
-          </Suspense>
-
-          <a
-            href={PDF_RESUME_PATH}
-            download="Jothish_Gandham_SOC_Analyst_L1_Resume.pdf"
-            onClick={() =>
-              trackEvent({ type: TELEMETRY_EVENTS.RESUME_DOWNLOAD })
-            }
-            aria-label="Download Jothish Gandham SOC Analyst L1 Resume as PDF"
-            className="flex items-center justify-center gap-2 px-6 py-3 border rounded-sm text-[10px] font-mono uppercase tracking-[0.24em] transition-all duration-300 w-fit"
-            style={{
-              borderColor:
-                "color-mix(in srgb, var(--accent-resume) 40%, transparent)",
-              backgroundColor:
-                "color-mix(in srgb, var(--accent-resume) 10%, transparent)",
-              color: "var(--accent-resume)",
-            }}
-          >
-            <Download size={14} aria-hidden="true" />
-            Download PDF
+    <main className={styles.page}>
+      <div className={styles.wrap}>
+        <div className={styles.toolbar}>
+          <Suspense fallback={<span />}><SmartBackButton /></Suspense>
+          <a href={PDF_RESUME_PATH} download="Jothish_Gandham_SOC_Analyst_L1_Resume.pdf"
+            onClick={() => trackEvent({type: TELEMETRY_EVENTS.RESUME_DOWNLOAD})}
+            aria-label="Download Jothish Gandham SOC Analyst L1 Resume as PDF" className={styles.download}>
+            <Download size={16} /> Download PDF
           </a>
         </div>
-
-        {/* RESUME PAPER CONTAINER */}
-        <div
-          className={`bg-background border border-surface shadow-2xl rounded-sm p-6 sm:p-12 md:p-16 transition-all duration-1000 delay-200 ${
-            isMounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-        >
-          {/* HEADER SECTION */}
-          <header className="text-center border-b-[2px] resume-border pb-8 mb-10">
-            <h1
-              className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight uppercase mb-3"
-              style={{ color: "var(--accent-resume)" }}
-            >
-              Jothish Gandham
-            </h1>
-            <p className="text-[14px] md:text-[16px] font-mono uppercase tracking-[0.2em] text-foreground/90 font-semibold mb-6">
-              SOC Analyst L1 | Junior Security Analyst
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[13px] md:text-[14px] text-muted font-medium mb-4">
-              <a
-                href="tel:+918374754009"
-                className="flex items-center gap-1.5 hover:text-foreground transition-colors"
-              >
-                <Phone size={14} /> +91 8374754009
+        <Profile />
+        <div className={styles.contacts}>
+          <div><a href={`mailto:${EMAIL}`}><Mail size={16} />{EMAIL}</a><CopyEmail /></div>
+          <a href="tel:+918374754009"><Phone size={16} /> +91 8374754009</a>
+          <span><MapPin size={16} />Guntur, Andhra Pradesh, India</span>
+        </div>
+        <nav aria-label="Résumé sections" className={styles.index}>
+          {["Labs", "Skills", "Certifications", "Education"].map(label =>
+            <a key={label} href={`#resume-${label.toLowerCase()}`}>{label}</a>)}
+        </nav>
+        <div className={styles.columns}>
+          <LabExperience />
+          <section id="resume-skills" className={styles.skills}>
+            <h2>Technical skills</h2>
+            {TECHNICAL_SKILLS.map(skill => (
+              <div key={skill.domain}>
+                <h3>{skill.domain}</h3>
+                <p>{skill.items}</p>
+              </div>
+            ))}
+          </section>
+        </div>
+        <div className={styles.credentials}>
+          <section id="resume-certifications">
+            <h2>Certifications</h2>
+            {CERTIFICATIONS.map(cert => (
+              <a key={cert.slug} className={styles.cert} href={cert.credlyBadge.badgeUrl} target="_blank" rel="noreferrer">
+                <Image src={cert.credlyBadge.image} width={68} height={68} alt="" />
+                <div><h3>Google {cert.title}</h3><p>{cert.credlyBadge.issuedDate} · Verify on Credly</p></div>
+                <ArrowUpRight size={18} />
               </a>
-              <span className="hidden sm:inline text-surface-strong">|</span>
-              <a
-                href="mailto:jothishgandham2@gmail.com"
-                className="flex items-center gap-1.5 hover:text-foreground transition-colors"
-              >
-                <Mail size={14} /> jothishgandham2@gmail.com
-              </a>
-              <span className="hidden sm:inline text-surface-strong">|</span>
-              <span className="flex items-center gap-1.5">
-                <MapPin size={14} /> Guntur, Andhra Pradesh, India
-              </span>
+            ))}
+          </section>
+          <section id="resume-education">
+            <h2>Education</h2>
+            <div className={styles.degree}>
+              <GraduationCap size={26} />
+              <h3>B.Tech in Computer Science and Engineering</h3>
+              <p>Cyber Security and Forensics</p>
+              <p>Sandip University, Nashik, Maharashtra, India</p>
+              <p>Expected graduation · July 2028</p>
             </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[13px] md:text-[14px] font-medium">
-              <span className="flex items-center gap-1.5">
-                <LinkedinIcon size={14} className="text-muted" />
-                <a
-                  href="https://www.linkedin.com/in/jothish-gandham-5b90b334a"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="resume-link"
-                >
-                  linkedin.com/in/jothish-gandham-5b90b334a
-                </a>
-              </span>
-              <span className="hidden sm:inline text-surface-strong">|</span>
-              <span className="flex items-center gap-1.5">
-                <GithubIcon size={14} className="text-muted" />
-                <a
-                  href="https://github.com/jothish-blip"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="resume-link"
-                >
-                  github.com/jothish-blip
-                </a>
-              </span>
-              <span className="hidden sm:inline text-surface-strong">|</span>
-              <span className="flex items-center gap-1.5">
-                <Globe size={14} className="text-muted" />
-                <a
-                  href="https://www.webjothishanalyst.site/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="resume-link"
-                >
-                  webjothishanalyst.site
-                </a>
-              </span>
-            </div>
-          </header>
-
-          <div className="space-y-12">
-            {/* PROFESSIONAL SUMMARY */}
-            <section>
-              <h2
-                className="flex items-center gap-2 text-[15px] font-bold uppercase tracking-widest border-b border-surface pb-2 mb-4"
-                style={{ color: "var(--accent-resume)" }}
-              >
-                Professional Summary
-              </h2>
-              <p className="text-[14px] md:text-[15px] leading-relaxed text-foreground/90">
-                Third-year B.Tech student with hands-on Security Operations
-                Center (SOC) experience across four labs covering SIEM
-                monitoring, alert triage and incident investigation on Windows
-                and Linux. In a phishing simulation, followed a playbook to
-                review a malicious attachment, update security ticket A-2703 and
-                escalate it to a Tier 2 analyst.
-              </p>
-            </section>
-
-            {/* TECHNICAL SKILLS */}
-            <section>
-              <h2
-                className="flex items-center gap-2 text-[15px] font-bold uppercase tracking-widest border-b border-surface pb-2 mb-5"
-                style={{ color: "var(--accent-resume)" }}
-              >
-                Technical Skills
-              </h2>
-              <div className="grid grid-cols-1 gap-3 text-[14px] md:text-[15px] leading-relaxed">
-                {TECHNICAL_SKILLS.map((skill) => (
-                  <div
-                    key={skill.domain}
-                    className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 pb-2 border-b border-surface/50 last:border-b-0 last:pb-0"
-                  >
-                    <strong className="text-foreground shrink-0">
-                      {skill.domain}:
-                    </strong>
-                    <span className="text-muted">{skill.items}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* RELEVANT EXPERIENCE – CYBERSECURITY LAB PROJECTS */}
-            <section>
-              <h2
-                className="flex items-center gap-2 text-[15px] font-bold uppercase tracking-widest border-b border-surface pb-2 mb-6"
-                style={{ color: "var(--accent-resume)" }}
-              >
-                Relevant Experience – Cybersecurity Lab Projects
-              </h2>
-
-              <div className="space-y-8">
-                {LAB_PROJECTS.map((project) => {
-                  const Icon = project.icon;
-                  return (
-                    <div
-                      key={project.title}
-                      className="relative pl-4 border-l-2 resume-border"
-                    >
-                      <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-background border-2 resume-border" />
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                        <h3 className="text-[16px] font-bold text-foreground flex items-center gap-2">
-                          <Icon
-                            size={16}
-                            style={{ color: "var(--accent-resume)" }}
-                          />
-                          {project.url ? (
-                            <a
-                              href={project.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="resume-link inline-flex items-center gap-1.5"
-                            >
-                              {project.title}
-                              <ExternalLink size={13} />
-                            </a>
-                          ) : (
-                            project.title
-                          )}
-                        </h3>
-                      </div>
-                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted mb-3">
-                        {project.stack}
-                      </p>
-                      <ul className="space-y-2 text-[14px] md:text-[15px] text-muted list-disc list-outside ml-5 marker:text-surface-strong">
-                        {project.bullets.map((bullet) => (
-                          <li key={bullet}>{bullet}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* CERTIFICATIONS */}
-            <section>
-              <h2
-                className="flex items-center gap-2 text-[15px] font-bold uppercase tracking-widest border-b border-surface pb-2 mb-5"
-                style={{ color: "var(--accent-resume)" }}
-              >
-                Certifications
-              </h2>
-              <div className="space-y-3 text-[14px] md:text-[15px]">
-                {CERTIFICATIONS.map((cert) => (
-                  <div
-                    key={cert.name}
-                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-2 border-b border-surface/50 last:border-b-0 last:pb-0"
-                  >
-                    <span className="font-semibold text-foreground/95 flex items-center gap-2">
-                      <Award
-                        size={15}
-                        style={{ color: "var(--accent-resume)" }}
-                      />
-                      {cert.name}
-                    </span>
-                    <span className="font-mono text-[12px] text-muted uppercase tracking-wider">
-                      {cert.date}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* EDUCATION */}
-            <section>
-              <h2
-                className="flex items-center gap-2 text-[15px] font-bold uppercase tracking-widest border-b border-surface pb-2 mb-5"
-                style={{ color: "var(--accent-resume)" }}
-              >
-                Education
-              </h2>
-              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-1.5">
-                <div className="text-[16px] font-bold text-foreground flex items-center gap-2">
-                  <GraduationCap
-                    size={16}
-                    style={{ color: "var(--accent-resume)" }}
-                  />
-                  Bachelor of Technology (B.Tech) in Computer Science and Engineering
-                </div>
-                <div className="font-mono text-[12px] text-muted mt-1 sm:mt-0 uppercase tracking-wider shrink-0">
-                  Expected graduation Jul 2028
-                </div>
-              </div>
-              <p className="text-[14px] md:text-[15px] text-muted mb-1">
-                Sandip University, Nashik, Maharashtra, India ·{" "}
-                <strong className="text-foreground">
-                  Specialization in Cyber Security and Forensics
-                </strong>
-              </p>
-              <p className="text-[13px] md:text-[14px] text-muted/90 font-mono">
-                Third-year undergraduate
-              </p>
-            </section>
-          </div>
+          </section>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

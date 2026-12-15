@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { Workstation } from "@/components/soc/Launcher";
 import Hero from "@/components/sections/Hero";
+import DefenseStack from "@/components/sections/DefenseStack";
 import About from "@/components/sections/About";
 import IndependentProjects from "@/components/sections/IndependentProjects";
 import Projects from "@/components/sections/Projects";
@@ -10,7 +12,7 @@ import Skills from "@/components/sections/Skills";
 import Terminal from "@/components/sections/Terminal";
 import Contact from "@/components/sections/Contact";
 import HomePageJsonLd from "@/components/SEO/HomePageJsonLd";
-import ScrollSignalTrace from "@/components/ui/ScrollSignalTrace";
+import { jumpToSection } from "@/components/ui/portfolioNavigation";
 import SectionDividerSpark from "@/components/ui/SectionDividerSpark";
 import { DEFAULT_PORTFOLIO_CONTROLS, type PortfolioControls } from "@/lib/portfolio-config-types";
 
@@ -33,30 +35,14 @@ export default function PortfolioSPA() {
     if (scrolledRef.current) return;
     scrolledRef.current = true; // Set synchronously to prevent race conditions
     
-    // Extract section from pathname, e.g. "/about" -> "about"
-    const section = pathname.split("/").filter(Boolean)[0];
-    
-    if (section && section !== "home") {
-      const targetId = section;
-      const el = document.getElementById(targetId);
-      
-      if (el) {
-        // Scroll immediately without timeout to prevent FOUC
-        const yOffset = -100;
-        const y = el.getBoundingClientRect().top + window.scrollY + yOffset;
-        window.scrollTo({ top: y, behavior: "auto" });
-      }
-    } else {
-      // For /home or /, scroll to top
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const section = window.location.hash.slice(1) || pathname.split("/").filter(Boolean)[0];
+    if (section) jumpToSection(section, true);
+  }, [pathname]);
 
   return (
-    <main className="relative bg-background text-foreground overflow-x-hidden scroll-smooth selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]">
+    <Workstation labs={controls.show_independent_projects}>
+    <main id="portfolio" className="relative bg-background text-foreground overflow-x-hidden scroll-smooth selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]">
       <HomePageJsonLd />
-      <ScrollSignalTrace />
       
       {/* GLOBAL BACKGROUND GRID */}
       <div
@@ -76,49 +62,51 @@ export default function PortfolioSPA() {
         <Hero />
       </section>
 
+      {controls.show_independent_projects && <DefenseStack />}
+
       <SectionDividerSpark accentVar="var(--accent-about)" />
 
-      <section id="about" className="relative py-3 sm:py-1">
+      <div className="relative py-3 sm:py-1">
         <About />
-      </section>
+      </div>
 
       {controls.show_independent_projects && (
         <>
           <SectionDividerSpark accentVar="var(--accent-projects)" />
 
-          <section id="independent-projects" className="relative pt-16 sm:pt-24">
+          <div className="relative pt-16 sm:pt-24">
             <IndependentProjects />
-          </section>
+          </div>
         </>
       )}
 
       <SectionDividerSpark accentVar="var(--accent-projects)" />
 
-      <section id="projects" className="relative py-16 sm:py-24">
+      <div className="relative py-16 sm:py-24">
         <Projects />
-      </section>
+      </div>
 
       <SectionDividerSpark accentVar="var(--accent-skills)" />
 
-      <section id="skills" className="relative py-16 sm:py-24">
+      <div className="relative py-16 sm:py-24">
         <Skills />
-      </section>
+      </div>
 
       {controls.show_terminal && (
         <>
           <SectionDividerSpark accentVar="var(--accent-terminal)" />
 
-          <section id="terminal" className="relative py-16 sm:py-24">
+          <div className="relative py-16 sm:py-24">
             <Terminal />
-          </section>
+          </div>
         </>
       )}
 
       <SectionDividerSpark accentVar="var(--accent-contact)" />
 
-      <section id="contact" className="relative py-16 sm:py-24">
+      <div className="relative py-16 sm:py-24">
         {!controls.contact_open ? (
-          <div className="max-w-3xl mx-auto px-6 py-16 text-center border border-surface bg-surface/5 rounded-sm">
+          <div id="contact" className="max-w-3xl mx-auto px-6 py-16 text-center border border-surface bg-surface/5 rounded-sm">
             <p className="font-mono text-xs uppercase tracking-widest text-[#E4002B] mb-2">
               Intake Temporarily Paused
             </p>
@@ -129,7 +117,8 @@ export default function PortfolioSPA() {
         ) : (
           <Contact />
         )}
-      </section>
+      </div>
     </main>
+    </Workstation>
   );
 }
