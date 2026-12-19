@@ -6,13 +6,15 @@ import { motion } from "framer-motion";
 
 import GoogleWordmark from "./GoogleWordmark";
 import SpecializationCard from "./SpecializationCard";
-import SpecializationModal from "./SpecializationModal";
+import dynamic from "next/dynamic";
 import HolographicBadgeCard from "@/components/ui/HolographicBadgeCard";
 import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
 
 import { googleSpecializations } from "./data";
 import { GoogleSpecialization } from "./types";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
+
+const SpecializationModal = dynamic(()=>import("./SpecializationModal"),{ssr:false});
 
 export default function GoogleSection() {
   const [isOpen, setIsOpen] = useState(true);
@@ -242,11 +244,10 @@ export default function GoogleSection() {
       </section>
 
       {/* Modal */}
-      <SpecializationModal
-        open={selectedSpecialization !== null}
+      {selectedSpecialization && <SpecializationModal
         specialization={selectedSpecialization}
         onClose={handleCloseModal}
-      />
+      />}
     </>
   );
 }

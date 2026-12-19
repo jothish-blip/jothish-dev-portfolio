@@ -22,7 +22,6 @@ import {
   IndependentProject,
 } from "@/lib/projects/independentProjects";
 import { useScrollLock } from "@/hooks/useScrollLock";
-import TiltCard3D from "@/components/ui/TiltCard3D";
 import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
 import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
 
@@ -430,7 +429,8 @@ export default function IndependentProjects() {
       className="border-t border-surface pt-14 pb-20 w-full relative overflow-hidden"
     >
       <style>{`
-        .independent-card:hover {
+        .independent-card:is(:hover,:focus-within) {
+          box-shadow: 0 18px 55px -21px color-mix(in srgb, var(--accent-projects) 50%, transparent);
           border-color: color-mix(in srgb, var(--accent-projects) 50%, transparent) !important;
         }
       `}</style>
@@ -440,8 +440,8 @@ export default function IndependentProjects() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
           {independentProjects.map((project, index) => (
-            <TiltCard3D key={project.id} maxTilt={3.5} scale={1.01} glareColor="#f59e0b" className="h-full">
             <motion.article
+              key={project.id}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
@@ -558,7 +558,6 @@ export default function IndependentProjects() {
                 </div>
               </div>
             </motion.article>
-            </TiltCard3D>
           ))}
         </div>
       </div>

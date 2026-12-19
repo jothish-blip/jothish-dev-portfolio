@@ -119,7 +119,7 @@ export default function Navbar() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
           document.body.style.position === "fixed" ||
-          (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable], [role=dialog]"))) return;
+          (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable], dialog, [role=dialog]"))) return;
       const id = primarySections.filter(section => nodes.some(node => node.id === section))[Number(event.key) - 1];
       if (id) jumpToSection(id);
     };

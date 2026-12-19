@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Launcher } from "@/components/soc/Launcher";
 import { useState, useEffect, useRef } from "react";
-import { ExternalLink, ChevronDown, Copy, Check } from "lucide-react";
+import { ExternalLink, ChevronDown, Copy, Check, ArrowUpRight, MapPin, Clock3, Radar } from "lucide-react";
+import s from "./Operations.module.css";
 import {Journey,Portrait} from "./Journey";
 import { CyberScrambleText } from "@/components/ui/CyberScrambleText";
 
@@ -127,14 +128,6 @@ export default function IdentitySection() {
             <Link className="mt-3 inline-flex text-sm font-medium underline underline-offset-4" href="/projects/linux-soc-investigation#lab-05">Follow the investigation ↗</Link>
           </blockquote>
 
-          <div className="flex flex-wrap gap-2 pt-2">
-            {["Linux", "Networking", "Threat Detection", "Alert triage"].map((trait) => (
-              <span key={trait} className="text-[11px] font-mono px-2 py-1 bg-surface/20 border border-surface text-muted uppercase tracking-[0.08em] cursor-default transition-colors hover:bg-background hover:text-foreground">
-                {trait}
-              </span>
-            ))}
-          </div>
-
           <div className="flex flex-wrap items-center gap-3 pt-6">
             <a 
               href="https://github.com/jothish-blip" 
@@ -207,6 +200,11 @@ export default function IdentitySection() {
         <div className="relative group w-full max-w-[260px] mx-auto lg:mx-0">
           <Portrait />
           <div className="mt-4 flex justify-center"><Launcher view="Analyst ID">Flip analyst ID</Launcher></div>
+          <div className={s.focus}>
+            <h4><Radar size={17} aria-hidden/> Current focus</h4>
+            <p>Alert triage with Splunk, Linux logs and packet captures.</p>
+            <a href="#skills">Explore my skills <ArrowUpRight size={15}/></a>
+          </div>
         </div>
       </div>
 
@@ -215,45 +213,13 @@ export default function IdentitySection() {
         
         <Journey />
 
-        {/* Current Focus */}
-        <div className="space-y-5 border-t border-surface pt-8">
-            <h4 className="font-mono text-[11px] text-muted uppercase tracking-[0.08em]">
-              Current Focus
-            </h4>
-            <ul className="flex flex-wrap gap-3 font-mono text-[11px] text-muted tracking-[0.08em] uppercase">
-              {["Alert triage", "Linux", "Network Analysis", "Splunk", "Lab builds", "Documentation"].map((item) => (
-                <li key={item} className="flex items-center gap-2.5">
-                  <span className="h-1 w-1 bg-indigo-400 rounded-full"></span> {item}
-                </li>
-              ))}
-            </ul>
+        <div className={s.status}>
+          <h4><span/> Current status</h4>
+          <strong>Open to SOC Analyst L1 opportunities</strong>
+          <p><MapPin size={15} aria-hidden/>Guntur, India</p>
+          <p><Clock3 size={15} aria-hidden/>Available immediately</p>
+          <a href="/contact">Get in touch <ArrowUpRight size={16}/></a>
         </div>
-        
-        {/* Status Card */}
-        <div className="p-5 bg-background border border-surface rounded-md space-y-5">
-            <p className="text-[11px] font-mono text-muted uppercase tracking-[0.08em]">
-              Current Status
-            </p>
-            <p className="text-[11px] font-mono text-foreground uppercase tracking-[0.08em] flex items-center gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Open to Opportunities
-            </p>
-            <div className="flex flex-col gap-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted pt-4 border-t border-surface/50">
-              <div className="flex justify-between items-center">
-                <span>Role:</span>
-                <span className="text-foreground">SOC Analyst L1</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span>Location:</span>
-                <span className="text-foreground">Guntur, India</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span>Availability:</span>
-                <span className="text-foreground">Immediate</span>
-              </div>
-            </div>
-        </div>
-
       </div>
     </div>
   );

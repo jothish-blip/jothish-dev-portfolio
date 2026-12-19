@@ -13,6 +13,7 @@ import {
   FolderOpen,
   Award,
 } from "lucide-react";
+import MagneticButton from "@/components/ui/MagneticButton";
 import AttackMap from "@/components/ui/AttackMap";
 import { CountUpMetric } from "@/components/ui/CyberScrambleText";
 import { independentProjects } from "@/lib/projects/independentProjects";
@@ -94,6 +95,8 @@ const channels = [
 ] as const;
 
 function track(target: string, social = false) {
+  if (!social && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    navigator.vibrate?.(10);
   void import("@/lib/telemetry/events").then(
     ({ trackEvent, TELEMETRY_EVENTS }) =>
       trackEvent(
@@ -132,15 +135,19 @@ export default function Hero({
               containment.
             </p>
             <div className={s.actions}>
-              <a
-                href={showFlagships ? "#independent-projects" : "#projects"}
-                onClick={() => track("projects")}
-              >
-                View projects <ArrowDown size={17} />
-              </a>
-              <a href="/resume" onClick={() => track("resume")}>
-                <FileText size={17} /> Résumé
-              </a>
+              <MagneticButton>
+                <a
+                  href={showFlagships ? "#independent-projects" : "#projects"}
+                  onClick={() => track("projects")}
+                >
+                  View projects <ArrowDown size={17} />
+                </a>
+              </MagneticButton>
+              <MagneticButton>
+                <a href="/resume" onClick={() => track("resume")}>
+                  <FileText size={17} /> Résumé
+                </a>
+              </MagneticButton>
             </div>
             <div className={s.channels}>
               {channels.map(([label, href, Icon]) => (

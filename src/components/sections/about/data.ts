@@ -173,7 +173,7 @@ export const googleSpecializations: GoogleSpecialization[] = [
     highlights: ["Networking", "Firewalls", "Cloud Security", "VPC", "Packet Analysis"],
     professionalCertificate: {
       image: "/assets/certifications/google-network-security.jpg",
-      credentialUrl: "https://coursera.org/verify/professional-cert/network-security",
+      credentialUrl: "https://www.coursera.org/account/accomplishments/specialization/CKYUKQX6TRC1",
       issuedDate: "August 2026",
       overview: "An intensive specialization focused on architecting and defending scalable networks in modern cloud and hybrid environments.",
       learningOutcomes: [

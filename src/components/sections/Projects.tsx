@@ -110,7 +110,8 @@ export default function Projects() {
     <section id="projects" aria-labelledby="projects-heading" className="border-t border-surface pt-14 pb-32 w-full relative overflow-hidden">
       
       <style>{`
-        .carousel-card:hover {
+        .carousel-card:is(:hover,:focus-within) {
+          box-shadow: 0 16px 44px -16px color-mix(in srgb, var(--accent-projects) 45%, transparent);
           border-color: color-mix(in srgb, var(--accent-projects) 50%, transparent) !important;
         }
       `}</style>
@@ -175,22 +176,19 @@ export default function Projects() {
               let scale = 1;
               let opacity = 1;
               let zIndex = 10;
-              let filter = "brightness(1) blur(0px)";
 
               if (isLeft) {
                 x = "-55%";
                 rotateY = 18;
                 scale = 0.82;
-                opacity = 0.5;
+                opacity = 0.72;
                 zIndex = 5;
-                filter = "brightness(0.6) blur(2px)";
               } else if (isRight) {
                 x = "55%";
                 rotateY = -18;
                 scale = 0.82;
-                opacity = 0.5;
+                opacity = 0.72;
                 zIndex = 5;
-                filter = "brightness(0.6) blur(2px)";
               } else if (isHidden) {
                 x = diff < 0 ? "-100%" : "100%";
                 scale = 0.5;
@@ -204,7 +202,7 @@ export default function Projects() {
                 <motion.div
                   key={project.id}
                   initial={false}
-                  animate={{ x, rotateY, scale, opacity, zIndex, filter }}
+                  animate={{ x, rotateY, scale, opacity, zIndex }}
                   transition={{ type: "spring", stiffness: 220, damping: 25 }}
                   className="absolute origin-center w-[92vw] max-w-[720px] h-[calc(min(51.75vw,405px)+250px)] md:h-[calc(min(51.75vw,405px)+228px)] flex flex-col bg-background border border-surface rounded-2xl overflow-hidden shadow-xl cursor-pointer carousel-card"
                   style={{ pointerEvents: isHidden ? "none" : "auto" }}
@@ -233,13 +231,7 @@ export default function Projects() {
                     className="relative aspect-video w-full bg-surface/20 shrink-0 overflow-hidden border-b border-surface"
                   >
                     {coverImage ? (
-                      <motion.div
-                        animate={{ scale: isCenter ? 1 : 1.05 }}
-                        transition={{ duration: 0.5 }}
-                        className="w-full h-full relative"
-                      >
-                        <ProjectCover id={project.id} poster={coverImage} active={isCenter}/>
-                      </motion.div>
+                      <ProjectCover id={project.id} poster={coverImage} active={isCenter}/>
                     ) : (
                       <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-muted/30">
                         <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[size:16px_16px]" />

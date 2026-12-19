@@ -18,21 +18,7 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .frame[data-running] .scene {
-    animation: settle 7s ease-in-out;
-  }
-  .frame[data-running] .scene::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      110deg,
-      transparent 38%,
-      #c7eaff24 50%,
-      transparent 62%
-    );
-    animation: reflection 4.8s ease-in-out both;
-  }
+  /* Replay the vector details without resampling the poster or its type. */
   .frame[data-running] .light {
     stroke-dasharray: 1;
     animation: trace 2.2s ease both;
@@ -57,22 +43,6 @@
   to {
     stroke-dashoffset: -1;
     opacity: 0;
-  }
-}
-@keyframes settle {
-  from {
-    transform: scale(1.025);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-@keyframes reflection {
-  from {
-    transform: translateX(-82%);
-  }
-  to {
-    transform: translateX(82%);
   }
 }
 .window {
