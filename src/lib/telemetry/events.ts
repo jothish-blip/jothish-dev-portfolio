@@ -1,3 +1,4 @@
+import { analyticsAllowed } from "./preferences";
 export const TELEMETRY_EVENTS = {
   PAGE_VIEW: 'PAGE_VIEW',
   SESSION_START: 'SESSION_START',
@@ -71,7 +72,7 @@ export const trackEvent = async ({
   try {
     // Prevent tracking in ops console or if we are rendering server-side
     if (typeof window === 'undefined') return;
-    if (window.location.pathname.startsWith('/ops')) return;
+    if (!analyticsAllowed() || window.location.pathname.startsWith('/ops')) return;
 
     // Send the custom event
     await fetch('/api/telemetry/events', {

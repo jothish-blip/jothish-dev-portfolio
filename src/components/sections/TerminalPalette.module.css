@@ -1,0 +1,71 @@
+.palette {
+  padding: 0;
+  border: 1px solid #455977;
+  margin: auto;
+  width: min(94vw, 580px);
+  border-radius: 16px;
+  color: #e5efff;
+  background: #0a1424;
+  box-shadow: 0 28px 100px #04081560;
+  font: 14px/1.55 monospace;
+}
+.palette::backdrop {
+  background: #030a1b94;
+}
+.palette header,
+.palette label,
+.palette footer {
+  display: flex;
+  align-items: center;
+  padding: 14px;
+  gap: 9px;
+  border-bottom: 1px solid #32405b;
+}
+.palette header button {
+  font-size: 12px;
+  padding: 7px;
+  border-radius: 6px;
+}
+.palette button[aria-pressed="true"] {
+  color: #061121;
+  background: #9de5ff;
+}
+.palette header button:last-child {
+  margin-left: auto;
+}
+.palette input {
+  background: transparent;
+  min-width: 0;
+  flex: 1;
+  color: white;
+}
+.list {
+  max-height: min(45dvh, 365px);
+  padding: 8px;
+  overflow: auto;
+}
+.list :is(button, a),
+.list p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  width: 100%;
+  border-radius: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.list svg {
+  flex: none;
+  color: #94dcff;
+}
+.list [data-current="true"],
+.list :is(button, a):hover {
+  background: #20324e;
+  color: white;
+}
+.palette footer {
+  font-size: 11px;
+  color: #aac2da;
+  border-top: 1px solid #32405b;
+}

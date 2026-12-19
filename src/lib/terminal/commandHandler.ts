@@ -3,6 +3,8 @@
 // Sourced dynamically from projectData.ts (01-08) & independentProjects.ts (09-10)
 // =====================================================================
 
+import { fieldGuide } from "./fieldGuide";
+import { courseUrl } from "@/lib/projects/courseRoutes";
 import { projects as caseStudyProjects } from "@/lib/projects/projectData";
 import { independentProjects, IndependentLabItem } from "@/lib/projects/independentProjects";
 
@@ -37,6 +39,7 @@ export const analytics = {
 export const state = {
   isRoot: false,
   cmdHistory: [] as string[],
+  directory: "",
   contactSession: resetContactSession(),
 };
 
@@ -98,7 +101,7 @@ const CASE_STUDY_QUIPS: Record<string, string> = {
   "04": "Rule #1 of Linux: never chmod 777 unless you enjoy interviewing for a new job.",
   "05": "SELECT * FROM suspects WHERE login_time = '03:14 AM';",
   "06": "Found the holes before someone else did. That's called a Tuesday.",
-  "07": "Seven labs of reading packets, hunting malware, and updating phishing playbooks.",
+  "07": "Seven independent projects covering packet analysis, incident documentation and response.",
   "08": "Automated IP allowlists so I never have to edit 500 lines by hand again.",
 };
 
@@ -117,14 +120,14 @@ const ALL_PROJECTS: UnifiedProject[] = [
     whatWorkedOn: p.whatWorkedOn,
     outcome: p.outcome,
     githubUrl: p.githubUrl || PORTFOLIO.portfolioRepo,
-    readmeUrl: p.readmeUrl,
-    childrenLabel: p.childProjects?.length ? "Sub-Projects" : undefined,
+    readmeUrl: courseUrl(p.id),
+    childrenLabel: p.childProjects?.length ? "Projects" : undefined,
     children: p.childProjects?.map((c) => ({
       id: c.id,
       title: c.title,
       description: c.description,
       outcome: c.outcome,
-      url: c.githubUrl,
+      url: courseUrl(c.id),
     })),
     quips: CASE_STUDY_QUIPS[p.id] || "Built, documented, and shipped cleanly.",
   })),
@@ -153,13 +156,13 @@ const ALL_PROJECTS: UnifiedProject[] = [
       whatWorkedOn: p.whatWorkedOn,
       outcome: p.outcome,
       githubUrl: p.githubUrl,
-      readmeUrl: p.readmeUrl,
+      readmeUrl: p.caseStudy ?? p.readmeUrl,
       childrenLabel: `Labs (${p.labs.length} Completed)`,
       children: p.labs.map((l: IndependentLabItem) => ({
         id: l.code,
         title: l.title,
         description: l.focus,
-        url: l.url,
+        url: p.caseStudy ? p.caseStudy + "#lab-" + l.code.slice(-2) : l.url,
       })),
       quips: quip,
     };
@@ -397,7 +400,7 @@ function formatProjectInspection(p: UnifiedProject, specificLabArg?: string): st
         ...(p.environment ? [`Environment:    ${p.environment}`] : []),
         ...(foundChild.url ? [`Document URL:   ${foundChild.url}`] : []),
         "",
-        `💬 Lab Note:    ${p.quips}`,
+        `💬 Project note:    ${p.quips}`,
       ].join("\n");
     }
     return `! Lab or sub-project '${specificLabArg}' not found inside Project ${p.id}.\nRun 'project ${p.id}' to list all entries.`;
@@ -455,6 +458,11 @@ const commands: Record<string, Command> = {
 ┌─────────────────────────────────────────────────────────────┐
 │        JOTHISH BASH — ALL-PROJECTS & SOC WORKSTATION        │
 └─────────────────────────────────────────────────────────────┘
+
+COMMAND DIRECTORY · ${commandCount} commands
+  commands [text]       Filter by command name
+  guide [topic]         Browse the SOC field guide or search its notes
+  dns, triage, chmod    Run a field guide entry directly
 
 ALL PROJECTS & LABS INSPECTION (01–10)
   projects              List all 10 projects (8 case studies + 2 flagships)
@@ -822,7 +830,7 @@ Type 'projects' to inspect all 10 builds, 'joke' for laughs, or 'help' for every
 PORTFOLIO TELEMETRY — v${PORTFOLIO.portfolioVersion}
 ═════════════════════════════════════════════════════════════
   Total Projects:        ${s.mainProjects} (${s.caseStudies} Case Studies + ${s.flagshipBuilds} Flagship Builds)
-  Detection Sub-Labs:    ${s.childProjects} (Projects 07.1–07.7)
+  Detection projects:    ${s.childProjects} (Projects 07.1–07.7)
   Ubuntu/Kali Flagships: ${s.flagshipLabs} Labs (09: Lab 00–06, 10: Lab 01–06)
   Total Build Units:     ${s.mainProjects + s.childProjects + s.flagshipLabs}
   Skill Domains:         ${s.totalSkillDomains} (${s.totalSkills}+ skills & tools)
@@ -935,24 +943,26 @@ What's your name, traveler?`);
   // ── Filesystem & bash commands ────────────────────────────────────
   pwd: {
     name: "pwd",
-    execute: () => output("/home/jothish/cybersecurity-portfolio  (no, you can't cd into /root)"),
+    execute: () => output("/home/jothish/cybersecurity-portfolio"+(state.directory?"/"+state.directory:"")),
   },
 
   cd: {
     name: "cd",
     execute: (args) => {
-      const dest = args[1] || "~";
-      if (dest === "..") return output("cd: Permission denied — the portfolio walls are solid Kevlar.");
-      return output(
-        `cd: '${dest}' stays right here in browser space.\nTip: Use 'ls projects' or 'project 09' to explore without changing directories.`
-      );
+      const dest=(args[1]||"~").toLowerCase().replace(/\/$/,"").replace(/^~?\//,"");
+      if(dest==="." )return commands.pwd.execute([]);
+      if(["~","",".."].includes(dest))state.directory="";
+      else if(["projects","labs","skills","certifications"].includes(dest)) state.directory=dest;
+      else return output("Directory not found. Try cd projects, cd labs, cd skills or cd certifications.");
+      return commands.ls.execute(["ls"]);
     },
   },
 
   ls: {
     name: "ls",
     execute: (args) => {
-      const target = (args[1] || "").toLowerCase().replace(/\/$/, "");
+      const target = (args[1] || state.directory).toLowerCase().replace(/\/$/, "");
+      if (target==="skills"||target==="certifications")return commands[target].execute([target]);
       if (target === "projects" || target === "project") {
         const list = ALL_PROJECTS.map(
           (p) =>
@@ -992,6 +1002,10 @@ drwxr-xr-x  certifications/    (${s.totalCerts} certs)
     execute: (args) => {
       if (!args[1]) return output("usage: cat <file>  (about.txt, resume.pdf, ticket-a2703.log, secret.txt, .bash_history)");
       const file = args[1].toLowerCase().replace(/^\.\//, "");
+      if (state.directory==="projects"||file.startsWith("projects/")){
+        const project=file.replace(/^projects\//,"").split("-")[0];
+        if(/^\d{1,2}(?:\.\d)?$/.test(project))return commands.project.execute(["project",project]);
+      }
       switch (file) {
         case "about.txt":
           return commands.about.execute([]);
@@ -1181,6 +1195,32 @@ CHOO CHOO! You meant 'ls', didn't you? 🚂
 };
 
 // ─── Exports ──────────────────────────────────────────────────────────
+const entries = Object.entries(fieldGuide).flatMap(([category, notes]) =>
+  Object.entries(notes).map(([name, note]) => ({ category, name, note }))
+);
+for (const { category, name, note } of entries) {
+  commands[name] = { name, execute: () => output(`${category} / ${name.toUpperCase()}\n${note}`) };
+}
+
+commands.guide = {
+  name: "guide",
+  execute: ([, ...args]) => {
+    const query = args.join(" ").toLowerCase();
+    if (!query) return output([
+      "SOC field guide · Type any topic as a command, or try guide log.",
+      ...Object.entries(fieldGuide).map(([group, notes]) => group + "\n" + Object.keys(notes).join(" · ")),
+    ].join("\n\n"));
+    return entries.filter(({ category, name, note }) =>
+      [category, name, note].some(value => value.toLowerCase().includes(query))
+    ).map(({ name, note }) => name + " — " + note).join("\n") || "No matching entries. Type guide for all topics.";
+  },
+};
+commands.commands = {
+  name: "commands",
+  execute: ([, query = ""]) => Object.keys(commands).sort()
+    .filter(name => name.includes(query.toLowerCase())).join(" · ") || "No matches. Type commands to see all.",
+};
+export const commandCount = Object.keys(commands).length;
 export const availableCommands = Object.keys(commands).concat([
   "sudo hire jothish",
   "sudo su",
@@ -1211,11 +1251,11 @@ const aliases: Record<string, string> = {
 };
 
 // ─── Main command handler ─────────────────────────────────────────────
-export function handleCommand(input: string): CommandResult {
+export async function handleCommand(input: string): Promise<CommandResult> {
   const fullCommand = input.trim();
   if (!fullCommand) return "";
 
-  state.cmdHistory.push(fullCommand);
+  if (!state.contactSession.active) state.cmdHistory.push(fullCommand);
 
   // ── CONTACT WIZARD INTERCEPTOR ──────────────────────────────────
   if (state.contactSession.active) {
@@ -1264,32 +1304,21 @@ Send this message? (y / n):`);
         state.contactSession = resetContactSession();
 
         if (confirmed) {
-          if (typeof fetch !== "undefined") {
-            fetch("/api/contact", {
+          try {
+            const res = await fetch("/api/contact", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                name: sessionData.name,
-                email: sessionData.email,
-                message: sessionData.message,
-                source: "terminal",
+                user_name: sessionData.name, user_email: sessionData.email,
+                message: sessionData.message, intent: "conversation", context_info: "Terminal",
               }),
-            }).catch(() => {});
-          }
-          return stream(
-            [
-              "Encrypting carrier pigeon...",
-              "Connecting to /api/contact...",
-              "✓ Message delivered.",
-              "",
-              `I'll reply to ${sessionData.email} faster than a Tier 2 escalation.`,
-              "Thank you for reaching out!",
-            ],
-            80
-          );
+            });
+            const result = await res.json();
+            if (res.ok && result.success && !result.warning) return output("✓ Message received. Thank you for reaching out.");
+          } catch {}
+          return output("Delivery could not be confirmed. Please email jothishgandham2@gmail.com.");
         }
-
-        return output("Message shredded with 3-pass overwrite. Run 'contact' to try again.");
+        return output("Message cancelled. Run 'contact' to try again.");
       }
     }
   }
@@ -1297,7 +1326,7 @@ Send this message? (y / n):`);
   // ── STANDARD COMMAND PARSER ─────────────────────────────────────
   const args = fullCommand.split(/\s+/);
   const rawCmd = args[0].toLowerCase();
-  const cmdName = aliases[rawCmd] || rawCmd;
+  const cmdName = Object.hasOwn(aliases, rawCmd) ? aliases[rawCmd] : rawCmd;
 
   analytics.totalCommands++;
   analytics.lastCommand = cmdName;
@@ -1324,7 +1353,7 @@ Send this message? (y / n):`);
     );
   }
 
-  if (commands[cmdName]) {
+  if (Object.hasOwn(commands, cmdName)) {
     return commands[cmdName].execute(args);
   }
 

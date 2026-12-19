@@ -1,6 +1,6 @@
 import { ProjectData } from "@/lib/projects/types";
 import { ArrowRight, ShieldAlert, Code2, Network, Search, Archive } from "lucide-react";
-import Image from "next/image";
+import ProjectCover from "@/components/ui/ProjectCover";
 import { motion } from "framer-motion";
 import TiltCard3D from "@/components/ui/TiltCard3D";
 
@@ -45,15 +45,7 @@ export default function ProjectCard({ project, onOpen }: Props) {
         {/* Project Cover Image (Full Color always visible on mobile & desktop) */}
         <div className="relative h-44 w-full overflow-hidden border-b border-surface bg-surface/20 shrink-0">
           {coverImage ? (
-            <Image 
-              src={coverImage} 
-              alt={project.imageAlt || project.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 400px"
-              loading="lazy"
-              decoding="async"
-              className="object-cover group-hover:scale-[1.02] transition-transform duration-700"
-            />
+            <ProjectCover id={project.id} poster={coverImage}/>
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-muted/30">
               <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[size:16px_16px]" />

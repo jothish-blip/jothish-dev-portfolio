@@ -1,0 +1,152 @@
+.map {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto 2rem;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--background);
+  box-shadow: 0 15px 45px #0e19400a;
+}
+.space {
+  background: radial-gradient(ellipse at 50% 50%, #173553, #090f21 74%);
+  display: grid;
+  place-items: center;
+  padding: 12px 0;
+  color: #9fe6ff;
+  perspective: 800px;
+}
+.orbit {
+  position: relative;
+  width: min(100%, 510px);
+  height: 306px;
+  transform-style: preserve-3d;
+}
+.ring,
+.ring:before,
+.ring:after {
+  position: absolute;
+  inset: 12% 14%;
+  border: 1px dashed #8cdaff57;
+  border-radius: 50%;
+  content: "";
+}
+.ring:before {
+  inset: 11%;
+  border-style: solid;
+  border-color: #8cdaff26;
+}
+.ring:after {
+  inset: -11%;
+  border-color: #8cdaff26;
+}
+.core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #76c9ff77;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #386890, #142841 65%);
+  box-shadow:
+    0 5px 0 #0c1a30,
+    0 6px 0 #6bc6fc,
+    0 10px 28px #49b5fa38;
+  padding: 16px;
+}
+.orbit button {
+  position: absolute;
+  white-space: nowrap;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #111e34;
+  border: 1px solid #507397;
+  color: #d7ecff;
+  font: 12px monospace;
+  box-shadow: 0 5px 0 #060d1a;
+}
+.orbit button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: #b4efff;
+  color: #081932;
+  border-color: white;
+}
+.details {
+  padding: clamp(22px, 4vw, 46px);
+  align-self: center;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.controls span {
+  margin-right: auto;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font: 11px/1.6 monospace;
+}
+.controls button {
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  padding: 7px;
+}
+.controls button:hover {
+  background: var(--surface);
+}
+.details h3 {
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  margin: 18px 0 10px;
+}
+.details p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.details a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--accent-skills, #797dfc);
+  padding: 5px 0;
+  font-size: 14px;
+  margin-top: 18px;
+}
+@media (max-width: 800px) {
+  .map {
+    grid-template-columns: 1fr;
+  }
+  .orbit {
+    height: 275px;
+  }
+  .orbit button {
+    font-size: 10px;
+    padding: 7px 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit button {
+    transition:
+      top 0.45s,
+      left 0.45s,
+      transform 0.45s,
+      background 0.3s;
+  }
+  .story {
+    animation: appear 0.35s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.2;
+      transform: translateY(6px);
+    }
+  }
+}

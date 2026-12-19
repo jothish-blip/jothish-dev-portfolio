@@ -1,0 +1,95 @@
+.original {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  line-height: 1.7;
+}
+.reader {
+  font:
+    15px/1.65 var(--font-geist-sans),
+    sans-serif;
+  overflow-wrap: anywhere;
+  max-width: 76ch;
+}
+.reader h4 {
+  font-size: 1.04em;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+  margin: 1.25em 0 0.45em;
+}
+.reader p {
+  margin: 0.5em 0;
+  white-space: pre-wrap;
+}
+.tools,
+.topics {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tools {
+  margin: 12px 0;
+  position: sticky;
+  top: -1.55rem;
+  padding: 10px 0;
+  background: var(--background);
+  z-index: 1;
+  border-bottom: 1px solid var(--border);
+}
+.tools input,
+.tools button,
+.topics button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+}
+.tools input {
+  flex: 1;
+  min-width: min(155px, 100%);
+  font-family: inherit;
+}
+.reader button:hover,
+.reader button:focus-visible {
+  background: #818cf823;
+  color: var(--foreground);
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(145px, 29%) 1fr;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding: 0.6em 0;
+}
+.pair code,
+.project {
+  font-size: 0.93em;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.project {
+  display: block;
+  text-align: left;
+  margin-top: 1em;
+  border-radius: 4px;
+}
+@media (max-width: 620px) {
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .tools {
+    top: -1.3rem;
+  }
+  .tools input {
+    width: 100%;
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+}

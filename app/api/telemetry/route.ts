@@ -132,7 +132,7 @@ export async function POST(request: Request) {
         name: 'pf_vid',
         value: visitorId,
         options: {
-          maxAge: 60 * 60 * 24 * 365 * 2,
+          maxAge: 60 * 60 * 24 * 365,
           path: '/',
           secure,
           sameSite: 'lax' as const,
@@ -147,6 +147,7 @@ export async function POST(request: Request) {
         name: 'pf_sid',
         value: sessionId,
         options: {
+          maxAge: 60 * 30,
           path: '/',
           secure,
           sameSite: 'lax' as const,

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, LayoutGroup, useScroll, useSpring } from "framer-motion";
-import Image from "next/image";
+import ProjectCover from "@/components/ui/ProjectCover";
 import {
   ShieldCheck,
   Terminal as TerminalIcon,
@@ -51,10 +51,9 @@ function IndependentSectionHeader({ count }: { count: number }) {
           id="independent-projects-heading"
           className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] text-foreground uppercase"
         >
-          Flagship Labs
-          <br />
+          Flagship
           <span className="text-muted italic font-light">
-            Engineered End-to-End.
+            Linux projects
           </span>
         </h2>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -68,7 +67,7 @@ function IndependentSectionHeader({ count }: { count: number }) {
                 "1px solid color-mix(in srgb, var(--accent-projects) 20%, transparent)",
             }}
           >
-            <CountUpMetric target={count} /> Flagship Security Builds
+            <CountUpMetric target={count} /> Independent builds
           </p>
           <span className="text-[9px] font-mono uppercase tracking-[0.22em] px-3 py-1.5 rounded-sm border border-surface bg-surface/20 text-muted">
             Ubuntu 26.04.1 LTS &amp; Kali Linux
@@ -200,14 +199,7 @@ function IndependentProjectModal({
             transition={{ type: "spring", stiffness: 260, damping: 28 }}
             className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.4/1] bg-surface/20 border-b border-surface overflow-hidden"
           >
-            <Image
-              src={project.coverImage}
-              alt={project.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 1200px"
-              className="object-cover"
-              priority
-            />
+            <ProjectCover id={project.id} poster={project.coverImage}/>
           </motion.div>
 
           <div className="p-6 sm:p-10 lg:p-12 max-w-5xl mx-auto">
@@ -225,7 +217,7 @@ function IndependentProjectModal({
                   {project.status}
                 </span>
               </div>
-              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight uppercase text-foreground leading-[1.1]">
+              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-[1.1]">
                 {project.title}
               </h2>
             </div>
@@ -454,23 +446,16 @@ export default function IndependentProjects() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.45, delay: index * 0.1 }}
-              onClick={() => setSelected(project)}
+              onClick={project.caseStudy ? undefined : () => setSelected(project)}
               className="independent-card group relative flex flex-col h-full bg-background border border-surface rounded-xl overflow-hidden shadow-2xl cursor-pointer transition-colors"
             >
               {/* Cover Image (Clean — No Overlay Text) */}
               <motion.div
                 layoutId={`flagship-img-${project.id}`}
                 transition={{ type: "spring", stiffness: 260, damping: 28 }}
-                className="relative h-[220px] sm:h-[250px] w-full bg-surface/20 overflow-hidden border-b border-surface"
+                className="relative aspect-[2/1] w-full bg-surface/20 overflow-hidden border-b border-surface"
               >
-                <Image
-                  src={project.coverImage}
-                  alt={project.title}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 560px"
-                  priority={index < 2}
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+                <ProjectCover id={project.id} poster={project.coverImage}/>
               </motion.div>
 
               {/* Card Body */}
@@ -500,7 +485,7 @@ export default function IndependentProjects() {
                   {project.environment}
                 </p>
 
-                <h3 className="text-xl sm:text-2xl font-bold tracking-tight uppercase text-foreground leading-snug">
+                <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground leading-snug">
                   {project.title}
                 </h3>
 
@@ -513,7 +498,7 @@ export default function IndependentProjects() {
                   {project.highlights.map((item) => (
                     <div
                       key={item.label}
-                      className="px-3 py-2 rounded-sm border border-surface bg-surface/15"
+                      className="min-w-0 px-3 py-2 rounded-sm border border-surface bg-surface/15"
                     >
                       <p className="text-[8px] font-mono uppercase tracking-[0.2em] text-muted">
                         {item.label}
@@ -526,7 +511,7 @@ export default function IndependentProjects() {
                 </div>
 
                 {/* Footer Controls */}
-                <div className="mt-6 pt-5 border-t border-surface flex items-center justify-between gap-4">
+                <div className="mt-6 pt-5 border-t border-surface flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-wrap gap-1.5">
                     {project.technologies.slice(0, 4).map((tech) => (
                       <span
@@ -538,27 +523,37 @@ export default function IndependentProjects() {
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
-                    <a
+                  <div className="flex flex-wrap items-center gap-3">
+                    {project.caseStudy ? (
+                      <a href={project.caseStudy+"?view=2d"} aria-label="Open report" className="relative z-20 px-3 py-2 border border-surface-strong rounded-md text-sm font-mono hover:bg-surface">Report</a>
+                    ) : <a
                       href={project.githubUrl}
                       target="_blank"
                       rel="noreferrer"
                       onClick={(e) => e.stopPropagation()}
                       aria-label={`Open ${project.title} on GitHub`}
-                      className="p-2 border border-surface rounded-sm text-muted hover:text-foreground hover:bg-surface/30 transition-colors"
+                      className="relative z-20 p-2 border border-surface rounded-sm text-muted hover:text-foreground hover:bg-surface/30 transition-colors"
                     >
                       <ExternalLink size={13} />
-                    </a>
-                    <span
-                      className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] font-semibold"
-                      style={{ color: "var(--accent-projects)" }}
-                    >
-                      Inspect ({project.labs.length} Labs)
-                      <ArrowRight
-                        size={13}
-                        className="transition-transform group-hover:translate-x-1"
-                      />
-                    </span>
+                    </a>}
+                    {project.caseStudy ? (
+                      <a href={project.caseStudy}
+                        className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest after:absolute after:inset-0 after:z-10"
+                        style={{ color: "var(--accent-projects)" }}>
+                        Explore labs <ArrowRight size={14} />
+                      </a>
+                    ) : (
+                      <span
+                        className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] font-semibold"
+                        style={{ color: "var(--accent-projects)" }}
+                      >
+                        Inspect ({project.labs.length} Labs)
+                        <ArrowRight
+                          size={13}
+                          className="transition-transform group-hover:translate-x-1"
+                        />
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>

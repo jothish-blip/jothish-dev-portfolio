@@ -6,6 +6,7 @@
 :root {
   color-scheme: light;
 
+  --accent-hero: #514bd0;
   --background: #ffffff;
   --foreground: #000000;
   --surface: #f5f7fb;
@@ -36,6 +37,7 @@
 html.dark {
   color-scheme: dark;
 
+  --accent-hero: #a4acff;
   --background: #000000;
   --foreground: #e2e8f0;
   --surface: rgba(255, 255, 255, 0.04);
@@ -119,45 +121,17 @@ body::before {
   border-color: var(--border);
 }
 
-/* ===== DYNAMIC SECTION-AWARE TEXT SELECTION ===== */
-
-/* Global Default (Hero Section) */
-::selection {
-  background: color-mix(in srgb, var(--accent-hero, #6366f1) 30%, transparent);
-  color: inherit;
+/* Keep selection readable on light surfaces and dark artwork. */
+:root *::selection, :root::selection {
+  background: #4338ca;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  text-shadow: none;
 }
-
-/* About Section */
-#about *::selection {
-  background: color-mix(in srgb, var(--accent-about) 30%, transparent);
-}
-
-/* Projects Section */
-#projects *::selection {
-  background: color-mix(in srgb, var(--accent-projects) 30%, transparent);
-}
-
-/* Skills Section */
-#skills *::selection {
-  background: color-mix(in srgb, var(--accent-skills) 30%, transparent);
-}
-
-/* Terminal Section */
-#terminal *::selection {
-  background: color-mix(in srgb, var(--accent-terminal) 30%, transparent);
-}
-
-/* Contact Section */
-#contact *::selection {
-  background: color-mix(in srgb, var(--accent-contact) 30%, transparent);
-}
-
-/* Code & Pre Blocks (Always uses Terminal Accent for hacker vibe) */
-code::selection,
-pre::selection,
-code *::selection,
-pre *::selection {
-  background: color-mix(in srgb, var(--accent-terminal) 40%, transparent);
+.dark *::selection, :root.dark::selection {
+  background: #99f6e4;
+  color: #101637;
+  -webkit-text-fill-color: #101637;
 }
 
 /* ===== ANIMATIONS ===== */

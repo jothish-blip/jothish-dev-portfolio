@@ -144,3 +144,32 @@
   .skills p { margin-top: 5px; }
   .cert img { width: 54px; }
 }
+
+.featured {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+  margin-bottom: 42px;
+}
+.featured a, .skills {
+  background: linear-gradient(120deg, #888aff10, transparent), var(--background);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: clamp(18px, 2.2vw, 30px);
+}
+.featured a:hover, .featured a:focus-visible { border-color: var(--ink); }
+.featured span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+  font: 600 11px ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.featured strong { display: block; margin: 12px 0 4px; font-size: 21px; letter-spacing: -.035em; font-weight: 550; }
+.featured p { color: var(--body); font-size: 14px; }
+.skills { align-self: start; }
+.sectionTitle { flex-wrap: wrap; }
+.sectionTitle span { white-space: nowrap; }
+.page :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }

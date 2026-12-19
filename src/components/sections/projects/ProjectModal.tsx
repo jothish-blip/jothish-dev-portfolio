@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { ProjectData, ChildProjectData } from "@/lib/projects/types";
 import { projects } from "@/lib/projects/projectData";
 import { X, ArrowLeft, ExternalLink, ArrowRight, ShieldAlert, Code2, Check, Clock, User, Briefcase } from "lucide-react";
-import Image from "next/image";
+import ProjectCover from "@/components/ui/ProjectCover";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
 import { motion, useScroll, useSpring } from "framer-motion";
@@ -191,15 +191,7 @@ export default function ProjectModal({ project, onClose }: Props) {
               className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.5/1] bg-surface/20 border-b border-surface overflow-hidden"
             >
               {coverImage ? (
-                <Image 
-                  src={coverImage} 
-                  alt={displayData.imageAlt || displayData.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 1200px"
-                  className="object-cover transition-transform duration-700 hover:scale-105"
-                  priority
-                  decoding="async"
-                />
+                <ProjectCover id={displayData.id} poster={coverImage}/>
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-muted/30">
                   <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[size:20px_20px]" />
@@ -359,7 +351,7 @@ export default function ProjectModal({ project, onClose }: Props) {
                         <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[size:16px_16px]"></div>
                         <h4 className="text-[9px] font-mono uppercase tracking-[0.24em] text-muted mb-4">Key Takeaway</h4>
                         <p className="text-[16px] md:text-[18px] font-semibold text-foreground leading-relaxed max-w-2xl mx-auto">
-                          "{displayData.outcome}"
+                          “{displayData.outcome}”
                         </p>
                       </motion.div>
                     )}

@@ -1,3 +1,4 @@
+import { courseUrl } from "@/lib/projects/courseRoutes";
 import { projects } from "@/lib/projects/projectData";
 import { independentProjects } from "@/lib/projects/independentProjects";
 import { googleSpecializations } from "@/components/sections/about/data";
@@ -35,10 +36,10 @@ export function portfolioIndex(labs: boolean) {
     ...profile,
     ...(labs ? independentProjects.map((p,i): Answer => ({
       title: p.title, topics: p.technologies.join(" ") + (i ? " incident investigation response evidence alert triage soc lab" : " hardening firewall ssh ubuntu lab"),
-      text: p.outcome, href: p.githubUrl, view: i ? "Replay" : "Network",
+      text: p.outcome, href: p.caseStudy ?? p.githubUrl, view: i ? "Replay" : "Network",
     })) : []),
     ...projects.map((p): Answer => ({
-      title: p.title, topics: [...p.technologies,...p.skills].join(" "), text: p.description, href: p.githubUrl, view: "Projects",
+      title: p.title, topics: [...p.technologies,...p.skills].join(" "), text: p.description, href: courseUrl(p.id), view: "Projects",
     })),
     ...googleSpecializations.map((c): Answer => ({
       title: c.title, topics: c.highlights.join(" "), text: c.professionalCertificate.overview, href: c.credlyBadge.badgeUrl, view: "Badges",

@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { courseUrl } from "@/lib/projects/courseRoutes";
+import { useState, useMemo } from "react";
 import { skillDomains } from "./data";
 import { Check, Search, FileText, Award } from "lucide-react";
 import SkillCard from "./SkillCard";
 import SkillChip from "./SkillChip";
 import { SkillItem } from "./types";
 import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
-import SkillOrbit3D from "@/components/ui/SkillOrbit3D";
+import SkillOrbit3D, {evidenceByDomain} from "@/components/ui/SkillOrbit3D";
 import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
 import { projects as caseStudyProjects } from "@/lib/projects/projectData";
 import { independentProjects } from "@/lib/projects/independentProjects";
@@ -37,7 +38,7 @@ const categorizeTech = (techs: SkillItem[]) => {
     }
   });
 
-  return Object.entries(categories).filter(([_, items]) => items.length > 0);
+  return Object.entries(categories).filter(([, items]) => items.length > 0);
 };
 
 export default function SkillsSection() {
@@ -68,60 +69,19 @@ export default function SkillsSection() {
     return categorizeTech(activeDomain.technologies);
   }, [activeDomain]);
 
-  // Keyboard Navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (document.activeElement?.tagName === "INPUT") return;
-      
-      const currentIndex = filteredDomains.findIndex(d => d.id === activeDomainId);
-      
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        if (currentIndex < filteredDomains.length - 1) {
-          setActiveDomainId(filteredDomains[currentIndex + 1].id);
-        }
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        if (currentIndex > 0) {
-          setActiveDomainId(filteredDomains[currentIndex - 1].id);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeDomainId, filteredDomains]);
-
   const totalSkills = useMemo(() => skillDomains.reduce((acc, domain) => acc + domain.coreSkills.length, 0), []);
   const totalTech = useMemo(() => skillDomains.reduce((acc, domain) => acc + domain.technologies.length, 0), []);
 
   const relatedProjects = useMemo(() => {
-    const activeTokens = [
-      ...activeDomain.coreSkills,
-      ...activeDomain.technologies.map((t) => t.name),
-    ].map((s) => s.toLowerCase());
-
-    const combined = [
-      ...independentProjects.map((p, idx) => ({
-        id: idx === 0 ? "09" : "10",
-        title: p.title,
-        href: "#independent-projects",
-        tag: `Flagship ${idx === 0 ? "09" : "10"}`,
-        tokens: [...p.skills, ...p.technologies].join(" ").toLowerCase(),
-      })),
-      ...caseStudyProjects.map((p) => ({
-        id: p.id,
-        title: p.title,
-        href: `/?project=${p.id}#projects`,
-        tag: `Case Study ${p.id}`,
-        tokens: [...p.skills, ...p.technologies].join(" ").toLowerCase(),
-      })),
-    ];
-
-    const matched = combined.filter((item) =>
-      activeTokens.some((tok) => item.tokens.includes(tok.split(" ")[0]))
-    );
-    return (matched.length > 0 ? matched : combined).slice(0, 4);
+    return evidenceByDomain[activeDomain.id][3].map(id=>{
+      if(id==="09"||id==="10"){
+        const p=independentProjects[Number(id)-9];
+        return {id,title:p.title,href:p.caseStudy!,tag:"Flagship"};
+      }
+      const p=caseStudyProjects.find(item=>item.id===id.split(".")[0])!;
+      const child=p.childProjects?.find(item=>item.id===id);
+      return {id,title:child?.title??p.title,href:courseUrl(id),tag:id};
+    });
   }, [activeDomain]);
 
   const visibleMobileDomains = showAllMobile 
@@ -160,7 +120,7 @@ export default function SkillsSection() {
             <CyberScrambleText text="// Technical Expertise" />
           </p>
 
-          <h2 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] text-foreground uppercase">
+          <h2 className="text-3xl md:text-5xl font-medium tracking-tight leading-[1.1] text-foreground">
             Explore how I design, <br />
             <span className="text-muted italic font-light">secure and automate systems.</span>
           </h2>
@@ -179,6 +139,10 @@ export default function SkillsSection() {
           />
         </div>
       </header>
+      <SkillOrbit3D activeDomainId={activeDomainId} onSelectDomain={id=>{
+        setSearchQuery(""); setActiveDomainId(id); setExpandedId(id);
+        if(skillDomains.findIndex(d=>d.id===id)>=INITIAL_DOMAINS_MOBILE)setShowAllMobile(true);
+      }}/>
 
       {/* ========================================== */}
       {/* MOBILE LAYOUT (ACCORDION + QUICK PILLS)    */}
@@ -192,7 +156,7 @@ export default function SkillsSection() {
                 key={dom.id}
                 type="button"
                 suppressHydrationWarning
-                onClick={() => setExpandedId(activeMob ? null : dom.id)}
+                onClick={() => {setExpandedId(activeMob ? null : dom.id);setActiveDomainId(dom.id);if(idx>=INITIAL_DOMAINS_MOBILE)setShowAllMobile(true)}}
                 className={`px-2.5 py-1 rounded-sm font-mono text-[9px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
                   activeMob
                     ? "border-[var(--accent-skills)] text-[var(--accent-skills)] bg-surface/30 font-semibold"
@@ -210,7 +174,7 @@ export default function SkillsSection() {
             <SkillCard 
               domain={domain}
               isExpanded={expandedId === domain.id}
-              onToggle={() => setExpandedId(prev => prev === domain.id ? null : domain.id)}
+              onToggle={() => {setActiveDomainId(domain.id);setExpandedId(prev => prev === domain.id ? null : domain.id)}}
             />
           </div>
         ))}
@@ -247,7 +211,14 @@ export default function SkillsSection() {
             />
           </div>
 
-          <div className="flex-1 overflow-y-auto doc-scrollbar pr-2 space-y-1 pb-10">
+          <div onKeyDown={e=>{
+            if(!["ArrowDown","ArrowUp"].includes(e.key))return;
+            e.preventDefault();
+            const options=Array.from(e.currentTarget.querySelectorAll("button"));
+            const i=options.indexOf(e.target as HTMLButtonElement);
+            const target=options[i+(e.key==="ArrowDown"?1:-1)];
+            target?.focus();target?.click()
+          }} className="flex-1 overflow-y-auto doc-scrollbar pr-2 space-y-1 pb-10">
             <div className="text-[9px] font-mono uppercase tracking-[0.24em] text-muted mb-4 pl-2 font-bold">
               Explorer
             </div>
@@ -277,7 +248,7 @@ export default function SkillsSection() {
                       )}
                     </span>
                     
-                    <span className="font-mono text-[10px] text-muted/50">
+                    <span className="shrink-0 whitespace-nowrap tabular-nums font-mono text-[10px] text-muted/50">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     
@@ -294,10 +265,6 @@ export default function SkillsSection() {
             )}
           </div>
 
-          <SkillOrbit3D
-            activeDomainId={activeDomainId}
-            onSelectDomain={(id) => setActiveDomainId(id)}
-          />
         </div>
 
         {/* RIGHT PANEL (Documentation Style) */}

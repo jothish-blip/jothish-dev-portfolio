@@ -1,3 +1,5 @@
+import ProjectCover from "@/components/ui/ProjectCover";
+import { courseUrl } from "@/lib/projects/courseRoutes";
 import Image from "next/image";
 import { useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Fingerprint, FlipHorizontal } from "lucide-react";
@@ -8,12 +10,12 @@ import type { View } from "./Launcher";
 import s from "./Center.module.css";
 
 const cases = projects.map(p => ({
-  title: p.title, image: p.images?.cover, label: p.category, summary: p.description,
-  tags: p.skills, url: p.githubUrl,
+  id:p.id,title: p.title, image: p.images?.cover, label: p.category, summary: p.description,
+  tags: p.skills, url: courseUrl(p.id),
 }));
 const builds = independentProjects.map(p => ({
-  title: p.title, image: p.coverImage, label: p.category, summary: p.outcome,
-  tags: p.technologies, url: p.githubUrl,
+  id:p.id,title: p.title, image: p.coverImage, label: p.category, summary: p.outcome,
+  tags: p.technologies, url: p.caseStudy ?? p.githubUrl,
 }));
 const badges = googleSpecializations.map(p => ({
   title: p.title, image: p.credlyBadge.image, label: p.provider + " / " + p.credlyBadge.issuedDate,
@@ -29,7 +31,7 @@ const identity = [{
 export default function Collection({ view, labs }: { view: View; labs: boolean }) {
   const gallery = view === "Projects";
   const badge = view === "Badges";
-  const cards = gallery ? (labs ? [...cases, ...builds] : cases) : badge ? badges : identity;
+  const cards: Array<(typeof cases)[number] | (typeof identity)[number]> = gallery ? (labs ? [...cases, ...builds] : cases) : badge ? badges : identity;
   const [index, setIndex] = useState(0);
   const [back, setBack] = useState(false);
   const [angle, setAngle] = useState(-9);
@@ -45,7 +47,7 @@ export default function Collection({ view, labs }: { view: View; labs: boolean }
         {gallery && [-1,1].map(offset => {
           const neighbor = cards[(cards.indexOf(current) + cards.length + offset) % cards.length];
           return <button className={s.neighbor} key={offset} onClick={() => change(offset)} aria-label={"Show " + neighbor.title}>
-            {neighbor.image && <Image src={neighbor.image} fill sizes="240px" alt="" className="object-cover" />}
+            {"id" in neighbor && neighbor.image ? <ProjectCover id={neighbor.id} poster={neighbor.image} active={false}/> : neighbor.image && <Image src={neighbor.image} fill sizes="240px" alt="" className="object-cover" />}
           </button>;
         })}
         <button type="button" key={current.title} className={s.card} data-gallery={gallery} aria-label="Flip card" aria-pressed={back}
@@ -54,7 +56,7 @@ export default function Collection({ view, labs }: { view: View; labs: boolean }
           <span className={s.front}>
             <span className={s.label}>{current.label}</span>
             <span className={s.art}>
-              {current.image && <Image src={current.image} alt="" fill sizes="(max-width: 600px) 75vw, 420px"
+              {"id" in current && current.image ? <ProjectCover id={current.id} poster={current.image} active={!back}/> : current.image && <Image src={current.image} alt="" fill sizes="(max-width: 600px) 75vw, 420px"
                 className={badge ? "object-contain p-2" : gallery ? "object-contain bg-slate-950/50" : "object-cover object-center"} />}
             </span>
             <strong>{current.title}</strong>

@@ -155,7 +155,7 @@ const LAB_PROJECTS = [
     title: "Linux Host-Based SOC Investigation",
     stack: "Ubuntu, Bash, auditd, UFW",
     icon: TerminalIcon,
-    url: "https://github.com/jothish-blip/cybersecurity-portfolio/tree/main/10%20-%20Linux%20Host-Based%20SOC%20Investigation",
+    url: "/projects/linux-soc-investigation",
     bullets: [
       "Distinguished 12 failed or closed SSH events from 7 valid logins and identified 3 HTTP reconnaissance paths.",
       "Contained an unauthorized TCP listener and documented indicators of compromise (IOCs) in a SOC L1 report.",
@@ -246,7 +246,7 @@ function Profile() {
         <h1>Jothish <em>Gandham</em></h1>
         <p className={styles.role}>SOC Analyst L1 <span>/</span> Junior Security Analyst</p>
         <p className={styles.summary}>
-          I’m a third-year B.Tech student. Across four security labs, I’ve monitored Windows and Linux systems, triaged alerts and investigated incidents. In a phishing simulation, I reviewed a malicious attachment, updated ticket A-2703 and escalated it to a Tier 2 analyst.
+          I’m a third-year B.Tech student investigating Windows and Linux alerts. In a phishing simulation, I reviewed a malicious attachment, documented the evidence in ticket A-2703 and escalated it to Tier 2.
         </p>
         <div className={styles.social}>
           <a href="https://www.linkedin.com/in/jothish-gandham-5b90b334a" target="_blank" rel="noreferrer"><LinkedinIcon size={15} />LinkedIn <ArrowUpRight size={13} /></a>
@@ -287,7 +287,7 @@ function LabExperience() {
             <h3>{title}</h3>
             <p className={styles.stack}>{stack}</p>
             <ul>{bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul>
-            {url && <a href={url} target="_blank" rel="noreferrer" className={styles.evidence}>View investigation on GitHub <ExternalLink size={14} /></a>}
+            {url && <a href={url} className={styles.evidence}>Read the investigation <ExternalLink size={14} /></a>}
           </div>
         </article>
       ))}
@@ -321,6 +321,18 @@ export default function ResumePage() {
           {["Labs", "Skills", "Certifications", "Education"].map(label =>
             <a key={label} href={`#resume-${label.toLowerCase()}`}>{label}</a>)}
         </nav>
+        <section className={styles.featured} aria-label="Featured investigations">
+          <Link href="/projects/linux-server-hardening">
+            <span>01 / Prevention <ArrowUpRight size={16}/></span>
+            <strong>Linux server hardening</strong>
+            <p>SSH keys, firewall rules and access checks</p>
+          </Link>
+          <Link href="/projects/linux-soc-investigation">
+            <span>02 / Response <ArrowUpRight size={16}/></span>
+            <strong>Linux host investigation</strong>
+            <p>From an unexpected listener to containment</p>
+          </Link>
+        </section>
         <div className={styles.columns}>
           <LabExperience />
           <section id="resume-skills" className={styles.skills}>

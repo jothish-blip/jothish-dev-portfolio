@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
+import React, { useState } from 'react';
+import policy from "../policy.module.css";
+import PolicyReader, { SectionLink } from "../PolicyReader";
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  ArrowLeft, ShieldCheck, Lock, Database, Globe, CheckCircle2, 
+  ShieldCheck, Lock, Database, Globe, CheckCircle2,
   Scale, Clock, Mail, User, Info, Server, Activity, ChevronDown, 
-  Link as LinkIcon, AlertTriangle, XCircle, Shield
+  AlertTriangle, XCircle, Shield
 } from 'lucide-react';
 
 const sections = [
@@ -26,194 +26,9 @@ const sections = [
 ];
 
 export default function PrivacyPolicy() {
-  const router = useRouter();
-  const [activeSection, setActiveSection] = useState<string>(sections[0].id);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [securityExpanded, setSecurityExpanded] = useState(false);
-  const [copiedLink, setCopiedLink] = useState<string | null>(null);
-
-  // Reading Progress Bar
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
-
-  // Sidebar Progress Logic
-  const activeIndex = sections.findIndex(s => s.id === activeSection);
-
-  // Scrollspy logic
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-20% 0px -80% 0px' }
-    );
-
-    sections.forEach((sec) => {
-      const element = document.getElementById(sec.id);
-      if (element) observer.observe(element);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  // Copy Link Function
-  const handleCopyLink = (id: string) => {
-    const url = `${window.location.origin}${window.location.pathname}#${id}`;
-    navigator.clipboard.writeText(url);
-    setCopiedLink(id);
-    setTimeout(() => setCopiedLink(null), 2000);
-  };
-
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const yOffset = -120;
-      const y = el.getBoundingClientRect().top + window.scrollY + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-    setMobileMenuOpen(false);
-  };
-
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans pb-12 relative selection:bg-emerald-500/30">
-      
-      {/* Reading Progress Bar */}
-      <motion.div 
-        className="fixed top-0 left-0 right-0 h-1.5 z-50 origin-left bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"
-        style={{ scaleX }}
-      />
-
-      {/* --- RADIOLUCENT (X-RAY) BACKGROUND EFFECT --- */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 z-0 pointer-events-none flex items-center justify-center overflow-hidden w-full h-[600px]">
-        <div className="w-[300px] h-[150px] md:w-[700px] md:h-[300px] blur-[100px] rounded-[100%] opacity-10 bg-emerald-500 mix-blend-screen"></div>
-        <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[size:16px_16px]"></div>
-      </div>
-
-      {/* Top Navigation / Back */}
-      <div className="max-w-[1400px] mx-auto px-6 pt-12 pb-6 relative z-10">
-        <button 
-          onClick={() => { if (window.history.length > 1) router.back(); else router.push('/'); }}
-          className="font-mono text-[11px] uppercase tracking-widest text-muted hover:text-foreground inline-flex items-center gap-2 transition-colors border border-surface bg-surface/30 px-4 py-2 rounded-sm hover:bg-surface focus:outline-none focus:ring-2 focus:ring-emerald-500/50 cursor-pointer"
-        >
-          <ArrowLeft size={14} /> Back to Portfolio
-        </button>
-      </div>
-
-      <div className="max-w-[1400px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 relative items-start z-10">
-        
-        {/* Desktop Sidebar (Progress Style) */}
-        <aside className="hidden lg:block lg:col-span-3 sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto no-scrollbar">
-          <nav className="flex flex-col font-mono text-[11px] uppercase tracking-widest relative pb-10">
-            <h3 className="text-foreground font-bold mb-6 flex items-center gap-2 tracking-[0.24em]">
-              <ShieldCheck size={16} className="text-emerald-500" /> Document Index
-            </h3>
-            
-            <div className="absolute left-[7px] top-[45px] bottom-[40px] w-px bg-surface z-0" />
-            
-            <ul className="space-y-4 relative z-10">
-              {sections.map((section, idx) => {
-                const isPast = idx < activeIndex;
-                const isActive = idx === activeIndex;
-                
-                return (
-                  <li key={section.id}>
-                    <button 
-                      onClick={() => scrollToSection(section.id)}
-                      className={`flex items-center gap-4 text-left transition-colors duration-300 focus:outline-none ${isActive ? 'text-foreground font-semibold' : isPast ? 'text-muted' : 'text-muted/50 hover:text-foreground'}`}
-                      aria-current={isActive ? "page" : undefined}
-                    >
-                      <span className={`flex items-center justify-center w-[15px] h-[15px] shrink-0 bg-background transition-colors ${isActive ? 'text-emerald-500' : isPast ? 'text-emerald-500' : 'text-surface-strong'}`}>
-                        {isPast ? <CheckCircle2 size={14} /> : isActive ? <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" /> : <span className="w-1.5 h-1.5 rounded-full border border-current" />}
-                      </span>
-                      <span className="truncate">{section.title.split('. ')[1]}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </aside>
-
-        {/* Main Content */}
-        <main className="lg:col-span-9 space-y-16">
-          
-          {/* Mobile Jump Menu */}
-          <div className="lg:hidden sticky top-4 z-40 mb-8">
-            <button 
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="w-full bg-background/95 backdrop-blur-md border border-surface shadow-lg rounded-md p-4 flex items-center justify-between text-[12px] font-mono uppercase tracking-widest text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
-            >
-              <span className="flex items-center gap-2"><ShieldCheck size={14} className="text-emerald-500"/> Jump to Section</span>
-              <ChevronDown size={16} className={`transition-transform duration-300 ${mobileMenuOpen ? "rotate-180" : ""}`} />
-            </button>
-            <AnimatePresence>
-              {mobileMenuOpen && (
-                <motion.div 
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="absolute top-full left-0 right-0 mt-2 bg-background border border-surface rounded-md shadow-2xl overflow-hidden max-h-[60vh] overflow-y-auto z-50"
-                >
-                  {sections.map(sec => (
-                    <button 
-                      key={sec.id}
-                      onClick={() => scrollToSection(sec.id)}
-                      className="w-full text-left p-4 border-b border-surface text-[12px] font-mono uppercase tracking-widest hover:bg-surface/30 text-muted hover:text-foreground transition-colors"
-                    >
-                      {sec.title}
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Hero Section */}
-          <header className="mb-16">
-            <motion.h1 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground mb-4 uppercase leading-[1.1]"
-            >
-              Privacy & Data <br />
-              <span className="text-muted italic font-light">Protection Policy.</span>
-            </motion.h1>
-            
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="flex flex-wrap items-center gap-3 mt-8 font-mono text-[10px] sm:text-[11px] uppercase tracking-widest"
-            >
-              <span className="px-3 py-1.5 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 rounded-sm font-semibold flex items-center gap-2">
-                Privacy-First Design
-              </span>
-              <span className="px-3 py-1.5 bg-surface/30 text-muted border border-surface rounded-sm">GDPR Principles</span>
-              <span className="px-3 py-1.5 bg-surface/30 text-muted border border-surface rounded-sm">DPDP Principles</span>
-            </motion.div>
-
-            <motion.div 
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}
-              className="flex flex-wrap gap-6 mt-8 pt-6 border-t border-surface text-[11px] font-mono text-muted uppercase tracking-widest"
-            >
-              <div className="flex flex-col gap-1">
-                <span className="text-foreground/50">Version</span>
-                <span className="text-foreground font-semibold">2.2</span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-foreground/50">Published</span>
-                <span className="text-foreground font-semibold">20 August 2026</span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-foreground/50">Last Reviewed</span>
-                <span className="text-emerald-500 font-semibold flex items-center gap-1.5"><span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"/> 20 August 2026</span>
-              </div>
-            </motion.div>
-          </header>
+    <PolicyReader slug="privacy-policy" sections={sections} overview={<>
 
           {/* Privacy at a Glance Summary Card */}
           <div className="border border-surface bg-surface/10 rounded-xl p-8 shadow-sm relative overflow-hidden">
@@ -307,15 +122,11 @@ export default function PrivacyPolicy() {
           <div className="h-px w-full bg-surface my-12" />
 
           {/* MAIN LEGAL SECTIONS */}
-          <div className="space-y-24 text-muted leading-[1.8] text-[15px] md:text-[16px]">
-            
-            {/* 1. Data Controller */}
+        </>}>
             <section id="data-controller" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <User size={18} className="text-blue-500" /> 1. Data Controller
-                <button onClick={() => handleCopyLink('data-controller')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50" aria-label="Copy link to section">
-                  {copiedLink === 'data-controller' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="data-controller" />
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-8 gap-x-12 bg-surface/5 border border-surface p-8 rounded-md">
                 <div><span className="block text-[10px] font-mono text-muted uppercase tracking-widest mb-2">Full Name</span><span className="text-[16px] text-foreground font-medium">Jothish Gandham</span></div>
@@ -353,11 +164,9 @@ export default function PrivacyPolicy() {
 
             {/* 2. Information We Collect */}
             <section id="information-collected" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Database size={18} className="text-blue-500" /> 2. Information We Collect
-                <button onClick={() => handleCopyLink('information-collected')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'information-collected' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="information-collected" />
               </h2>
               <div className="overflow-x-auto border border-surface rounded-md">
                 <table className="w-full text-left text-[14px] border-collapse bg-background min-w-[600px]">
@@ -395,11 +204,9 @@ export default function PrivacyPolicy() {
 
             {/* 3. Legal Basis */}
             <section id="legal-basis" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Scale size={18} className="text-purple-500" /> 3. Legal Basis for Processing
-                <button onClick={() => handleCopyLink('legal-basis')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'legal-basis' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="legal-basis" />
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="bg-surface/5 border border-surface p-8 rounded-md transition-colors hover:border-surface-strong">
@@ -417,11 +224,9 @@ export default function PrivacyPolicy() {
 
             {/* 4. How Information Is Used */}
             <section id="usage" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Activity size={18} className="text-blue-500" /> 4. How Your Information Is Used
-                <button onClick={() => handleCopyLink('usage')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'usage' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="usage" />
               </h2>
               <div className="space-y-6">
                 <p>All telemetry and operational data collected is utilized exclusively for internal analytics, active threat monitoring, and maintaining the structural health of this web environment.</p>
@@ -433,11 +238,9 @@ export default function PrivacyPolicy() {
 
             {/* 5. Cookies */}
             <section id="cookies" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Globe size={18} className="text-amber-500" /> 5. Cookies & Similar Technologies
-                <button onClick={() => handleCopyLink('cookies')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'cookies' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="cookies" />
               </h2>
               <div className="space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-6 bg-surface/5 border border-surface rounded-md gap-4">
@@ -459,11 +262,9 @@ export default function PrivacyPolicy() {
 
             {/* 6. Third-Party Processors */}
             <section id="third-parties" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Server size={18} className="text-blue-500" /> 6. Third-Party Processors
-                <button onClick={() => handleCopyLink('third-parties')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'third-parties' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="third-parties" />
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <div className="p-6 border border-surface bg-surface/5 rounded-md text-center hover:border-surface-strong transition-colors">
@@ -483,11 +284,9 @@ export default function PrivacyPolicy() {
 
             {/* 7. International Transfers */}
             <section id="international" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Globe size={18} className="text-blue-500" /> 7. International Transfers
-                <button onClick={() => handleCopyLink('international')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'international' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="international" />
               </h2>
               <div className="p-6 md:p-8 bg-surface/10 border border-surface rounded-xl">
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground font-bold mb-4 flex items-center gap-2">
@@ -500,11 +299,9 @@ export default function PrivacyPolicy() {
 
             {/* 8. Data Retention */}
             <section id="retention" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Clock size={18} className="text-amber-500" /> 8. Data Retention
-                <button onClick={() => handleCopyLink('retention')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'retention' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="retention" />
               </h2>
               <div className="bg-background border border-surface rounded-md overflow-hidden">
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 border-b border-surface gap-3">
@@ -528,11 +325,9 @@ export default function PrivacyPolicy() {
 
             {/* 9. Expandable Details for Security Measures */}
             <section id="security" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <ShieldCheck size={18} className="text-emerald-500" /> 9. Security Architecture
-                <button onClick={() => handleCopyLink('security')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'security' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="security" />
               </h2>
               
               <div className="border border-surface rounded-md bg-surface/5 overflow-hidden">
@@ -570,11 +365,9 @@ export default function PrivacyPolicy() {
 
             {/* 10. Your Privacy Rights */}
             <section id="rights" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Lock size={18} className="text-purple-500" /> 10. Your Privacy Rights
-                <button onClick={() => handleCopyLink('rights')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'rights' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="rights" />
               </h2>
               <p className="mb-8">Depending on your jurisdiction, you retain full operational rights over your personal data submitted to this infrastructure:</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center mb-10">
@@ -587,22 +380,18 @@ export default function PrivacyPolicy() {
 
             {/* 11. Children's Privacy */}
             <section id="children" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Info size={18} className="text-blue-500" /> 11. Children&apos;s Privacy
-                <button onClick={() => handleCopyLink('children')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'children' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="children" />
               </h2>
               <p>This technical portfolio is strictly intended for professionals and is not directed toward children under the applicable minimum age in their jurisdiction. Personal information is not knowingly collected from minors.</p>
             </section>
 
             {/* 12. Updates & Action Buttons */}
             <section id="updates-contact" className="scroll-mt-32 relative group outline-none" tabIndex={-1}>
-              <h2 className="text-[13px] font-mono uppercase tracking-[0.24em] text-foreground border-b border-surface pb-4 mb-8 flex items-center gap-3">
+              <h2 className={policy.heading}>
                 <Mail size={18} className="text-blue-500" /> 12. Updates & Contact
-                <button onClick={() => handleCopyLink('updates-contact')} className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto text-muted hover:text-foreground focus:opacity-100 outline-none p-1 rounded-sm focus:ring-2 focus:ring-emerald-500/50">
-                  {copiedLink === 'updates-contact' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <LinkIcon size={16} />}
-                </button>
+                <SectionLink id="updates-contact" />
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
                 <div>
@@ -637,10 +426,6 @@ export default function PrivacyPolicy() {
                 </a>
               </div>
             </section>
-
-          </div>
-        </main>
-      </div>
-    </div>
+    </PolicyReader>
   );
 }

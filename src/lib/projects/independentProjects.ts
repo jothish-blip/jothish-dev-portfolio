@@ -14,6 +14,7 @@ export interface IndependentProject {
   status: string;
   category: string;
   coverImage: string;
+  caseStudy?: string;
   githubUrl: string;
   readmeUrl: string;
   technologies: string[];
@@ -31,6 +32,7 @@ const REPO_BLOB = "https://github.com/jothish-blip/cybersecurity-portfolio/blob/
 export const independentProjects: IndependentProject[] = [
   {
     id: "linux-server-hardening",
+    caseStudy: "/projects/linux-server-hardening",
     badge: "Flagship 01",
     title: "Linux Server Administration & Security Hardening",
     description:
@@ -60,7 +62,7 @@ export const independentProjects: IndependentProject[] = [
     whatWorkedOn:
       "Provisioned role-based groups (secops, sysadmin, auditors), SGID workspaces, POSIX ACLs, hardened sshd_config.d, subnet-scoped UFW rules, disabled cups/avahi listeners, deployed auditd watches, and built reusable Bash health, log, and backup scripts.",
     outcome:
-      "Delivered a hardened Ubuntu server verified live against a Kali Linux remote client across seven documented labs with 34 captured evidence screenshots.",
+      "Delivered a hardened Ubuntu server verified live against a Kali Linux remote client across seven documented labs with 39 captured evidence screenshots.",
     labs: [
       {
         code: "Lab 00",
@@ -108,6 +110,7 @@ export const independentProjects: IndependentProject[] = [
   },
   {
     id: "linux-soc-investigation",
+    caseStudy: "/projects/linux-soc-investigation",
     badge: "Flagship 02",
     title: "Linux Host-Based SOC Investigation",
     description:
@@ -178,3 +181,8 @@ export const independentProjects: IndependentProject[] = [
     ],
   },
 ];
+
+export function flagshipLabUrl(lab: IndependentLabItem) {
+  const project = independentProjects.find(item => item.labs.includes(lab));
+  return project?.caseStudy ? project.caseStudy + "#lab-" + lab.code.slice(-2) : lab.url;
+}

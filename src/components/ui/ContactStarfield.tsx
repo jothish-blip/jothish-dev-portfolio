@@ -51,7 +51,7 @@ export default function ContactStarfield({ className = "" }: { className?: strin
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = rect.width || 900;
       height = rect.height || 520;
       canvas.width = Math.round(width * dpr);
@@ -133,7 +133,7 @@ export default function ContactStarfield({ className = "" }: { className?: strin
       }
     };
 
-    const stop = visibleAnimation(canvas, render, resize, updateTheme, handleMove);
+    const stop = visibleAnimation(canvas, render, resize, updateTheme, handleMove, 2200);
     window.addEventListener("mouseleave", handleLeave);
     return () => {
       stop();

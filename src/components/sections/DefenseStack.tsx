@@ -2,9 +2,9 @@
 
 import { Launcher } from "@/components/soc/Launcher";
 import { useEffect, useRef, useState } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
+import { useInView } from "framer-motion";
 import { ArrowUpRight, Layers, RotateCcw, RotateCw, ShieldCheck } from "lucide-react";
-import { independentProjects } from "@/lib/projects/independentProjects";
+import { independentProjects, flagshipLabUrl } from "@/lib/projects/independentProjects";
 import AttackMap from "@/components/ui/AttackMap";
 import styles from "./DefenseStack.module.css";
 
@@ -29,38 +29,61 @@ const layers = [
 const rate = 343_823_407 / (90 * 86400);
 const format = new Intl.NumberFormat("en-US");
 
+function tabStart() {
+  const key = "portfolio.defense.started";
+  const now = performance.timeOrigin;
+  try {
+    const previous = Number(sessionStorage.getItem(key));
+    if (previous > 0 && previous <= now) return previous;
+    sessionStorage.setItem(key, String(now));
+  } catch {
+    // Storage may be disabled in private browsing.
+  }
+  return now;
+}
+
 function VisitEstimate() {
   const output = useRef<HTMLSpanElement>(null);
   const visible = useInView(output);
-  const reduced = useReducedMotion();
+  const start = useRef(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (!visible || paused || reduced) return;
+    start.current ||= tabStart();
+    if (!visible || paused) return;
     const update = () => {
       if (output.current && !document.hidden) {
-        output.current.textContent = format.format(Math.floor(performance.now() * rate / 1000));
+        output.current.textContent = format.format(Math.floor(Math.max(0, Date.now() - start.current) * rate / 1000));
       }
     };
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, [visible, paused, reduced]);
+    let timer: number | undefined;
+    const sync = () => {
+      window.clearInterval(timer);
+      if (!document.hidden) {
+        update();
+        timer = window.setInterval(update, 1000);
+      }
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [visible, paused]);
 
   return (
     <div>
       <p className="font-mono text-[10px] uppercase tracking-[0.19em] text-[var(--danger)]">
-        Global estimate · {reduced ? "per minute" : "since page load"}
+        Global estimate · since this tab opened
       </p>
       <div className="my-3 flex flex-wrap items-center gap-4">
-        <span ref={output} className="text-6xl sm:text-7xl font-semibold tracking-tighter tabular-nums">
-          {reduced ? format.format(Math.round(rate * 60)) : "—"}
+        <span ref={output} className="text-[clamp(2rem,9vw,4rem)] whitespace-nowrap font-semibold tracking-tighter tabular-nums">
+          —
         </span>
-        {!reduced && (
           <button type="button" className={styles.control} onClick={() => setPaused(!paused)}>
             {paused ? "Resume" : "Pause"}
           </button>
-        )}
       </div>
       <h2 id="defense-title" className="text-2xl font-semibold tracking-tight">Web attacks blocked</h2>
       <p className="mt-3 max-w-md text-sm leading-6 text-muted">
@@ -145,7 +168,7 @@ export default function DefenseStack() {
             </div>
             <div className="p-5" aria-live="polite">
               <p className="text-sm leading-6 text-muted min-h-12">{layer.detail}</p>
-              <a className={styles.link + " mt-3"} href={layer.lab.url} target="_blank" rel="noopener noreferrer">
+              <a className={styles.link + " mt-3"} href={flagshipLabUrl(layer.lab)} target="_blank" rel="noopener noreferrer">
                 View lab evidence <ArrowUpRight size={14} />
               </a>
             </div>

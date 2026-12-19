@@ -1,0 +1,95 @@
+.route {
+  background:
+    radial-gradient(ellipse at 85% 125%, #522946, transparent 62%), #0b1327;
+  color: white;
+  padding: 22px clamp(16px, 4vw, 32px);
+  border-radius: 16px 16px 0 0;
+}
+.route ol {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  isolation: isolate;
+}
+.route ol:before,
+.route ol:after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: #ffffff35;
+  z-index: -1;
+}
+.route ol:after {
+  background: linear-gradient(90deg, #97ccff, #feacbe);
+  transform: scaleX(var(--at));
+  transform-origin: left;
+}
+.route li {
+  width: 19%;
+  text-align: center;
+}
+.route button {
+  display: inline-grid;
+  justify-items: center;
+  gap: 9px;
+  font: 12px monospace;
+  color: #fed4de;
+}
+.route button:disabled {
+  color: #a7afc4;
+}
+.route button[aria-current] {
+  color: white;
+}
+.route span {
+  display: grid;
+  place-items: center;
+  background: #121e37;
+  border: 1px solid #556178;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+}
+.route [aria-current] span {
+  background: #ffe2ea;
+  color: #49182c;
+  border-color: #ffdae4;
+  box-shadow: 0 0 24px #ffafd845;
+}
+.route button:not(:disabled):hover span {
+  border-color: #ffb6cd;
+}
+.review {
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 16px;
+  line-height: 1.65;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.review summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.review p {
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route ol:after {
+    transition: transform 0.42s ease;
+  }
+  .route [aria-current] span {
+    animation: receive 0.45s ease-out;
+  }
+  @keyframes receive {
+    from {
+      transform: translateY(-6px);
+      opacity: 0.4;
+    }
+  }
+}

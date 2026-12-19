@@ -14,12 +14,12 @@ import {
   Lock
 } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
-import { useState, useEffect } from 'react';
 import MagneticButton from '@/components/ui/MagneticButton';
 import AnimatedGradientLine from '@/components/ui/AnimatedGradientLine';
 
 const SECTIONS = [
   { name: 'Overview', href: '/' },
+  { name: 'Defense', href: '/#defense' },
   { name: 'About', href: '/about' },
   { name: 'Flagship Builds', href: '/#independent-projects' },
   { name: 'Case Files', href: '/#projects' },
@@ -29,6 +29,7 @@ const SECTIONS = [
 ];
 
 const RESOURCES = [
+  { name: 'Certificates', href: '/#credentials', icon: Shield, external: false },
   { name: 'Resume', href: '/resume', icon: FileText, external: false },
   { name: 'GitHub', href: 'https://github.com/jothish-blip', icon: FaGithub, external: true },
   { name: 'LinkedIn', href: 'https://www.linkedin.com/in/jothish-gandham-5b90b334a/', icon: FaLinkedin, external: true },
@@ -46,26 +47,9 @@ const LEGAL = [
 export default function Footer() {
   const pathname = usePathname();
   
-  const [buildInfo, setBuildInfo] = useState({
-    version: 'v2.4.0-stable',
-    updated: new Date().toISOString().split('T')[0],
-    env: 'production',
-    api: 'operational',
-    db: 'operational'
-  });
-
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   };
-
-  useEffect(() => {
-    fetch('/api/telemetry', { method: 'POST', body: JSON.stringify({ type: 'ping' }) })
-      .then(res => {
-        if(res.ok) setBuildInfo(prev => ({ ...prev, api: 'operational', db: 'operational' }));
-        else setBuildInfo(prev => ({ ...prev, api: 'degraded' }));
-      })
-      .catch(() => setBuildInfo(prev => ({ ...prev, api: 'offline' })));
-  }, []);
 
   return (
     <footer className="w-full border-t border-surface bg-background relative z-10 overflow-hidden">
@@ -92,22 +76,23 @@ export default function Footer() {
           {/* SECTION 1: Brand */}
           <div className="lg:col-span-4 space-y-6">
             <Link href="/" className="inline-flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-sm bg-surface/50 border border-surface flex items-center justify-center text-foreground font-mono font-bold text-lg group-hover:border-foreground/30 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-surface flex items-center justify-center text-foreground font-mono font-bold text-lg group-hover:border-foreground/30 transition-colors">
                 JG
               </div>
               <div className="flex flex-col">
                 <span className="text-sm font-semibold tracking-tight text-foreground uppercase">Jothish Gandham</span>
-                <span className="text-[10px] font-mono text-muted uppercase tracking-[0.2em]">SOC Analyst L1</span>
+                <span className="text-[10px] font-mono text-muted uppercase tracking-[0.2em]">Security operations</span>
               </div>
             </Link>
             <p className="text-[13px] leading-relaxed text-muted max-w-sm">
-              Securing Linux hosts, engineering SIEM detections, and documenting practical Tier-1 SOC investigations.
+              I document Linux hardening and security investigations, from the first alert to the incident report.
             </p>
+            <Link href="/contact" className="inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-medium text-[var(--accent-hero)] hover:text-foreground">Get in touch <ArrowUpRight size={16}/></Link>
             <div className="flex flex-wrap gap-2 pt-1">
-              <span className="font-mono text-[8px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-sm border border-surface bg-surface/20 text-muted flex items-center gap-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-sm border border-surface bg-surface/20 text-muted flex items-center gap-1.5">
                 <Shield size={10} className="text-emerald-500" /> TLS 1.3 · HSTS
               </span>
-              <span className="font-mono text-[8px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-sm border border-surface bg-surface/20 text-muted flex items-center gap-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-sm border border-surface bg-surface/20 text-muted flex items-center gap-1.5">
                 <Activity size={10} className="text-sky-500" /> CSP Enforced
               </span>
             </div>
@@ -123,7 +108,7 @@ export default function Footer() {
                 <li key={item.name}>
                   <Link 
                     href={item.href}
-                    className="text-[13px] text-muted hover:text-foreground transition-colors inline-flex items-center gap-2 group"
+                    className="text-sm text-muted hover:text-foreground transition-colors inline-flex items-center gap-2 group"
                   >
                     <span className="w-1 h-1 rounded-full bg-surface group-hover:bg-foreground transition-colors" />
                     {item.name}
@@ -145,7 +130,7 @@ export default function Footer() {
                     href={item.href}
                     target={item.external ? "_blank" : undefined}
                     rel={item.external ? "noreferrer" : undefined}
-                    className="text-[13px] text-muted hover:text-foreground transition-colors inline-flex items-center gap-2 group"
+                    className="text-sm text-muted hover:text-foreground transition-colors inline-flex items-center gap-2 group"
                   >
                     <item.icon size={14} className="opacity-50 group-hover:opacity-100 transition-opacity" />
                     {item.name}
@@ -162,6 +147,7 @@ export default function Footer() {
               <Lock size={12} className="text-muted" /> Legal
             </h3>
             <ul className="space-y-3">
+              <li><button type="button" className="text-sm text-muted hover:text-foreground" onClick={()=>window.dispatchEvent(new Event("portfolio-privacy"))}>Privacy preferences</button></li>
               {LEGAL.map((item) => {
                 const isActive = pathname === item.href;
                 return (
@@ -178,41 +164,6 @@ export default function Footer() {
             </ul>
           </div>
 
-        </div>
-
-        {/* SECTION 5: Status Panel */}
-        <div className="mt-16 pt-8 border-t border-surface/50">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <div className="flex flex-col gap-1">
-              <span className="text-[9px] font-mono text-muted uppercase tracking-widest">Version</span>
-              <span className="text-[11px] font-mono text-foreground">{buildInfo.version}</span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[9px] font-mono text-muted uppercase tracking-widest">Updated</span>
-              <span className="text-[11px] font-mono text-foreground">{buildInfo.updated}</span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[9px] font-mono text-muted uppercase tracking-widest">Environment</span>
-              <span className="text-[11px] font-mono text-foreground capitalize flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {buildInfo.env}
-              </span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[9px] font-mono text-muted uppercase tracking-widest">API Status</span>
-              <span className="text-[11px] font-mono text-foreground capitalize flex items-center gap-1.5">
-                <span className={`w-1.5 h-1.5 rounded-full ${buildInfo.api === 'operational' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                {buildInfo.api}
-              </span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[9px] font-mono text-muted uppercase tracking-widest">Database</span>
-              <span className="text-[11px] font-mono text-foreground capitalize flex items-center gap-1.5">
-                <span className={`w-1.5 h-1.5 rounded-full ${buildInfo.db === 'operational' ? 'bg-emerald-500' : 'bg-red-500'}`} />
-                {buildInfo.db}
-              </span>
-            </div>
-          </div>
         </div>
 
       </div>

@@ -1,30 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { analyticsAllowed, prepareCookies, subscribePreferences } from "@/lib/telemetry/preferences";
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
-function generateUUID() {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-    var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-}
-
-function getCookie(name: string) {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop()?.split(';').shift();
-  return null;
-}
-
-function setCookie(name: string, value: string, maxAge: number) {
-  document.cookie = `${name}=${value}; max-age=${maxAge}; path=/`;
-}
-
 export default function AnalyticsTracker() {
+  const allowed = useSyncExternalStore(subscribePreferences,analyticsAllowed,()=>false);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const viewStartTime = useRef<number>(0);
@@ -34,22 +15,9 @@ export default function AnalyticsTracker() {
 
   useEffect(() => {
     // Exclude ops console
-    if (pathname.startsWith('/ops')) return;
+    if (!allowed || pathname.startsWith('/ops')) return;
 
-    // Ensure cookies exist on client side before making requests
-    let vid = getCookie('pf_vid');
-    let sid = getCookie('pf_sid');
-    
-    if (!vid) {
-      vid = generateUUID();
-      setCookie('pf_vid', vid, 60 * 60 * 24 * 365 * 2);
-    }
-    
-    if (!sid) {
-      sid = generateUUID();
-      setCookie('pf_sid', sid, 60 * 30);
-    }
-
+    prepareCookies();
     viewStartTime.current = Date.now();
     maxScroll.current = 0;
 
@@ -88,7 +56,7 @@ export default function AnalyticsTracker() {
             type: 'page_view'
           })
         });
-      } catch (e) {
+      } catch {
         // Silently fail in production
       }
     };
@@ -195,13 +163,14 @@ export default function AnalyticsTracker() {
     };
 
     window.addEventListener('beforeunload', trackExit);
-    document.addEventListener('visibilitychange', () => {
+    const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
-         trackExit();
+         if (analyticsAllowed()) trackExit();
       } else {
          viewStartTime.current = Date.now();
       }
-    });
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     // Initial view tracking
     trackTimer.current = setTimeout(trackView, 500);
@@ -227,11 +196,12 @@ export default function AnalyticsTracker() {
       if (pingInterval.current) clearInterval(pingInterval.current);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('beforeunload', trackExit);
+      document.removeEventListener('visibilitychange', onVisibility);
       observer.disconnect();
-      trackExit();
+      if (analyticsAllowed()) trackExit();
     };
 
-  }, [pathname, searchParams]);
+  }, [allowed, pathname, searchParams]);
 
   // Expose a global method for custom events (e.g. terminal commands)
   useEffect(() => {

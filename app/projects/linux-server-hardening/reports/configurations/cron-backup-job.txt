@@ -1,0 +1,9 @@
+# Deployed at: /etc/cron.d/secops-maintenance on Ubuntu (10.10.10.10)
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+# Daily configuration backup at 02:00 UTC
+0 2 * * * root /usr/local/bin/backup-configs.sh >> /var/log/secops-maintenance.log 2>&1
+
+# System health check every 6 hours
+0 */6 * * * root /usr/local/bin/system-health-check.sh >> /var/log/secops-maintenance.log 2>&1

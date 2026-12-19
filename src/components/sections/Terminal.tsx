@@ -1,23 +1,23 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { handleCommand, state, availableCommands, analytics } from "@/lib/terminal/commandHandler";
+import { handleCommand, state, availableCommands, commandCount } from "@/lib/terminal/commandHandler";
 import { Copy, X, Minus, Maximize2 } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { useRouter } from "next/navigation";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
-import { CyberScrambleText } from "@/components/ui/CyberScrambleText";
-import MagneticButton from "@/components/ui/MagneticButton";
-import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
+import Transcript from "./Transcript";
+import TerminalPalette,{type Mode} from "./TerminalPalette";
 
-type HistoryItem = { command: string; output: string; isRoot: boolean };
+type HistoryItem = { key?:number; command: string; output: string; isRoot: boolean };
 type TabData = { id: number; history: HistoryItem[]; isRoot: boolean };
 
 const customScrollbar =
   "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-sm [&::-webkit-scrollbar-thumb]:bg-surface-strong [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-muted/50";
 
 const QUICK_COMMANDS = [
+  "guide",
   "projects",
   "project 09",
   "project 10",
@@ -27,33 +27,19 @@ const QUICK_COMMANDS = [
   "help",
 ];
 
-function renderOutputWithLinks(text: string) {
-  const urlRegex = /(https?:\/\/[^\s)]+)/g;
-  const parts = text.split(urlRegex);
-  return parts.map((part, idx) => {
-    if (/^https?:\/\//.test(part)) {
-      return (
-        <a
-          key={idx}
-          href={part}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          className="term-accent-text underline underline-offset-4 hover:opacity-80 break-all"
-        >
-          {part}
-        </a>
-      );
-    }
-    return <Fragment key={idx}>{part}</Fragment>;
-  });
+async function timedCommand(input:string) {
+  const start=performance.now();
+  const result=await handleCommand(input);
+  return {result,duration:Math.round(performance.now()-start)};
 }
 
-export default function Terminal() {
+export default function Terminal({ Launch }: { Launch: React.ComponentType<{ onClick: () => void }> }) {
   const [tabs, setTabs] = useState<TabData[]>([{ id: 1, history: [], isRoot: false }]);
   const [activeTab, setActiveTab] = useState(0);
   const router = useRouter();
 
+  const [palette,openPalette]=useState<Mode|null>(null);
+  const commandId=useRef(0);
   const [input, setInput] = useState("");
   const [isMaximized, setIsMaximized] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -167,10 +153,12 @@ export default function Terminal() {
 
   useEffect(() => {
     if (!isClosed && !isMinimized) {
-      terminalRef.current?.scrollTo({
-        top: terminalRef.current.scrollHeight,
-        behavior: "auto",
-      });
+      const panel=terminalRef.current;
+      const latest=panel?.lastElementChild;
+      if(panel && latest) {
+        const top=latest.getBoundingClientRect().top-panel.getBoundingClientRect().top + panel.scrollTop;
+        panel.scrollTop=Math.max(0,top-16);
+      }
     }
   }, [activeHistory, isClosed, isMinimized, isMaximized, activeTab]);
 
@@ -182,9 +170,9 @@ export default function Terminal() {
 
   useEffect(() => {
     const handleFullscreenChange = () => {
-      const isFull = !!document.fullscreenElement;
+      const isFull = !!wrapperRef.current && document.fullscreenElement===wrapperRef.current;
       setIsMaximized(isFull);
-      document.documentElement.style.overflow = isFull ? "hidden" : "";
+      if(isFull||document.fullscreenElement===null)document.documentElement.style.overflow = isFull ? "hidden" : "";
     };
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     return () => {
@@ -194,6 +182,7 @@ export default function Terminal() {
   }, []);
 
   const toggleFullscreen = () => {
+    if (!document.fullscreenEnabled) {setIsMaximized(v=>!v);return;}
     if (!document.fullscreenElement) {
       wrapperRef.current?.requestFullscreen().catch((err) => console.error(err));
     } else {
@@ -202,6 +191,9 @@ export default function Terminal() {
   };
 
   const initTerminal = () => {
+    requestAnimationFrame(() => {
+      wrapperRef.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    });
     setIsClosed(false);
     setIsMinimized(false);
 
@@ -244,18 +236,18 @@ export default function Terminal() {
     timeoutsRef.current.push(bootTimeout);
   };
 
+  const openFromNavigation = useEffectEvent(initTerminal);
   useEffect(() => {
+    // The module only mounts after an explicit launch or a #terminal deep link.
+    const frame = requestAnimationFrame(() => openFromNavigation());
     const checkHash = () => {
-      if (window.location.hash === "#terminal") {
-        initTerminal();
-        setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 50);
-      }
+      if (window.location.hash === "#terminal") openFromNavigation();
     };
-
-    checkHash();
     window.addEventListener("hashchange", checkHash);
-    return () => window.removeEventListener("hashchange", checkHash);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", checkHash);
+    };
   }, []);
 
   const executeCommand = async (rawCommand: string) => {
@@ -263,25 +255,22 @@ export default function Terminal() {
     if (!currentInput) return;
 
     const targetTabId = currentTabId;
+    const privateEntry=state.contactSession.active;
+    const key=++commandId.current;
+    const update=(output:string)=>setHistory(prev=>prev.map(entry=>entry.key===key?{...entry,output}:entry),targetTabId);
     setHistoryIndex(-1);
     setInput("");
 
     setHistory(
-      (prev) => [...prev, { command: currentInput, output: "processing...", isRoot }],
+      (prev) => [...prev, {key, command: privateEntry?"[contact]":currentInput, output: "processing...", isRoot }],
       targetTabId
     );
 
-    const startTime = performance.now();
     triggerTerminalFx(currentInput);
-    const result = handleCommand(currentInput);
-    const duration = Math.round(performance.now() - startTime);
+    const {result,duration}=await timedCommand(currentInput);
 
     let success = true;
-    let outputPreview = "";
-    if (result === "__CLEAR__") outputPreview = "clear";
-    else if (result === "__EXIT__") outputPreview = "exit";
-    else if (typeof result === "string") {
-      outputPreview = result.substring(0, 50);
+    if (typeof result === "string") {
       if (
         result.includes("command not found") ||
         result.includes("not found") ||
@@ -291,18 +280,14 @@ export default function Terminal() {
       ) {
         success = false;
       }
-    } else {
-      outputPreview = "multiline output";
     }
 
-    trackEvent({
+    if(!privateEntry)trackEvent({
       type: TELEMETRY_EVENTS.TERMINAL_COMMAND,
       metadata: {
         command: currentInput.split(" ")[0],
-        raw: currentInput,
         success,
         duration_ms: duration,
-        result: outputPreview,
       },
     });
 
@@ -317,53 +302,25 @@ export default function Terminal() {
       return;
     }
 
-    if (result === "__OPEN_RESUME__") {
-      setHistory((prev) => {
-        const newArr = [...prev];
-        if (newArr.length > 0) newArr[newArr.length - 1].output = "Opening /resume...";
-        return newArr;
-      }, targetTabId);
-      router.push("/resume?from=terminal");
-      return;
+    if(result==="__OPEN_RESUME__"||result==="__OPEN_OPS__"){
+      const destination=result==="__OPEN_RESUME__"?"/resume?from=terminal":"/ops";
+      update("Opening "+destination);router.push(destination);return;
     }
-
-    if (result === "__OPEN_OPS__") {
-      setHistory((prev) => {
-        const newArr = [...prev];
-        if (newArr.length > 0) newArr[newArr.length - 1].output = "Initializing Secure Connection...";
-        return newArr;
-      }, targetTabId);
-      router.push("/ops");
-      return;
-    }
-
-    if (typeof result === "string") {
-      setTimeout(() => {
-        setHistory((prev) => {
-          const updated = [...prev];
-          if (updated.length > 0) updated[updated.length - 1].output = result;
-          return updated;
-        }, targetTabId);
-      }, 70);
-    } else {
-      let currentOutput = "";
-      const delay = result.delay || 45;
-
-      for (let i = 0; i < result.lines.length; i++) {
-        if (i % 3 === 0) await new Promise((res) => setTimeout(res, delay));
-        currentOutput += result.lines[i] + "\n";
-        setHistory((prev) => {
-          const updated = [...prev];
-          if (updated.length > 0) updated[updated.length - 1].output = currentOutput;
-          return updated;
-        }, targetTabId);
-      }
+    if(typeof result==="string"){update(result);return}
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches){update(result.lines.join("\n"));return}
+    for(let i=0;i<result.lines.length;i+=5){
+      update(result.lines.slice(0,i+5).join("\n"));
+      if(i+5<result.lines.length)await new Promise(resolve=>setTimeout(resolve,result.delay||45));
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if((e.ctrlKey||e.metaKey)&&["k","r"].includes(e.key.toLowerCase())&&!state.contactSession.active){
+      e.preventDefault();openPalette(e.key.toLowerCase()==="k"?"Commands":"History");return;
+    }
     if (e.key === "Enter") {
       executeCommand(input);
+    } else if (state.contactSession.active) {return;
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       if (historyIndex < state.cmdHistory.length - 1) {
@@ -381,10 +338,9 @@ export default function Terminal() {
         setHistoryIndex(-1);
         setInput("");
       }
-    } else if (e.key === "Tab") {
-      e.preventDefault();
+    } else if (e.key === "Tab" && input && !e.shiftKey) {
       const match = availableCommands.find((c) => c.startsWith(input.toLowerCase()));
-      if (match) setInput(match);
+      if (match){e.preventDefault();setInput(match);}
     }
   };
 
@@ -400,123 +356,33 @@ export default function Terminal() {
     }
   };
 
-  const suggestions = input
+  const suggestions = !state.contactSession.active && input
     ? availableCommands
         .filter((c) => c.startsWith(input.toLowerCase()) && c !== input.toLowerCase())
         .slice(0, 4)
     : [];
 
   return (
-    <section
-      id="terminal"
-      className="border-t border-surface pt-14 pb-24 max-w-6xl mx-auto flex flex-col gap-12 px-6 md:px-8 relative min-h-[80vh]"
-    >
-      <style>{`
-        .term-accent-text { color: var(--accent-terminal); }
-        .term-accent-bg { background-color: var(--accent-terminal); }
-        .term-accent-border { border-color: var(--accent-terminal); }
-        .term-glow { box-shadow: 0 0 15px color-mix(in srgb, var(--accent-terminal) 30%, transparent); }
-        @keyframes holo-sweep {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-        .terminal-holo-edge {
-          background: linear-gradient(120deg, transparent 20%, color-mix(in srgb, var(--accent-terminal) 38%, transparent) 50%, transparent 80%);
-          background-size: 220% 220%;
-          animation: holo-sweep 8s ease infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .terminal-holo-edge { animation: none; opacity: 0.25; }
-        }
+    isClosed ? <Launch onClick={initTerminal} /> : (
 
-        #terminal input, #terminal textarea {
-          outline: none !important;
-          box-shadow: none !important;
-          border: none !important;
-        }
-      `}</style>
-
-      {/* Header */}
-      <header className="relative mx-auto w-full max-w-4xl text-center space-y-5 py-8 flex flex-col items-center">
-        <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden">
-          <div
-            className="w-[300px] h-[150px] md:w-[600px] md:h-[200px] blur-[80px] rounded-[100%] opacity-30 mix-blend-screen"
-            style={{ backgroundColor: "var(--accent-terminal)" }}
-          />
-          <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[size:12px_12px]" />
-        </div>
-
-        <div className="relative z-10 space-y-4 flex flex-col items-center">
-          <p
-            className="font-mono text-[9px] tracking-[0.4em] uppercase"
-            style={{ color: "var(--accent-terminal)" }}
-          >
-            <CyberScrambleText text="// Workstation" />
-          </p>
-
-          <h2 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] text-foreground uppercase">
-            Command Line <span className="text-muted italic font-light">Interface</span>
-          </h2>
-
-          <div className="flex items-center gap-3 pt-2">
-            <p
-              className="text-[9px] font-mono font-medium px-3 py-1.5 rounded-sm inline-block uppercase tracking-[0.24em] backdrop-blur-md"
-              style={{
-                color: "var(--accent-terminal)",
-                backgroundColor: "color-mix(in srgb, var(--accent-terminal) 10%, transparent)",
-                border: "1px solid color-mix(in srgb, var(--accent-terminal) 20%, transparent)",
-              }}
-            >
-              All 10 Projects · Interactive Bash
-            </p>
-          </div>
-
-          <AnimatedGradientLine
-            className="w-20 my-2"
-            duration={4.3}
-            glowColor="var(--accent-terminal)"
-            gradient="linear-gradient(90deg, transparent, var(--accent-terminal), transparent)"
-          />
-
-          <p className="mx-auto max-w-2xl text-[13px] md:text-[14px] leading-relaxed text-muted">
-            Inspect all 10 cybersecurity builds (Case Studies 01–08 and Flagship Ubuntu/Kali labs 09–10), drill into individual labs, run jokes and easter eggs, or message me straight from bash.
-          </p>
-        </div>
-      </header>
-
-      {/* TERMINAL UI */}
-      <div className="relative z-10 w-full flex flex-col items-center">
-        {isClosed ? (
-          <div className="py-16">
-            <MagneticButton>
-              <button
-                suppressHydrationWarning
-                onClick={initTerminal}
-                className="group flex items-center gap-3 px-6 py-3.5 border text-foreground font-mono text-[9px] tracking-[0.24em] uppercase bg-surface/20 hover:bg-surface active:scale-[0.98] transition-all duration-300 rounded-sm term-accent-border hover:term-glow cursor-pointer"
-              >
-                <span className="font-bold term-accent-text">{`>_`}</span>
-                Initialize Terminal
-              </button>
-            </MagneticButton>
-          </div>
-        ) : (
           <div
             ref={wrapperRef}
-            onClick={() => {
+            onClick={(e) => {
+              if ((e.target as Element).closest("a, button, input") || window.getSelection()?.toString()) return;
               if (!isBooting && !isMinimized) inputRef.current?.focus({ preventScroll: true });
             }}
             className={`group/term border border-surface flex flex-col relative overflow-x-hidden bg-background/95 backdrop-blur-md shadow-2xl rounded-md transition-all duration-300
             ${
               isMaximized
                 ? "fixed inset-0 z-[200] w-full h-[100dvh] rounded-none border-none"
-                : "w-full max-w-4xl h-[calc(100dvh-120px)] sm:h-[580px]"
+                : "w-full max-w-4xl h-[calc(100dvh-120px)] sm:h-[min(580px,90dvh)]"
             }
             ${isMinimized ? "h-12 opacity-80 overflow-hidden hover:opacity-100 cursor-pointer" : ""}`}
             style={{
               boxShadow: "0 20px 60px rgba(0,0,0,0.28), 0 0 28px color-mix(in srgb, var(--accent-terminal) 12%, transparent)",
             }}
           >
+            {palette&&<TerminalPalette initial={palette} close={()=>{openPalette(null);inputRef.current?.focus()}} fill={value=>{setInput(value);openPalette(null);inputRef.current?.focus()}}/>}
             {/* Holographic Perimeter Shimmer */}
             <div
               aria-hidden="true"
@@ -587,7 +453,8 @@ export default function Terminal() {
                     aria-label="Close terminal"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setIsClosed(true);
+                      if(document.fullscreenElement===wrapperRef.current)void document.exitFullscreen();
+                      setIsMaximized(false);setIsClosed(true);
                       state.contactSession.active = false;
                       state.contactSession.step = "name";
                       state.contactSession.data = { name: "", email: "", message: "" };
@@ -619,9 +486,9 @@ export default function Terminal() {
                     <Maximize2 size={8} className="text-white opacity-0 hover:opacity-100 transition-opacity" />
                   </button>
                 </div>
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="absolute inset-x-0 top-0 h-9 flex items-center justify-center pointer-events-none">
                   <span className="text-[10px] font-mono text-muted uppercase tracking-[0.24em]">
-                    Terminal — bash (01–10)
+                    ~/ {state.directory || "portfolio"}
                   </span>
                 </div>
               </div>
@@ -676,8 +543,12 @@ export default function Terminal() {
                 </button>
               </div>
 
+              {!isMinimized&&!isBooting&&!state.contactSession.active&&<div className="flex items-center gap-2 px-3 py-2 border-t border-surface">
+                {(["Projects","Commands","History"] as const).map(mode=><button key={mode} type="button" onClick={e=>{e.stopPropagation();openPalette(mode)}} className="text-xs font-mono border border-surface-strong rounded-md px-2 py-2 hover:bg-surface">{mode}</button>)}
+                <span className="ml-auto text-xs text-muted hidden sm:inline">{commandCount} commands · Ctrl K</span>
+              </div>}
               {/* QUICK INSPECTION BAR */}
-              {!isMinimized && !isBooting && (
+              {!state.contactSession.active && !isMinimized && !isBooting && (
                 <div className={`flex items-center gap-1.5 px-3 py-2 bg-background/70 border-t border-surface overflow-x-auto ${customScrollbar}`}>
                   <span className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted shrink-0 mr-1">
                     Quick Run:
@@ -702,18 +573,12 @@ export default function Terminal() {
             </div>
 
             {/* INTELLIGENCE PANEL (Desktop only) */}
-            {!isMinimized && !isBooting && (
-              <div className="absolute top-32 right-6 text-[9px] font-mono text-muted/50 uppercase tracking-[0.2em] space-y-1 z-30 text-right pointer-events-none hidden sm:block">
-                <div>cmds_run: {analytics.totalCommands}</div>
-                <div>last_cmd: {analytics.lastCommand || "none"}</div>
-              </div>
-            )}
-
             {/* TERMINAL BODY */}
             {!isMinimized && (
+              <>
               <div
                 ref={terminalRef}
-                className={`flex-1 overflow-y-auto p-5 sm:p-6 font-mono text-[13px] sm:text-[14px] z-20 bg-background/40 ${customScrollbar}`}
+                className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 font-mono text-[13px] sm:text-[14px] z-20 bg-background bg-[radial-gradient(ellipse_at_top_right,#818cf814,transparent_65%)] ${customScrollbar}`}
               >
                 {activeHistory.map((item, i) => {
                   const isError =
@@ -730,7 +595,7 @@ export default function Terminal() {
                       : "text-foreground/85";
 
                   return (
-                    <div key={i} className="mb-6">
+                    <div key={item.key ?? "boot-"+i} className="mb-6 border-b border-surface-strong pb-5">
                       {item.command && (
                         <div className="text-[13px] font-mono leading-tight mb-2">
                           <div className="flex gap-2">
@@ -744,25 +609,28 @@ export default function Terminal() {
                               {item.isRoot ? "root@jothish" : "guest@jothish"}
                             </span>
                             <span className="text-muted">~{item.isRoot ? "#" : "$"}</span>
-                            <span className="text-foreground ml-1">{item.command}</span>
+                            <span className="text-foreground ml-1 min-w-0 [overflow-wrap:anywhere]">{item.command}</span>
                           </div>
                         </div>
                       )}
 
-                      <pre
-                        className={`mt-1 font-mono whitespace-pre-wrap leading-relaxed ${outputColor}`}
-                      >
-                        {renderOutputWithLinks(item.output)}
-                      </pre>
+                      <div className={outputColor}>
+                        <Transcript command={item.command} text={item.output} choose={value=>{
+                          if(state.contactSession.active)return;
+                          setInput(value);
+                          inputRef.current?.focus({preventScroll:true});
+                        }}/>
+                      </div>
                     </div>
                   );
                 })}
 
-                {/* STICKY INPUT LINE */}
+                </div>
+                {/* The prompt stays outside the scrolling transcript. */}
                 {!isBooting && (
-                  <div className="sticky bottom-0 bg-background/90 backdrop-blur-md pt-2 pb-4 flex flex-col z-30">
+                  <div className="shrink-0 bg-background border-t-2 border-surface-strong focus-within:border-[var(--accent-terminal)] shadow-[0_-6px_22px_#0f172a0d] px-3 sm:px-5 py-3 flex flex-col z-30">
                     <div className="text-[13px] font-mono leading-tight">
-                      <div className="flex gap-2 items-center relative">
+                      <div className="flex gap-1 sm:gap-2 items-center relative rounded-lg bg-surface/60 border border-surface-strong px-2 py-1.5">
                         <span
                           className={
                             isRoot
@@ -774,7 +642,7 @@ export default function Terminal() {
                         </span>
                         <span className="text-muted">~{isRoot ? "#" : "$"}</span>
 
-                        <div className="flex items-center flex-1 bg-transparent relative ml-1">
+                        <div className="min-w-0 flex items-center flex-1 bg-transparent relative ml-1">
                           <input
                             suppressHydrationWarning
                             ref={inputRef}
@@ -784,25 +652,20 @@ export default function Terminal() {
                               playKeystrokeSound();
                             }}
                             onKeyDown={handleKeyDown}
-                            placeholder="projects, project 09, joke, help..."
-                            className="bg-transparent flex-1 text-foreground placeholder:text-muted/35 font-mono text-[13px] sm:text-[14px] py-1 px-1 border-none outline-none focus:outline-none focus:ring-0 focus:border-none appearance-none z-10"
-                            style={{ caretColor: "transparent" }}
+                            placeholder="Type a command…"
+                            className="bg-transparent min-w-0 w-full flex-1 text-foreground placeholder:text-muted font-mono text-base sm:text-[14px] py-1 px-1 border-none outline-none focus:outline-none focus:ring-0 focus:border-none appearance-none z-10"
+                            aria-label="Terminal command"
                             autoComplete="off"
                             spellCheck={false}
                           />
 
-                          {/* Blinking Cursor */}
-                          <span
-                            className="absolute inline-block w-[8px] h-[15px] term-accent-bg animate-pulse z-0 pointer-events-none"
-                            style={{ left: `calc(${input.length}ch + 4px)` }}
-                          />
                         </div>
                       </div>
                     </div>
 
                     {/* LIVE CLICKABLE COMMAND SUGGESTIONS */}
                     {suggestions.length > 0 && (
-                      <div className="mt-3 ml-4 flex flex-wrap gap-2">
+                      <div className="mt-2 flex gap-2 overflow-x-auto whitespace-nowrap">
                         {suggestions.map((s, i) => (
                           <button
                             key={i}
@@ -821,7 +684,7 @@ export default function Terminal() {
                     )}
                   </div>
                 )}
-              </div>
+              </>
             )}
 
             {/* TERMINAL FOOTER */}
@@ -854,8 +717,6 @@ export default function Terminal() {
               </span>
             </div>
           </div>
-        )}
-      </div>
-    </section>
+    )
   );
 }

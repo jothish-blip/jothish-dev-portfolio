@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Laptop, Server, FileSearch, ShieldCheck, ShieldAlert, Pause, Play, RotateCcw } from "lucide-react";
-import { independentProjects } from "@/lib/projects/independentProjects";
+import { independentProjects, flagshipLabUrl } from "@/lib/projects/independentProjects";
 import s from "./Center.module.css";
 
 const [hardening, investigation] = independentProjects;
@@ -63,7 +63,7 @@ export default function Investigation({ replay }: { replay: boolean }) {
             setPlaying(last || !playing);
           }}>{last ? <RotateCcw /> : playing ? <Pause /> : <Play />}{last ? "Replay again" : playing ? "Pause" : "Play replay"}</button>
         </> : <p className="text-xs text-slate-400">Select a node to inspect its role.</p>}
-        <a href={item.lab.url} target="_blank" rel="noopener noreferrer" className={s.action}>Lab evidence <ArrowUpRight /></a>
+        <a href={flagshipLabUrl(item.lab)} target="_blank" rel="noopener noreferrer" className={s.action}>Lab evidence <ArrowUpRight /></a>
       </div>
     </div>
   );

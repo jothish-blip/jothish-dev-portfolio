@@ -37,17 +37,18 @@ export default function SpecializationCard({
         }
       `}</style>
 
-      <TiltCard3D maxTilt={4} scale={1.012} glareColor="#38bdf8" className="h-full">
+      <TiltCard3D maxTilt={4} scale={1.012} glareColor="#38bdf8" className="w-full h-full min-w-0">
       <motion.button
         whileTap={{ scale: 0.99 }}
         onClick={onClick}
-        className={`spec-card-${specialization.id} group relative flex w-full h-full flex-col text-left overflow-hidden border border-surface bg-background rounded-md px-6 py-5 transition-all duration-300`}
+        className={`spec-card-${specialization.id} group relative flex w-full h-full flex-col text-left overflow-hidden border border-surface bg-background rounded-2xl px-5 py-6 shadow-sm hover:shadow-lg transition-all duration-300`}
       >
         {/* Ultra-subtle background image preview */}
         <div className="absolute right-0 top-0 h-48 w-64 opacity-0 transition-opacity duration-500 group-hover:opacity-[0.03] pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-l from-transparent via-background/50 to-background z-10" />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background z-10" />
           <img 
+            loading="lazy" decoding="async"
             src={specialization.professionalCertificate.image} 
             alt=""
             className="h-full w-full object-cover mix-blend-luminosity grayscale"
@@ -57,21 +58,21 @@ export default function SpecializationCard({
         <div className="relative z-20 flex flex-col h-full w-full">
           
           {/* Top Section */}
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col items-start gap-3">
             <div>
               <div className="mb-4">
                 <GoogleGIcon />
               </div>
-              <p className="text-[9px] font-mono uppercase tracking-[0.24em] text-muted mb-2">
+              <p className="text-[10px] font-mono uppercase tracking-[0.12em] text-muted mb-2">
                 Professional Certificate
               </p>
-              <h4 className="text-[15px] font-semibold tracking-tight uppercase text-foreground leading-snug pr-2">
+              <h4 className="min-h-[2.75em] text-lg font-semibold tracking-tight text-foreground leading-snug pr-2">
                 {specialization.title}
               </h4>
             </div>
 
             <span 
-              className="shrink-0 flex items-center gap-1.5 text-[8px] font-mono uppercase tracking-[0.18em] px-2 py-1 rounded-sm border"
+              className="shrink-0 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.18em] px-2 py-1 rounded-sm border"
               style={{
                 color: 'var(--accent-about)',
                 backgroundColor: 'color-mix(in srgb, var(--accent-about) 10%, transparent)',
@@ -88,7 +89,7 @@ export default function SpecializationCard({
 
           {/* Skills / Tech Chips */}
           <div className="mt-5 mb-2 flex-1">
-            <p className="text-[9px] font-mono uppercase tracking-[0.24em] text-muted mb-3">
+            <p className="text-[10px] font-mono uppercase tracking-[0.12em] text-muted mb-3">
               Core Technologies
             </p>
             <div className="flex flex-wrap gap-2">
@@ -105,7 +106,7 @@ export default function SpecializationCard({
 
           {/* Stats */}
           <div className="mt-6 flex items-center justify-between mb-3">
-            <p className="text-[9px] font-mono uppercase tracking-[0.24em] text-muted">
+            <p className="text-[10px] font-mono uppercase tracking-[0.12em] text-muted">
               {specialization.courseCount} Courses
             </p>
             <span className="text-[10px] font-mono text-foreground">
@@ -122,12 +123,12 @@ export default function SpecializationCard({
           </div>
 
           {/* Bottom CTA */}
-          <div className="mt-6 pt-4 border-t border-surface flex items-center justify-between">
-            <p className="text-[9px] font-mono uppercase tracking-[0.24em] text-muted">
+          <div className="mt-6 pt-4 border-t border-surface flex flex-wrap gap-2 items-center justify-between">
+            <p className="text-[10px] font-mono uppercase tracking-[0.12em] text-muted">
               Learning Journey
             </p>
 
-            <div className="spec-action-text flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-[0.24em] text-muted transition-colors duration-300">
+            <div className="spec-action-text flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.12em] text-muted transition-colors duration-300">
               <span>view details</span>
               <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
             </div>

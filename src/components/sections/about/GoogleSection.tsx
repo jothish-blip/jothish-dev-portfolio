@@ -44,7 +44,7 @@ export default function GoogleSection() {
 
   return (
     <>
-      <section className="border-t border-surface pt-14 max-w-6xl mx-auto relative">
+      <section id="credentials" className="scroll-mt-28 border-t border-surface pt-14 max-w-6xl mx-auto relative">
         {!isOpen ? (
           // CLOSED STATE: Clickable banner to open the section
           <div className="flex flex-col items-center justify-center space-y-5">
@@ -157,7 +157,7 @@ export default function GoogleSection() {
                   {"// Professional Learning Paths"}
                 </p>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap justify-center items-center gap-3">
                   <GoogleWordmark />
                   <span className="text-3xl md:text-3xl font-semibold tracking-tight text-foreground uppercase">
                     Specializations
@@ -194,7 +194,7 @@ export default function GoogleSection() {
             </header>
 
             {/* Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 relative z-10">
+            <div className="grid auto-rows-fr grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 relative z-10">
               {googleSpecializations.map((specialization, index) => (
                 <motion.div
                   key={specialization.id}
@@ -202,12 +202,17 @@ export default function GoogleSection() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.1, ease: "easeOut" }}
-                  className="h-full flex list-none"
+                  className="h-full min-w-0 flex flex-col list-none"
                 >
                   <SpecializationCard
                     specialization={specialization}
                     onClick={() => handleOpenModal(specialization)}
                   />
+                  <a className="mt-2 inline-flex items-center self-center gap-2 p-2 text-sm font-medium text-[var(--accent-hero)] hover:underline"
+                    href={`/certificates/${specialization.slug}`}
+                    aria-label={`Open Google ${specialization.title}`}>
+                    Open certificate <span aria-hidden>↗</span>
+                  </a>
                 </motion.div>
               ))}
             </div>

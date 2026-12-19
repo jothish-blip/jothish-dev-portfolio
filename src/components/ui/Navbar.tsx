@@ -10,10 +10,11 @@ import { useScrollLock } from "@/hooks/useScrollLock";
 import { trackEvent, TELEMETRY_EVENTS } from "@/lib/telemetry/events";
 
 // --- SYSTEM COLOR & LABEL CONFIG ---
-const primarySections = ["about", "projects", "skills", "terminal", "contact"];
+const primarySections = ["defense", "about", "projects", "skills", "terminal", "contact"];
 
 // Using CSS variables to handle light/dark contrast safely
 const sectionConfig: Record<string, { cssVar: string; label: string }> = {
+  defense: { cssVar: "var(--accent-hero)", label: "Defense overview" },
   home: { cssVar: "var(--accent-hero)", label: "Home Base" },
   about: { cssVar: "var(--accent-about)", label: "Profile Overview" },
   projects: { cssVar: "var(--accent-projects)", label: "Case Files" },
@@ -26,7 +27,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const portfolio = pathname === "/";
   const { nodes, active: current, progress, hidden, scrolled } = usePortfolioNavigation(portfolio);
-  const active = portfolio ? current?.id : pathname.slice(1);
+  const active = portfolio ? (current?.id === "independent-projects" ? "projects" : current?.id) : pathname.slice(1);
   const sectionHref = (id: string) =>
     !portfolio && ["about", "skills", "contact"].includes(id) ? "/" + id : "/#" + id;
   const sections = primarySections.filter(id => !portfolio || nodes.some(node => node.id === id));
@@ -172,7 +173,7 @@ export default function Navbar() {
         ${
           scrolled
             ? "py-3 bg-background/80 backdrop-blur-2xl border-b border-surface shadow-sm dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)] before:opacity-100"
-            : "py-6 bg-transparent before:opacity-0"
+            : "py-4 bg-background/90 before:opacity-0"
         }`}
         style={{
           "--nav-gradient": active
@@ -196,7 +197,7 @@ export default function Navbar() {
                   boxShadow: `0 0 8px ${activeColorVar}` 
                 }}
               ></div>
-              <span className="text-[12px] font-black tracking-[0.2em] text-foreground uppercase group-hover:tracking-[0.25em] transition-all duration-300 ease-out">
+              <span className="text-[12px] font-semibold whitespace-nowrap tracking-[0.16em] text-foreground uppercase group-hover:tracking-[0.25em] transition-all duration-300 ease-out">
                 JOTHISH GANDHAM
               </span>
             </div>
@@ -204,24 +205,11 @@ export default function Navbar() {
               className="text-[9px] tracking-widest font-light ml-3.5 uppercase transition-colors duration-300"
               style={{ color: activeColorVar }}
             >
-              Status: <span className="font-medium">Active</span>
+              {portfolio ? current?.title ?? "Home" : "Security operations"}
             </span>
           </Link>
 
-          {/* ACTIVE SECTION SUB-LABEL: Visible on desktop and mobile when scrolled */}
-          <div
-            className={`absolute top-full mt-6 md:mt-4 left-1/2 -translate-x-1/2 text-[10px] font-mono tracking-widest uppercase transition-all duration-500 ease-out pointer-events-none font-semibold ${
-              scrolled ? "opacity-100" : "opacity-0 md:opacity-100"
-            }`}
-            style={{ 
-              color: activeColorVar,
-              textShadow: `0 0 15px color-mix(in srgb, ${activeColorVar} 50%, transparent)`
-            }}
-          >
-            {portfolio ? current?.title : sectionConfig[pathname.slice(1)]?.label ?? "Certificate"}
-          </div>
-
-          <div className="hidden lg:flex items-center gap-2 bg-background/50 border border-surface rounded-full px-2 py-1 shadow-sm backdrop-blur-md">
+          <div className="hidden lg:flex items-center gap-0.5 bg-background/80 border border-surface rounded-full px-2 py-1 shadow-sm backdrop-blur-md">
             {sections.map((sec, idx) => {
               const isActive = active === sec;
               const cssVar = sectionConfig[sec].cssVar;
@@ -232,7 +220,7 @@ export default function Navbar() {
                   aria-current={isActive ? "location" : undefined}
                   href={sectionHref(sec)}
                   onClick={(e) => smoothScroll(e, sec)}
-                  className={`group relative min-h-[44px] flex items-center px-6 py-2 font-mono text-[11px] tracking-widest uppercase transition-all duration-500 ease-out active:scale-95 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 rounded-full ${
+                  className={`group relative min-h-[44px] flex items-center px-2 xl:px-4 py-2 font-mono text-[11px] tracking-widest uppercase transition-all duration-500 ease-out active:scale-95 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 rounded-full ${
                     isActive ? "scale-105 font-bold" : "text-muted hover:text-foreground hover:bg-surface/30"
                   }`}
                   style={{ 
@@ -243,7 +231,7 @@ export default function Navbar() {
                 >
                   <div className="relative z-10 flex flex-col items-center">
                     <span
-                      className={`text-[7px] mb-0.5 transition-colors duration-500 ease-out ${
+                      className={`text-[9px] tabular-nums mb-0.5 transition-colors duration-500 ease-out ${
                         isActive ? "" : "text-muted group-hover:text-foreground"
                       }`}
                     >
@@ -344,7 +332,7 @@ export default function Navbar() {
 
         {/* --- FIXED OVERLAY SECTION --- */}
         <div
-          className={`fixed inset-0 w-full h-[100dvh] bg-background/95 backdrop-blur-md transition-all duration-500 ease-out lg:hidden z-[110] ${
+          className={`fixed inset-0 w-full h-[100dvh] bg-background transition-[opacity,transform] duration-300 motion-reduce:transition-none ease-out lg:hidden z-[110] ${
             menuOpen ? "translate-y-0 opacity-100 pointer-events-auto" : "-translate-y-full opacity-0 pointer-events-none"
           }`}
           inert={!menuOpen}
@@ -374,7 +362,7 @@ export default function Navbar() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-8 sm:gap-10">
+            <div className="flex flex-col gap-4 sm:gap-6">
               {sections.map((sec, idx) => {
                 const isActive = active === sec;
                 const cssVar = sectionConfig[sec].cssVar;
@@ -386,12 +374,12 @@ export default function Navbar() {
                     href={sectionHref(sec)}
                     onClick={(e) => smoothScroll(e, sec)}
                     className={`group flex items-center gap-6 active:scale-95 transition-all duration-300 ease-out focus:outline-none p-2 rounded-sm ${
-                      isActive ? "text-foreground" : "text-muted"
+                      isActive ? "bg-surface text-foreground" : "text-muted"
                     }`}
                     style={{ color: isActive ? cssVar : undefined }}
                   >
-                    <span className="font-mono text-xs transition-colors duration-500 ease-out">0{idx + 1}</span>
-                    <span className="text-3xl sm:text-4xl font-semibold tracking-tight uppercase transition-all duration-500 ease-out hover:opacity-80">
+                    <span className="shrink-0 whitespace-nowrap tabular-nums font-mono text-xs transition-colors duration-500 ease-out">0{idx + 1}</span>
+                    <span className="text-3xl sm:text-4xl font-medium tracking-tight capitalize transition-all duration-500 ease-out hover:opacity-80">
                       {sec}
                     </span>
                   </a>
@@ -411,7 +399,7 @@ export default function Navbar() {
                 <span className="font-mono text-[10px] transition-colors duration-500 ease-out uppercase tracking-widest">
                   RS
                 </span>
-                <span className="text-3xl sm:text-4xl font-semibold tracking-tight uppercase transition-all duration-500 ease-out hover:opacity-80 text-foreground">
+                <span className="text-3xl sm:text-4xl font-medium tracking-tight capitalize transition-all duration-500 ease-out hover:opacity-80 text-foreground">
                   Resume
                 </span>
               </button>

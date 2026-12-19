@@ -1,20 +1,16 @@
 "use client";
 
+import { courseUrl, hasModel } from "@/lib/projects/courseRoutes";
 import { Launcher } from "@/components/soc/Launcher";
-import { useState, useCallback, useEffect, useSyncExternalStore } from "react";
-import dynamic from "next/dynamic";
-import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
+import { useState, useCallback, useEffect } from "react";
+
+import { motion, LayoutGroup } from "framer-motion";
 import { projects } from "@/lib/projects/projectData";
-import { ProjectData } from "@/lib/projects/types";
+
 import { ShieldAlert, Code2, Network, Search, Archive, ChevronLeft, ChevronRight } from "lucide-react";
-import Image from "next/image";
+import ProjectCover from "@/components/ui/ProjectCover";
 import { CyberScrambleText, CountUpMetric } from "@/components/ui/CyberScrambleText";
 import AnimatedGradientLine from "@/components/ui/AnimatedGradientLine";
-
-// Lazy-load the modal component to optimize initial bundle size
-const ProjectModal = dynamic(() => import("./projects/ProjectModal"), {
-  ssr: false,
-});
 
 // --- HELPER COMPONENTS ---
 
@@ -34,9 +30,7 @@ function ProjectSectionHeader({ count }: { count: number }) {
           <CyberScrambleText text="// Case Files" />
         </p>
         <h2 id="projects-heading" className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] text-foreground uppercase">
-          Engineering Security
-          <br />
-          <span className="text-muted italic font-light">Through Practical Solutions.</span>
+          Security <span className="text-muted italic font-light">case studies</span>
         </h2>
         <div className="flex items-center gap-3 pt-2">
           <p 
@@ -47,7 +41,7 @@ function ProjectSectionHeader({ count }: { count: number }) {
               border: '1px solid color-mix(in srgb, var(--accent-projects) 20%, transparent)'
             }}
           >
-            <CountUpMetric target={count} /> Projects Deployed
+            <CountUpMetric target={count} /> Course projects
           </p>
         </div>
         <AnimatedGradientLine
@@ -74,22 +68,11 @@ const getStatusIcon = (status: string) => {
 
 // --- MAIN EXPORT ---
 
-function subscribeProject(onChange: () => void) {
-  window.addEventListener("popstate", onChange);
-  window.addEventListener("projectchange", onChange);
-  return () => {
-    window.removeEventListener("popstate", onChange);
-    window.removeEventListener("projectchange", onChange);
-  };
-}
-
-function currentProject() {
-  const id = new URLSearchParams(window.location.search).get("project");
-  return projects.find(project => project.id === id) ?? null;
-}
-
 export default function Projects() {
-  const activeProject = useSyncExternalStore(subscribeProject, currentProject, () => null);
+  useEffect(() => {
+    const id=new URLSearchParams(location.search).get("project");
+    if(id && projects.some(p=>p.id===id))location.replace(courseUrl(id));
+  },[]);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -98,20 +81,6 @@ export default function Projects() {
     selectedCategory === "All"
       ? projects
       : projects.filter((p) => p.category === selectedCategory);
-
-  const handleOpenProject = useCallback((project: ProjectData) => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("project", project.id);
-    window.history.pushState({}, "", url.toString());
-    window.dispatchEvent(new Event("projectchange"));
-  }, []);
-
-  const handleCloseProject = useCallback(() => {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("project");
-    window.history.pushState({}, "", url.toString());
-    window.dispatchEvent(new Event("projectchange"));
-  }, []);
 
   // Carousel Navigation Logic
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredProjects.length - 1));
@@ -127,13 +96,14 @@ export default function Projects() {
   // Keyboard Support
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeProject) return; // Don't trigger if modal is open
+      if(!(e.target instanceof Element) || !e.target.closest("#projects"))return;
+
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") prev();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [next, prev, activeProject]);
+  }, [next, prev]);
 
   return (
     <LayoutGroup id="case-study-morph">
@@ -161,6 +131,7 @@ export default function Projects() {
               return (
                 <button
                   key={cat}
+                  aria-pressed={isSelected}
                   type="button"
                   suppressHydrationWarning
                   onClick={() => {
@@ -177,7 +148,7 @@ export default function Projects() {
                         }
                       : undefined
                   }
-                  className={`px-3 py-1 rounded-sm font-mono text-[9px] uppercase tracking-[0.2em] border transition-colors cursor-pointer ${
+                  className={`px-3 py-2 rounded-md font-mono text-[10px] uppercase tracking-wider border transition-colors cursor-pointer ${
                     isSelected
                       ? "font-semibold"
                       : "border-surface bg-surface/15 text-muted hover:text-foreground hover:bg-surface/35"
@@ -190,7 +161,7 @@ export default function Projects() {
           </div>
           
           {/* 3D CAROUSEL CONTAINER */}
-          <div className="relative h-[480px] md:h-[550px] w-full flex items-center justify-center perspective-[1200px]">
+          <div className="relative h-[calc(min(51.75vw,405px)+254px)] md:h-[calc(min(51.75vw,405px)+232px)] w-full flex items-center justify-center perspective-[1200px]">
             {filteredProjects.map((project, index) => {
               const diff = index - safeIndex;
               const isCenter = diff === 0;
@@ -235,7 +206,7 @@ export default function Projects() {
                   initial={false}
                   animate={{ x, rotateY, scale, opacity, zIndex, filter }}
                   transition={{ type: "spring", stiffness: 220, damping: 25 }}
-                  className="absolute origin-center w-[92vw] max-w-[720px] h-[450px] md:h-[500px] flex flex-col bg-background border border-surface rounded-xl overflow-hidden shadow-2xl cursor-pointer carousel-card"
+                  className="absolute origin-center w-[92vw] max-w-[720px] h-[calc(min(51.75vw,405px)+250px)] md:h-[calc(min(51.75vw,405px)+228px)] flex flex-col bg-background border border-surface rounded-2xl overflow-hidden shadow-xl cursor-pointer carousel-card"
                   style={{ pointerEvents: isHidden ? "none" : "auto" }}
                   
                   // Gestures: Drag to swipe, Click to Open
@@ -249,7 +220,7 @@ export default function Projects() {
                     else if (swipePower > swipeConfidenceThreshold) prev();
                   }}
                   onClick={() => {
-                    if (isCenter) handleOpenProject(project);
+                    if (isCenter) window.location.assign(courseUrl(project.id));
                     else if (isLeft) prev();
                     else if (isRight) next();
                   }}
@@ -259,7 +230,7 @@ export default function Projects() {
                   <motion.div
                     layoutId={isCenter && coverImage ? `project-img-${project.id}` : undefined}
                     transition={{ type: "spring", stiffness: 250, damping: 28 }}
-                    className="relative h-[200px] md:h-[260px] w-full bg-surface/20 shrink-0 overflow-hidden border-b border-surface"
+                    className="relative aspect-video w-full bg-surface/20 shrink-0 overflow-hidden border-b border-surface"
                   >
                     {coverImage ? (
                       <motion.div
@@ -267,16 +238,7 @@ export default function Projects() {
                         transition={{ duration: 0.5 }}
                         className="w-full h-full relative"
                       >
-                        <Image 
-                          src={coverImage} 
-                          alt={project.imageAlt || project.title}
-                          fill
-                          sizes="(max-width: 768px) 92vw, 720px"
-                          priority={index === 0}
-                          loading={index < 3 ? "eager" : "lazy"}
-                          decoding="async"
-                          className="object-cover"
-                        />
+                        <ProjectCover id={project.id} poster={coverImage} active={isCenter}/>
                       </motion.div>
                     ) : (
                       <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-muted/30">
@@ -294,14 +256,14 @@ export default function Projects() {
                   </motion.div>
 
                   {/* CARD CONTENT */}
-                  <div className="flex flex-col flex-1 p-6 md:p-8 w-full bg-background relative z-10">
+                  <div className="flex flex-col flex-1 p-4 sm:p-6 w-full bg-background relative z-10">
                     
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <p className="text-[10px] font-mono uppercase tracking-[0.24em] text-muted mb-2">
                           {project.projectNumber || "Project"}
                         </p>
-                        <h3 className="text-xl md:text-2xl font-bold tracking-tight uppercase text-foreground leading-snug line-clamp-1">
+                        <h3 className="text-xl md:text-2xl font-semibold tracking-tight text-foreground leading-snug">
                           {project.title}
                         </h3>
                       </div>
@@ -311,13 +273,13 @@ export default function Projects() {
                       </span>
                     </div>
 
-                    <p className="mt-4 text-[13px] md:text-[14px] leading-relaxed text-muted line-clamp-2 md:line-clamp-3">
+                    <p className="mt-3 text-sm leading-relaxed text-muted line-clamp-3">
                       {project.description}
                     </p>
 
-                    <div className="mt-auto pt-6 flex items-center justify-between">
+                    <div className="mt-auto pt-3 flex items-center justify-between gap-3">
                       {/* Tech Chips */}
-                      <div className="flex flex-wrap gap-2">
+                      <div className="hidden sm:flex flex-wrap gap-2">
                         {project.technologies.slice(0, isCenter ? 3 : 2).map((tech) => (
                           <span key={tech} className="text-[10px] font-mono px-2.5 py-1 rounded-sm border border-surface bg-surface/40 text-muted">
                             {tech}
@@ -325,26 +287,12 @@ export default function Projects() {
                         ))}
                       </div>
 
-                      {/* Interactive Cue + Quick GitHub */}
                       {isCenter && (
-                        <div className="flex items-center gap-4">
-                          {project.githubUrl && (
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted hover:text-foreground transition-colors"
-                            >
-                              GitHub
-                            </a>
-                          )}
-                          <div 
-                            className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] font-semibold animate-pulse"
-                            style={{ color: 'var(--accent-projects)' }}
-                          >
-                            Inspect <ChevronRight size={14} />
-                          </div>
+                        <div className="flex shrink-0 items-center gap-4 text-xs font-mono uppercase tracking-wider">
+                          {hasModel(project.id) && <a href={courseUrl(project.id)+"?view=2d"} onClick={e=>e.stopPropagation()} className="text-muted hover:text-foreground">Report</a>}
+                          <a href={courseUrl(project.id)+(hasModel(project.id)?"?view=3d":"")} onClick={e=>e.stopPropagation()} className="flex items-center gap-2 rounded-lg border border-surface-strong px-3 py-2 font-semibold hover:bg-surface">
+                            {hasModel(project.id)?"Explore 3D":project.id==="07"?"View projects":"Read project"} <ChevronRight size={14}/>
+                          </a>
                         </div>
                       )}
                     </div>
@@ -356,7 +304,7 @@ export default function Projects() {
           </div>
 
           {/* HUD NAVIGATION (Controls, Quick Dots & Indicator) */}
-          <div className="max-w-[720px] mx-auto mt-8 px-6 flex items-center justify-between gap-4">
+          <div className="max-w-[720px] mx-auto mt-4 px-4 flex items-center justify-between gap-4">
             <button suppressHydrationWarning 
               onClick={prev}
               disabled={safeIndex === 0}
@@ -374,8 +322,9 @@ export default function Projects() {
                     type="button"
                     suppressHydrationWarning
                     onClick={() => setCurrentIndex(i)}
-                    aria-label={`Jump to project ${fp.id}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    aria-current={i === safeIndex ? "true" : undefined}
+                    aria-label={`Jump to ${fp.title}`}
+                    className={`relative before:absolute before:-inset-x-0.5 before:-inset-y-3 h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                       i === safeIndex ? "w-5" : "w-1.5 bg-surface-strong hover:bg-muted"
                     }`}
                     style={
@@ -386,7 +335,7 @@ export default function Projects() {
                   />
                 ))}
               </div>
-              <span className="font-mono text-[10px] tracking-[0.24em] text-foreground font-semibold">
+              <span aria-live="polite" className="shrink-0 whitespace-nowrap tabular-nums font-mono text-[10px] tracking-[0.24em] text-foreground font-semibold">
                 {String(safeIndex + 1).padStart(2, '0')} <span className="text-muted font-normal">/ {String(filteredProjects.length).padStart(2, '0')}</span>
               </span>
             </div>
@@ -404,15 +353,23 @@ export default function Projects() {
         </div>
       )}
 
-      {/* MODAL */}
-      <AnimatePresence>
-        {activeProject && (
-          <ProjectModal
-            project={activeProject}
-            onClose={handleCloseProject}
-          />
-        )}
-      </AnimatePresence>
+      <details className="group mx-auto mt-8 w-[90%] max-w-[720px] rounded-2xl border border-surface-strong bg-background">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-sm font-medium">
+          Browse all course projects
+          <ChevronRight size={17} className="group-open:rotate-90" />
+        </summary>
+        <ol className="grid px-4 pb-4 sm:grid-cols-2 sm:gap-x-5">
+          {projects.map(({id, title}) => (
+            <li key={id}>
+              <a href={courseUrl(id)} className="flex h-full items-center gap-3 border-t border-surface-strong px-1 py-3 text-sm hover:text-[var(--accent-projects)]">
+                <span className="font-mono text-xs text-muted">{id}</span>
+                {title}
+                <ChevronRight size={14} className="ml-auto shrink-0"/>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
     </section>
     </LayoutGroup>
   );

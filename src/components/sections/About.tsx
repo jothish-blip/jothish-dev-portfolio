@@ -7,7 +7,6 @@ import {
   IdentitySection,
   FocusSection,
   GoogleSection,
-  CompTIASection,
 } from "./about/index";
 
 export default function About() {
@@ -46,7 +45,7 @@ export default function About() {
 
         <GoogleSection />
 
-        <CompTIASection />
+
       </div>
     </section>
   );

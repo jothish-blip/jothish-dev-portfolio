@@ -1,3 +1,4 @@
+import { courseUrl } from "@/lib/projects/courseRoutes";
 import Image from "next/image";
 import { ArrowUpRight, Mail } from "lucide-react";
 import type { View } from "./Launcher";
@@ -28,7 +29,7 @@ export default function Recruiter({ open, labs }: { open: (view: View) => void; 
       </div>
       <div className="space-y-4">
         <h4 className={s.label}>Selected work</h4>
-        {highlights.map(p => <a className="block border-b border-white/15 pb-4 hover:text-cyan-200" key={p.id} href={p.githubUrl} target="_blank" rel="noopener noreferrer">
+        {highlights.map(p => <a className="block border-b border-white/15 pb-4 hover:text-cyan-200" key={p.id} href={"projectNumber" in p ? courseUrl(p.id) : p.caseStudy ?? p.githubUrl} target="_blank" rel="noopener noreferrer">
           <span className="text-sm font-semibold">{p.title} ↗</span>
           <p className="text-sm text-slate-300 mt-1">{p.outcome || p.description}</p>
         </a>)}

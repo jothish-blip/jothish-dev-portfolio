@@ -9,7 +9,7 @@ import About from "@/components/sections/About";
 import IndependentProjects from "@/components/sections/IndependentProjects";
 import Projects from "@/components/sections/Projects";
 import Skills from "@/components/sections/Skills";
-import Terminal from "@/components/sections/Terminal";
+import Terminal from "@/components/sections/TerminalSection";
 import Contact from "@/components/sections/Contact";
 import HomePageJsonLd from "@/components/SEO/HomePageJsonLd";
 import { jumpToSection } from "@/components/ui/portfolioNavigation";
@@ -41,7 +41,7 @@ export default function PortfolioSPA() {
 
   return (
     <Workstation labs={controls.show_independent_projects}>
-    <main id="portfolio" className="relative bg-background text-foreground overflow-x-hidden scroll-smooth selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]">
+    <main id="portfolio" className="relative bg-background text-foreground overflow-x-hidden scroll-smooth">
       <HomePageJsonLd />
       
       {/* GLOBAL BACKGROUND GRID */}
@@ -59,7 +59,7 @@ export default function PortfolioSPA() {
             {controls.announcement_banner}
           </div>
         )}
-        <Hero />
+        <Hero showFlagships={controls.show_independent_projects} />
       </section>
 
       {controls.show_independent_projects && <DefenseStack />}

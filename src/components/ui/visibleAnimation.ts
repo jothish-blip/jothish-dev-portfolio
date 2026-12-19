@@ -6,6 +6,7 @@ export function visibleAnimation(
   resize: () => void,
   updateTheme: () => void,
   onMove?: (event: MouseEvent) => void,
+  idleAfter = Infinity,
 ) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const interval = 1000 / 30;
@@ -13,6 +14,12 @@ export function visibleAnimation(
   let frame = 0;
   let previous = 0;
   let next = 0;
+  let until = 0;
+  function wake(event: MouseEvent) {
+    onMove?.(event);
+    until = performance.now() + idleAfter;
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
 
   function tick(now: number) {
     if (now >= next - 1) {
@@ -21,15 +28,17 @@ export function visibleAnimation(
       next = (next || now) + interval;
       if (next <= now) next = now + interval;
     }
-    frame = requestAnimationFrame(tick);
+    frame = now < until ? requestAnimationFrame(tick) : 0;
   }
 
   function sync() {
     cancelAnimationFrame(frame);
-    if (onMove) window.removeEventListener("mousemove", onMove);
-    if (!visible || document.hidden || document.querySelector("dialog:modal")) return;
+    if (onMove) window.removeEventListener("mousemove", wake);
+    if (!visible || document.hidden || document.querySelector("dialog:modal"))
+      return;
     if (motion.matches) return draw(0);
-    if (onMove) window.addEventListener("mousemove", onMove, { passive: true });
+    if (onMove) window.addEventListener("mousemove", wake, { passive: true });
+    until = performance.now() + idleAfter;
     previous = next = 0;
     frame = requestAnimationFrame(tick);
   }
@@ -49,7 +58,10 @@ export function visibleAnimation(
   updateTheme();
   viewport.observe(element);
   size.observe(element);
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+  theme.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class", "style"],
+  });
   motion.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   document.addEventListener("toggle", sync, true);
@@ -63,6 +75,6 @@ export function visibleAnimation(
     document.removeEventListener("visibilitychange", sync);
     document.removeEventListener("toggle", sync, true);
     document.removeEventListener("close", sync, true);
-    if (onMove) window.removeEventListener("mousemove", onMove);
+    if (onMove) window.removeEventListener("mousemove", wake);
   };
 }
